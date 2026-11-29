@@ -16,6 +16,7 @@ export async function onRequestPost({ request, env }) {
   }
 
   const code = String(data.code ?? "").trim().toLowerCase();
+  const remember = data.remember === true; // casilla "Recordarme en este equipo"
   if (!code) return jsonResponse({ error: "code_required" }, 400);
 
   // Límite de intentos: tras varios códigos equivocados desde la misma conexión, se pausa
@@ -45,8 +46,8 @@ export async function onRequestPost({ request, env }) {
 
   try {
     const cookie = isAdmin
-      ? await makeSessionCookie(env, null, "admin", adminCode)
-      : await makeSessionCookie(env, inviteId, "couple", code);
+      ? await makeSessionCookie(env, null, "admin", adminCode, remember)
+      : await makeSessionCookie(env, inviteId, "couple", code, remember);
     return jsonResponse({ ok: true, role: isAdmin ? "admin" : "couple" }, 200, { "Set-Cookie": cookie });
   } catch (err) {
     // El código era correcto pero no se pudo crear la sesión.

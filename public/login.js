@@ -22,12 +22,13 @@ form.addEventListener("submit", async (event) => {
   errorBox.hidden = true;
 
   const code = document.getElementById("code").value;
+  const remember = document.getElementById("remember").checked;
 
   try {
     const res = await fetch("/api/login", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ code }),
+      body: JSON.stringify({ code, remember }),
     });
 
     const body = await res.json().catch(() => ({}));

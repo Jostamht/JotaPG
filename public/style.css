@@ -513,3 +513,8 @@ html.theme-fade *::after {
   .cd-grid { max-width: none; width: 100%; gap: 8px; }
   .cd-message { text-align: left; }
 }
+
+/* ---------- Entrada: casilla "Recordarme en este equipo" ---------- */
+.form .check { display: flex; align-items: center; gap: 10px; font-weight: 400; cursor: pointer; }
+.form .check input { width: 18px; height: 18px; padding: 0; margin: 0; accent-color: var(--violeta); flex: none; }
+.form .hint { margin: -6px 0 0 28px; font-size: 0.875rem; color: var(--gris); }

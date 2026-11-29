@@ -107,7 +107,7 @@ Reglas: mínimo 12 caracteres, solo minúsculas y números (el login pasa lo que
 por ejemplo varias palabras sueltas unidas con guiones. Guárdala en tu administrador de contraseñas.
 
 Para cambiarla: edita el secreto `ADMIN_CODE` en Cloudflare y haz un despliegue nuevo.
-Dura 1 día de sesión; después se vuelve a escribir.
+Dura 1 día de sesión; después se vuelve a escribir (30 días si marcas "Recordarme en este equipo").
 
 `ADMIN_CODE` es obligatorio: sin él nadie puede entrar como administrador. El sitio ya no guarda
 ninguna copia de las claves en la base de datos. Si tu base de datos es anterior a este cambio y todavía
@@ -212,7 +212,7 @@ npx wrangler d1 execute jotapg-db --remote --command "INSERT INTO guests (invite
   (`lib/login-attempts.js`, tabla `login_attempts`, migración 006). Mientras está pausado, ni el código correcto
   entra. Una entrada correcta borra el conteo. Para levantar la pausa de todos: `DELETE FROM login_attempts;` en la
   consola de `jotapg-db`. Si la tabla no existe todavía, no se limita nada.
-- La sesión de las parejas dura 7 días; la tuya, 1 día. Si cambias un código (**Código nuevo** en `/admin`, o
+- La sesión de las parejas dura 7 días; la tuya, 1 día. Con la casilla **Recordarme en este equipo** del login, 30 días para ambos (solo en ese equipo). Si cambias un código (**Código nuevo** en `/admin`, o
   `ADMIN_CODE` en Cloudflare), las sesiones que ya estaban abiertas con el código anterior se cierran al instante.
 - Cada pareja solo puede tocar su propia boda, aunque alguien cambie la dirección del navegador.
 - Al confirmar, la API revisa el celular completo y que los pases estén entre 1 y los del invitado (si no viene, no se cuentan). El número vale
