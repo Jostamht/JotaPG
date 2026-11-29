@@ -12,6 +12,7 @@ import {
   INVITE_ID_PATTERN,
   parseWeddingDate,
   parseRsvpMode,
+  parseKind,
 } from "../../../../lib/couples.js";
 
 export async function onRequestGet({ request, env }) {
@@ -37,6 +38,7 @@ export async function onRequestGet({ request, env }) {
     ...c,
     wedding_date: c.wedding_date ?? null,
     rsvp_mode: c.rsvp_mode || "typed",
+    kind: c.kind || "real",
     pending: c.guests - c.confirmed - c.declined,
   }));
   return jsonResponse({ couples });
@@ -65,6 +67,10 @@ export async function onRequestPost({ request, env }) {
   // Cómo van a confirmar los invitados. Sin elegir, es "typed" (nombre y celular), como siempre.
   const mode = data.rsvp_mode === undefined ? "typed" : parseRsvpMode(data.rsvp_mode);
   if (!mode) return jsonResponse({ error: "invalid_mode" }, 400);
+
+  // Muestra o boda real. Sin elegir, es "real".
+  const kind = data.kind === undefined ? "real" : parseKind(data.kind);
+  if (!kind) return jsonResponse({ error: "invalid_kind" }, 400);
 
   const originTaken = await env.DB
     .prepare("SELECT 1 FROM couples WHERE allowed_origin = ?")
@@ -117,6 +123,20 @@ export async function onRequestPost({ request, env }) {
     }
   }
 
+  // El tipo también va aparte: "real" es el valor de fábrica; "sample" necesita la migración 008.
+  // Si falta, la boda se crea igual (como real) y se avisa.
+  let kindSaved = true;
+  if (kind !== "real") {
+    try {
+      await env.DB
+        .prepare("UPDATE couples SET kind = ? WHERE invite_id = ?")
+        .bind(kind, inviteId)
+        .run();
+    } catch {
+      kindSaved = false;
+    }
+  }
+
   return jsonResponse(
     {
       invite_id: inviteId,
@@ -125,8 +145,10 @@ export async function onRequestPost({ request, env }) {
       access_code: accessCode,
       wedding_date: dateSaved ? date.value : null,
       rsvp_mode: modeSaved ? mode : "typed",
+      kind: kindSaved ? kind : "real",
       ...(dateSaved ? {} : { date_error: "migration_needed" }),
       ...(modeSaved ? {} : { mode_error: "mode_migration_needed" }),
+      ...(kindSaved ? {} : { kind_error: "kind_migration_needed" }),
     },
     201
   );

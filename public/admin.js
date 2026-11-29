@@ -13,6 +13,8 @@ const MENSAJES = {
   migration_needed: "Para guardar la fecha hay que correr una vez la migración 004 en la base de datos (está en el README).",
   mode_migration_needed: "Para elegir cómo confirman los invitados hay que correr una vez la migración 007 en la base de datos (está en el README).",
   invalid_mode: "Elige una de las formas de confirmar de la lista.",
+  invalid_kind: "Elige si es una boda real o una muestra.",
+  kind_migration_needed: "Para separar muestras y bodas reales hay que correr una vez la migración 008 en la base de datos (está en el README).",
 };
 
 const MODOS = {
@@ -223,8 +225,13 @@ async function cargar() {
   const { ok, datos } = await pedir("/api/admin/couples");
   if (!ok) return;
   bodas = datos.couples;
-  document.getElementById("weddings").replaceChildren(...bodas.map(tarjeta));
-  document.getElementById("empty").hidden = bodas.length !== 0;
+  // Dos listas: las bodas de verdad y las invitaciones de muestra.
+  const reales = bodas.filter((b) => b.kind !== "sample");
+  const muestras = bodas.filter((b) => b.kind === "sample");
+  document.getElementById("weddings").replaceChildren(...reales.map(tarjeta));
+  document.getElementById("empty").hidden = reales.length !== 0;
+  document.getElementById("samples").replaceChildren(...muestras.map(tarjeta));
+  document.getElementById("empty-samples").hidden = muestras.length !== 0;
 }
 
 // --- Crear -----------------------------------------------------------------
@@ -244,6 +251,7 @@ document.getElementById("new-form").addEventListener("submit", async (event) => 
     invite_id: document.getElementById("new-id").value,
     wedding_date: document.getElementById("new-date").value,
     rsvp_mode: document.getElementById("new-mode").value,
+    kind: document.getElementById("new-kind").value,
   });
   crear.disabled = false;
 
@@ -255,6 +263,9 @@ document.getElementById("new-form").addEventListener("submit", async (event) => 
   event.target.reset();
   mostrarResultado(datos);
   if (datos.date_error) error.textContent = "La boda se creó, pero no se guardó la fecha. " + mensajeDe({ error: datos.date_error });
+  if (datos.kind_error) {
+    error.textContent += (error.textContent ? " " : "") + "La boda se creó, pero quedó como boda real. " + mensajeDe({ error: datos.kind_error });
+  }
   if (datos.mode_error) {
     error.textContent += (error.textContent ? " " : "") + "La boda se creó, pero quedó con nombre y celular. " + mensajeDe({ error: datos.mode_error });
   }
@@ -338,6 +349,7 @@ function abrirEdicion(boda) {
   document.getElementById("edit-origin").value = boda.allowed_origin;
   document.getElementById("edit-date").value = boda.wedding_date || "";
   document.getElementById("edit-mode").value = boda.rsvp_mode || "typed";
+  document.getElementById("edit-kind").value = boda.kind === "sample" ? "sample" : "real";
   document.getElementById("edit-feedback").textContent = "";
   dialogo.showModal();
 }
@@ -356,6 +368,7 @@ document.getElementById("edit-form").addEventListener("submit", async (event) =>
     allowed_origin: document.getElementById("edit-origin").value,
     wedding_date: document.getElementById("edit-date").value,
     rsvp_mode: document.getElementById("edit-mode").value,
+    kind: document.getElementById("edit-kind").value,
   });
   guardar.disabled = false;
 

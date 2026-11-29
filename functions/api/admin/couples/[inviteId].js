@@ -1,12 +1,12 @@
-// PUT    /api/admin/couples/:inviteId — cambia los nombres, la dirección, la fecha o el modo de confirmación
-//                                       de la invitación (rsvp_mode: "typed", "link" o "both"),
+// PUT    /api/admin/couples/:inviteId — cambia los nombres, la dirección, la fecha el modo de confirmación
+//                                       de la invitación (rsvp_mode: "typed", "link" o "both"), el tipo (kind: "real" o "sample"),
 //                                       o crea un código de acceso nuevo ({ "regenerate_code": true }).
 // DELETE /api/admin/couples/:inviteId — borra la boda con todos sus invitados y respuestas.
 // Solo para el administrador.
 
 import { jsonResponse } from "../../../../lib/session.js";
 import { requireAdmin } from "../../../../lib/auth.js";
-import { normalizeOrigin, freeAccessCode, parseWeddingDate, parseRsvpMode } from "../../../../lib/couples.js";
+import { normalizeOrigin, freeAccessCode, parseWeddingDate, parseRsvpMode, parseKind } from "../../../../lib/couples.js";
 import { forgetWedding } from "../../../../lib/attempts.js";
 
 export async function onRequestPut({ request, env, params }) {
@@ -34,6 +34,8 @@ export async function onRequestPut({ request, env, params }) {
   const dateChanged = data.wedding_date !== undefined;
   let mode = couple.rsvp_mode || "typed";
   const modeChanged = data.rsvp_mode !== undefined;
+  let kind = couple.kind || "real";
+  const kindChanged = data.kind !== undefined;
 
   if (data.names !== undefined) {
     names = String(data.names).trim().replace(/\s+/g, " ");
@@ -60,6 +62,12 @@ export async function onRequestPut({ request, env, params }) {
     const parsed = parseRsvpMode(data.rsvp_mode);
     if (!parsed) return jsonResponse({ error: "invalid_mode" }, 400);
     mode = parsed;
+  }
+
+  if (kindChanged) {
+    const parsed = parseKind(data.kind);
+    if (!parsed) return jsonResponse({ error: "invalid_kind" }, 400);
+    kind = parsed;
   }
 
   if (data.regenerate_code === true) code = await freeAccessCode(env);
@@ -94,6 +102,18 @@ export async function onRequestPut({ request, env, params }) {
     }
   }
 
+  // El tipo también va aparte: si falta la migración 008, lo demás se guarda y se avisa.
+  if (kindChanged && kind !== (couple.kind || "real")) {
+    try {
+      await env.DB
+        .prepare("UPDATE couples SET kind = ? WHERE invite_id = ?")
+        .bind(kind, inviteId)
+        .run();
+    } catch {
+      return jsonResponse({ error: "kind_migration_needed" }, 500);
+    }
+  }
+
   return jsonResponse({
     invite_id: inviteId,
     names,
@@ -101,6 +121,7 @@ export async function onRequestPut({ request, env, params }) {
     access_code: code,
     wedding_date: date,
     rsvp_mode: mode,
+    kind,
   });
 }
 

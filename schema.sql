@@ -15,6 +15,8 @@ CREATE TABLE IF NOT EXISTS couples (
   wedding_date   TEXT,                   -- fecha y hora de la boda, ej. "2026-12-12T16:00" (opcional)
   rsvp_mode      TEXT NOT NULL DEFAULT 'typed' CHECK (rsvp_mode IN ('typed', 'link', 'both')),
                                          -- cómo confirman: typed = escriben nombre y celular, link = link personal, both = las dos (solo para la muestra)
+  kind           TEXT NOT NULL DEFAULT 'real' CHECK (kind IN ('real', 'sample')),
+                                         -- real = boda de verdad, sample = invitación de muestra (solo cambia en qué lista de /admin aparece)
   created_at     TEXT NOT NULL DEFAULT (datetime('now'))
 );
 

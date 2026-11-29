@@ -265,6 +265,7 @@ dialog h2 { margin-top: 0; }
 .banner a { color: var(--violeta); font-weight: 600; text-decoration: none; }
 
 /* Bodas (página de administración) */
+.samples-section { margin-top: 40px; }
 .wedding {
   border: 1px solid var(--linea); border-radius: 12px; padding: 20px; margin-bottom: 16px;
   /* Dos columnas: el título a la izquierda y "Eliminar" en la esquina de arriba a la derecha; lo demás ocupa todo el ancho. */
@@ -417,8 +418,8 @@ a.btn-wa.sent:hover { background: var(--verde-hover); }
   .pc .side .row-form .wide, .pc .side .row-form button { grid-column: 1 / -1; }
   .pc .side .panel:last-child { margin-bottom: 0; }
   .pc .content h2:first-child { margin-top: 0; }
-  .pc #weddings { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; }
-  .pc #weddings .wedding { margin-bottom: 0; }
+  .pc .wedding-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; }
+  .pc .wedding-list .wedding { margin-bottom: 0; }
 }
 
 /* ---------- Portada en computadora ---------- */

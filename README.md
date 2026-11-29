@@ -166,6 +166,7 @@ npx wrangler d1 execute jotapg-db --remote --file=migrations/004-fecha-de-la-bod
 npx wrangler d1 execute jotapg-db --remote --file=migrations/005-bloqueo-por-intentos.sql
 npx wrangler d1 execute jotapg-db --remote --file=migrations/006-limite-de-entradas.sql
 npx wrangler d1 execute jotapg-db --remote --file=migrations/007-link-personal.sql
+npx wrangler d1 execute jotapg-db --remote --file=migrations/008-muestras.sql
 ```
 
 - La `001` crea la lista de invitados y carga dos de la muestra (`muestra-3`, la boda de la invitación de ejemplo).
@@ -176,6 +177,7 @@ npx wrangler d1 execute jotapg-db --remote --file=migrations/007-link-personal.s
 - La `005` crea la tabla del bloqueo por celulares equivocados (anti-spam).
 - La `006` crea la tabla del límite de intentos al entrar (`/login`).
 - La `007` agrega el modo de confirmación de cada boda (`couples.rsvp_mode`: `typed`, `link` o `both`) y un código privado por invitado (`guests.guest_code`) para su link personal. Las bodas que ya existen quedan en `typed`, como siempre, y a los invitados que ya existen se les crea su código.
+- La `008` agrega el tipo de cada boda (`couples.kind`: `real` o `sample`), que separa las muestras de las bodas reales en `/admin`. Las que ya existen quedan como `real`, salvo las que se llaman `muestra…`, que pasan a `sample`.
 
 También se pueden pegar en la consola de `jotapg-db` en Cloudflare, una por una.
 

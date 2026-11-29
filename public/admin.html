@@ -32,6 +32,12 @@
     <section class="panel" aria-labelledby="new-title">
       <h2 id="new-title">Nueva boda</h2>
       <form id="new-form" class="stack">
+        <label>Tipo
+          <select id="new-kind">
+            <option value="real">Boda real</option>
+            <option value="sample">Muestra</option>
+          </select>
+        </label>
         <label>Nombres de la pareja
           <input id="new-names" type="text" maxlength="100" placeholder="Juan y Carla" autocomplete="off" required>
         </label>
@@ -67,10 +73,17 @@
 
       <div class="content">
     <!-- Lista de bodas -->
-    <section>
-      <h2>Bodas</h2>
-      <p id="empty" class="muted" hidden>Todavía no hay bodas. Crea la primera arriba.</p>
-      <div id="weddings"></div>
+    <section aria-labelledby="real-title">
+      <h2 id="real-title">Bodas reales</h2>
+      <p id="empty" class="muted" hidden>Todavía no hay bodas reales. Crea la primera con «Nueva boda».</p>
+      <div id="weddings" class="wedding-list"></div>
+    </section>
+
+    <!-- Las invitaciones de muestra, aparte de las bodas de verdad -->
+    <section aria-labelledby="sample-title" class="samples-section">
+      <h2 id="sample-title">Muestras</h2>
+      <p id="empty-samples" class="muted" hidden>No hay muestras. Para crear una, elige «Muestra» en Tipo.</p>
+      <div id="samples" class="wedding-list"></div>
     </section>
       </div>
     </div>
@@ -80,6 +93,12 @@
   <dialog id="edit-dialog" aria-labelledby="edit-title">
     <form id="edit-form" class="stack">
       <h2 id="edit-title">Editar boda</h2>
+      <label>Tipo
+        <select id="edit-kind">
+          <option value="real">Boda real</option>
+          <option value="sample">Muestra</option>
+        </select>
+      </label>
       <label>Nombres de la pareja
         <input id="edit-names" type="text" maxlength="100" autocomplete="off" required>
       </label>
