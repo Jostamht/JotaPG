@@ -399,7 +399,9 @@ a.btn-wa.sent:hover { background: var(--verde-hover); }
    Panel y administración usan todo el ancho; en pantallas chicas se ven como antes. */
 .pc .header, .pc main { max-width: 1280px; padding-left: 40px; padding-right: 40px; }
 @media (max-width: 600px) { .pc .header, .pc main { padding-left: 24px; padding-right: 24px; } }
-@media (min-width: 601px) { .pc .guests td:first-child { white-space: nowrap; } }
+/* El nombre va en una línea salvo que sea larguísimo (así la tabla no necesita scroll); el celular nunca se parte. */
+@media (min-width: 601px) { .pc .guests td:nth-child(2) { white-space: nowrap; } }
+@media (min-width: 1200px) { .pc .guests td:first-child { min-width: 22ch; } }
 
 @media (min-width: 900px) {
   .pc .hero.small { padding: 48px 0 28px; }
@@ -420,6 +422,19 @@ a.btn-wa.sent:hover { background: var(--verde-hover); }
   .pc .content h2:first-child { margin-top: 0; }
   .pc .wedding-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; }
   .pc .wedding-list .wedding { margin-bottom: 0; }
+}
+
+/* ---------- Panel de la pareja: la lista de invitados usa todo el ancho ----------
+   "Agregar invitado" y "Enviar por WhatsApp" pasan arriba (lado a lado) para que la tabla no tenga scroll. */
+.pc.dashboard .header, .pc.dashboard main { max-width: 1440px; }
+@media (min-width: 1100px) {
+  .pc.dashboard .side { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; margin-bottom: 32px; }
+  .pc.dashboard .side .panel { margin-bottom: 0; }
+  .pc.dashboard .side .row-form { grid-template-columns: 1fr 1fr; }
+  .pc.dashboard .side .row-form .wide, .pc.dashboard .side .row-form button { grid-column: 1 / -1; }
+}
+@media (min-width: 1200px) {
+  .pc.dashboard .cols { display: block; }
 }
 
 /* ---------- Portada en computadora ---------- */
