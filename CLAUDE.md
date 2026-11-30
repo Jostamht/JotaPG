@@ -1,0 +1,33 @@
+# JotaPG: mapa del repo
+
+Sitio y API en Cloudflare Pages: `public/` (páginas), `functions/api/` (API), `lib/` (ayudas), base D1. Sin build ni bundler.
+
+## Qué hace cada archivo
+- Páginas: `index.html` (inicio), `login.html` + `login.js`, `admin.html` + `admin.js` (bodas; `tarjeta()` arma cada tarjeta), `dashboard.html` (panel de la pareja).
+- Panel (scripts normales con ámbito global compartido, cargados en este orden desde `dashboard.html`): `dashboard-base.js` (estado, `pedir`, `mensajeDe`, `celda`, `boton`), `-whatsapp`, `-lista` (`dibujarTabla`), `-excel`, `-resumen` (cuenta regresiva, gráfica, `cargar()`), `-invitados` (agregar, varios, editar, eliminar), `-familias`, `-mesas`, y al final `dashboard.js` (arranque).
+- Comunes: `theme.js`, `dialog.js` (`confirmar`, `avisar`), `xlsx.js`, `year.js`, `style.css`, `fonts/`, `_headers`.
+- API: `login.js`, `logout.js`, `rsvps.js` (datos del panel), `guests/`, `tables/`, `families/`, `seat.js`, `family-members.js`, `admin/couples/`; `rsvp.js` y `guest-lookup.js` los llaman las invitaciones.
+- `lib/`: `session.js` (cookie, `ADMIN_CODE`), `auth.js` (`resolveInvite`, `requireAdmin`, mismo origen), `guests.js` (reglas, búsqueda por nombre y celular), `tables.js`, `families.js`, `couples.js`, `attempts.js` (celulares equivocados), `login-attempts.js`, `invite-api.js` (CORS), `turnstile.js`.
+- `migrations/NNN-*.sql` se pegan en la consola de D1; `schema.sql` es el estado completo actual.
+
+## Dónde están las reglas
+- Invitados (nombres, pases, celular): `lib/guests.js`. Sesiones: `lib/session.js`. Modos de confirmación: `rsvp.js` e `invite-api.js`.
+- Secretos (`SESSION_SECRET`, `ADMIN_CODE`, `TURNSTILE_SECRET`) solo en Cloudflare; en local van en `.dev.vars` (copia de `.dev.vars.example`). Detalle en `README.md`.
+
+## Cómo probar en local
+- No hay suite en el repo; los archivos de prueba van fuera de él.
+- Servidor Node pequeño: sirve `public/` con las cabeceras de `_headers` (así el CSP falla igual que en producción) y manda `/api/*` a los handlers reales de `functions/api/` sobre `node:sqlite` en memoria cargado con `schema.sql` (con un shim de D1: `prepare`, `bind`, `first`, `all`, `run`, `batch`).
+- Navegador: Playwright en `/opt/npm-tools/node_modules/playwright` (cargar con `createRequire`). Entrar con `POST /api/login`; la URL del handler debe usar el host real, si no el origen no coincide y da 403.
+- El buscador del panel solo aparece con 8 o más invitados. Una migración se prueba sobre una base vieja con datos.
+- Nunca `pkill -f wrangler` desde la terminal de la herramienta.
+
+## Cosas que cuestan tiempo
+1. CSP (`_headers`): solo scripts, estilos, fuentes e imágenes del mismo origen. Nada de `<script>` en línea, `style=` ni `<style>`, tampoco en HTML armado desde JS (`el.style.x = …` sí). Un recurso de afuera necesita su host en `_headers`.
+2. Colores solo con variables CSS de `style.css` (claro en `:root`, oscuro en `:root[data-theme="dark"]`).
+3. Tabla de invitados en el celular: el diseño de tarjeta usa `data-label` y `nth-child(1)` / `nth-child(4)` (Invitado primero, Estado cuarto); Familia y Mesa van después de Personas. No reusar clases genéricas (`.bar` es el encabezado, `.actions` es de la tabla de invitados). En `/admin`, "Eliminar" va último en el HTML de la tarjeta.
+4. Migraciones: el código tiene que funcionar antes de correrlas (los helpers devuelven `null`, el panel esconde la sección, guardar responde 500 `<x>_migration_needed` sin guardar a medias). Cada migración se entrega con una consulta de verificación de solo lectura.
+5. La rejilla de Familias reusa `.tables-grid`: en selectores y pruebas usar `#tables-grid` (Mesas) y `#families-grid` (Familias).
+6. Los scripts del panel comparten ámbito global y el orden en `dashboard.html` importa: un archivo nuevo necesita su `<script>`, y los nombres de funciones e ids no se cambian.
+
+## Git
+Autor y committer: `Jostamht <Jostamht@users.noreply.github.com>`, sin atribución a Claude. Después de un push, revisar en Cloudflare → Deployments que sea el commit nuevo.
