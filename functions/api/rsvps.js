@@ -6,6 +6,7 @@
 import { jsonResponse } from "../../lib/session.js";
 import { resolveInvite } from "../../lib/auth.js";
 import { listTables } from "../../lib/tables.js";
+import { listFamilies } from "../../lib/families.js";
 
 export async function onRequestGet({ request, env }) {
   const { error, auth, couple } = await resolveInvite(request, env);
@@ -34,6 +35,8 @@ export async function onRequestGet({ request, env }) {
     guest_code: r.guest_code ?? null,
     // La mesa donde está sentado (null si no tiene o si la migración 009 todavía no se corrió).
     table_id: r.table_id ?? null,
+    // Su familia (null si no tiene o si la migración 010 todavía no se corrió).
+    family_id: r.family_id ?? null,
     status: r.attending === null ? "pending" : r.attending === 1 ? "confirmed" : "declined",
     guests_count: r.attending === 1 ? r.guests_count : 0,
     dietary: r.dietary,
@@ -54,6 +57,9 @@ export async function onRequestGet({ request, env }) {
   // Las mesas de la boda; null = la migración 009 todavía no se corrió (el panel esconde la sección).
   const tables = await listTables(env, inviteId);
 
+  // Las familias de la boda; null = la migración 010 todavía no se corrió (el panel esconde esa parte).
+  const families = await listFamilies(env, inviteId);
+
   return jsonResponse({
     role: auth.role,
     invite_id: inviteId,
@@ -63,6 +69,8 @@ export async function onRequestGet({ request, env }) {
     rsvp_mode: couple.rsvp_mode || "typed",
     seating_ready: tables !== null,
     tables: tables ?? [],
+    families_ready: families !== null,
+    families: families ?? [],
     guests,
     others,
   });

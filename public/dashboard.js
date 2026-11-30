@@ -26,6 +26,11 @@ const MENSAJES = {
   table_limit: "Se llegó al máximo de 100 mesas por boda.",
   table_not_found: "Esa mesa ya no existe.",
   invalid_capacity: "Los lugares deben ser un número del 1 al 100 (o déjalo vacío si no hay límite).",
+  invalid_family_name: "Escribe el nombre de la familia (hasta 60 letras).",
+  family_name_taken: "Ya hay una familia con ese nombre.",
+  family_limit: "Se llegó al máximo de 300 familias por boda.",
+  family_not_found: "Esa familia ya no existe.",
+  families_migration_needed: "Para usar las familias falta un paso en la base de datos (la migración 010). Avisa a quien administra JotaPG.",
   tables_migration_needed: "Para usar las mesas falta un paso en la base de datos (la migración 009). Avisa a quien administra JotaPG.",
 };
 const GENERICO = "Algo salió mal. Inténtalo otra vez en un momento.";
@@ -37,6 +42,8 @@ let idBoda = "";
 let modoConfirmacion = "typed"; // cómo confirman los invitados de esta boda: typed, link o both
 let whatsappListo = false;
 let mesas = []; // las mesas de la boda: { id, name, capacity }
+let familias = []; // las familias de la boda: { id, name }
+let familiasListas = false; // false = la migración 010 todavía no se corrió: se esconde todo lo de familias
 let mesasListas = false; // false = la migración 009 todavía no se corrió: se esconde todo lo de mesas
 
 // --- Pedidos al servidor -------------------------------------------------
@@ -253,7 +260,12 @@ function normalizar(texto) {
 
 function dibujarTabla() {
   const busqueda = normalizar(document.getElementById("filter").value.trim());
-  const visibles = invitados.filter((g) => !busqueda || normalizar(g.name).includes(busqueda));
+  const filtro = familiasListas ? document.getElementById("family-filter").value : "";
+  const visibles = invitados.filter(
+    (g) =>
+      (!busqueda || normalizar(g.name).includes(busqueda)) &&
+      (filtro === "" || (filtro === "none" ? g.family_id === null : String(g.family_id) === filtro))
+  );
 
   const tbody = document.getElementById("rows");
   tbody.replaceChildren();
@@ -271,6 +283,7 @@ function dibujarTabla() {
     fila.appendChild(estado);
 
     fila.appendChild(celda(g.status === "confirmed" ? `${g.guests_count} de ${g.passes}` : "—", "Vienen"));
+    if (familiasListas) fila.appendChild(celda(nombreDeFamilia(g.family_id) || "—", "Familia"));
     if (mesasListas) fila.appendChild(celda(nombreDeMesa(g.table_id) || "—", "Mesa"));
     fila.appendChild(celda(notas(g), "Notas"));
 
@@ -288,7 +301,7 @@ function dibujarTabla() {
   }
 
   document.getElementById("table").hidden = visibles.length === 0;
-  document.getElementById("no-match").hidden = !(busqueda && invitados.length > 0 && visibles.length === 0);
+  document.getElementById("no-match").hidden = !((busqueda || filtro) && invitados.length > 0 && visibles.length === 0);
 }
 
 // --- Descargar la lista ----------------------------------------------------------
@@ -296,9 +309,18 @@ function dibujarTabla() {
 // Arma el archivo de Excel (.xlsx) con TODOS los invitados, no solo los que se ven en la búsqueda.
 // Lo escribe public/xlsx.js en el navegador; no se manda nada al servidor.
 function descargarLista() {
-  // La columna "Mesa" solo va si la migración 009 ya se corrió.
+  // Las columnas "Familia" y "Mesa" solo van si sus migraciones (010 y 009) ya se corrieron.
   const filas = [
-    ["Invitado", "Celular", "Pases", "Estado", "Personas que vienen", ...(mesasListas ? ["Mesa"] : []), "Mensaje"],
+    [
+      "Invitado",
+      "Celular",
+      "Pases",
+      "Estado",
+      "Personas que vienen",
+      ...(familiasListas ? ["Familia"] : []),
+      ...(mesasListas ? ["Mesa"] : []),
+      "Mensaje",
+    ],
   ];
   for (const g of invitados) {
     filas.push([
@@ -307,13 +329,14 @@ function descargarLista() {
       g.passes,
       ESTADOS[g.status],
       g.status === "confirmed" ? g.guests_count : 0,
+      ...(familiasListas ? [nombreDeFamilia(g.family_id)] : []),
       ...(mesasListas ? [nombreDeMesa(g.table_id)] : []),
       g.message || "",
     ]);
   }
   const archivo = window.crearXlsx({
     hoja: "Invitados",
-    anchos: mesasListas ? [28, 16, 8, 16, 20, 18, 50] : [28, 16, 8, 16, 20, 50],
+    anchos: [28, 16, 8, 16, 20, ...(familiasListas ? [22] : []), ...(mesasListas ? [18] : []), 50],
     filas,
   });
 
@@ -489,6 +512,8 @@ async function cargar() {
   modoConfirmacion = datos.rsvp_mode || "typed";
   mesasListas = datos.seating_ready === true;
   mesas = datos.tables || [];
+  familiasListas = datos.families_ready === true;
+  familias = datos.families || [];
 
   // El mensaje de WhatsApp depende del modo de la boda, así que se prepara con el primer dato que llega.
   if (!whatsappListo) {
@@ -530,9 +555,13 @@ async function cargar() {
   document.getElementById("filter").hidden = guests.length < 8;
   document.getElementById("download-box").hidden = guests.length === 0;
   document.getElementById("th-mesa").hidden = !mesasListas;
+  document.getElementById("th-familia").hidden = !familiasListas;
+  llenarFiltroDeFamilia();
   dibujarTabla();
+  dibujarFamilias();
   dibujarMesas();
   llenarSelectoresDeMesa();
+  llenarSelectoresDeFamilia();
 
   // Respuestas sueltas (no están en la lista)
   dibujarFilas(
@@ -589,6 +618,7 @@ document.getElementById("add-form").addEventListener("submit", async (event) => 
         passes: pases.value,
         phone: celular.value,
         table: document.getElementById("add-table").value,
+        family: familiasListas ? document.getElementById("add-family").value : "",
       },
     ],
   });
@@ -609,7 +639,7 @@ document.getElementById("add-form").addEventListener("submit", async (event) => 
 
 // --- Agregar varios --------------------------------------------------------
 
-// Cada línea: nombre, pases, celular y (opcional) mesa. Separados por coma, punto y coma o tabulador
+// Cada línea: nombre, pases, celular y (opcional) mesa y familia. Separados por coma, punto y coma o tabulador
 // (así se puede pegar desde una hoja de cálculo).
 function leerLineas(texto) {
   const filas = [];
@@ -625,6 +655,7 @@ function leerLineas(texto) {
       passes: partes[1] === undefined || partes[1] === "" ? 1 : partes[1],
       phone: partes[2] ?? "",
       table: partes[3] ?? "",
+      family: partes[4] ?? "",
     });
   });
   return filas;
@@ -641,7 +672,7 @@ document.getElementById("bulk-add").addEventListener("click", async (event) => {
   const { ok, datos } = await pedir(
     "/api/guests",
     "POST",
-    { guests: filas.map(({ line, name, passes, phone, table }) => ({ line, name, passes, phone, table })) }
+    { guests: filas.map(({ line, name, passes, phone, table, family }) => ({ line, name, passes, phone, table, family })) }
   );
   event.target.disabled = false;
 
@@ -691,6 +722,10 @@ function abrirEdicion(g) {
   if (mesasListas) {
     llenarSelectorDeMesa(document.getElementById("edit-table"), "Sin mesa", nombreDeMesa(g.table_id));
   }
+  document.getElementById("edit-family-label").hidden = !familiasListas;
+  if (familiasListas) {
+    llenarSelectorDeFamilia(document.getElementById("edit-family"), "Sin familia", nombreDeFamilia(g.family_id));
+  }
   document.getElementById("edit-feedback").textContent = "";
   dialogo.showModal();
 }
@@ -712,6 +747,7 @@ document.getElementById("edit-form").addEventListener("submit", async (event) =>
   };
   // La mesa solo se manda si la sección de mesas está activa (así no se toca lo que no se ve).
   if (mesasListas) cambios.table = document.getElementById("edit-table").value;
+  if (familiasListas) cambios.family = document.getElementById("edit-family").value;
   const { ok, datos } = await pedir(`/api/guests/${editando.id}`, "PUT", cambios);
   guardar.disabled = false;
 
@@ -738,6 +774,232 @@ async function eliminar(g) {
   if (!seguro) return;
 
   const { ok, datos } = await pedir(`/api/guests/${g.id}`, "DELETE");
+  if (!ok) {
+    await avisar("No se pudo eliminar", mensajeDe(datos));
+    return;
+  }
+  cargar();
+}
+
+// --- Familias --------------------------------------------------------------
+
+function nombreDeFamilia(id) {
+  const familia = familias.find((f) => f.id === id);
+  return familia ? familia.name : "";
+}
+
+function miembrosDe(familia) {
+  return invitados.filter((g) => g.family_id === familia.id);
+}
+
+// Llena un selector con "Sin familia" (o el texto que se pida) y las familias. El valor de cada opción es el NOMBRE de la familia.
+function llenarSelectorDeFamilia(select, textoSinFamilia, elegida = "") {
+  select.replaceChildren(new Option(textoSinFamilia, ""));
+  for (const familia of familias) {
+    const opcion = new Option(familia.name, familia.name);
+    opcion.selected = familia.name === elegida;
+    select.appendChild(opcion);
+  }
+}
+
+function llenarSelectoresDeFamilia() {
+  const agregar = document.getElementById("add-family");
+  const elegida = agregar.value;
+  document.getElementById("add-family-label").hidden = !familiasListas || familias.length === 0;
+  llenarSelectorDeFamilia(agregar, "Sin familia", elegida);
+}
+
+// El filtro de la lista: todos, una familia, o los que no tienen familia. Conserva lo que estaba elegido.
+function llenarFiltroDeFamilia() {
+  const filtro = document.getElementById("family-filter");
+  const elegido = filtro.value;
+  filtro.hidden = !familiasListas || familias.length === 0;
+  filtro.replaceChildren(new Option("Todas las familias", ""), new Option("Sin familia", "none"));
+  for (const familia of familias) filtro.appendChild(new Option(familia.name, String(familia.id)));
+  filtro.value = [...filtro.options].some((o) => o.value === elegido) ? elegido : "";
+}
+
+// Mete (familia) o saca (null) a un invitado de una familia.
+async function ponerEnFamilia(g, idFamilia) {
+  const { ok, datos } = await pedir("/api/family-members", "PUT", { guest_ids: [g.id], family_id: idFamilia });
+  if (!ok) await avisar("No se pudo cambiar la familia", mensajeDe(datos));
+  cargar();
+}
+
+// Sienta a toda la familia en una mesa (id) o la deja sin mesa (null). Si la mesa se pasaría de lugares, pregunta antes.
+async function sentarFamilia(familia, idMesa) {
+  const miembros = miembrosDe(familia);
+  if (idMesa !== null) {
+    const mesa = mesas.find((m) => m.id === idMesa);
+    // Los que ya están en esa mesa no suman otra vez.
+    const nuevos = miembros.filter((g) => g.table_id !== mesa.id).reduce((suma, g) => suma + lugaresQueOcupa(g), 0);
+    const quedaria = ocupacionDe(mesa) + nuevos;
+    if (mesa.capacity !== null && quedaria > mesa.capacity) {
+      const seguro = await confirmar({
+        titulo: `${mesa.name} se pasa de lugares`,
+        mensaje: `Tiene ${plural(mesa.capacity, "lugar", "lugares")} y con ${familia.name} quedaría con ${quedaria}. ¿Sentarlos igual?`,
+        confirmar: "Sentar igual",
+      });
+      if (!seguro) {
+        dibujarFamilias(); // el selector vuelve a como estaba
+        return;
+      }
+    }
+  }
+  const { ok, datos } = await pedir("/api/seat", "PUT", { family_id: familia.id, table_id: idMesa });
+  if (!ok) await avisar("No se pudo sentar", mensajeDe(datos));
+  cargar();
+}
+
+function dibujarFamilias() {
+  const seccion = document.getElementById("families-section");
+  seccion.hidden = !familiasListas;
+  if (!familiasListas) return;
+
+  const rejilla = document.getElementById("families-grid");
+  rejilla.replaceChildren();
+  const sinFamilia = invitados.filter((g) => g.family_id === null);
+
+  for (const familia of familias) {
+    const miembros = miembrosDe(familia);
+    const tarjeta = document.createElement("article");
+    tarjeta.className = "table-card family-card";
+
+    const cabecera = document.createElement("header");
+    const titulo = document.createElement("h3");
+    titulo.textContent = familia.name;
+    cabecera.appendChild(titulo);
+    const total = document.createElement("span");
+    total.className = "pill pending";
+    total.textContent = plural(miembros.reduce((suma, g) => suma + lugaresQueOcupa(g), 0), "persona", "personas");
+    cabecera.appendChild(total);
+    tarjeta.appendChild(cabecera);
+
+    if (miembros.length === 0) {
+      const vacia = document.createElement("p");
+      vacia.className = "muted";
+      vacia.textContent = "Todavía no hay nadie en esta familia.";
+      tarjeta.appendChild(vacia);
+    } else {
+      const lista = document.createElement("ul");
+      lista.className = "seat-list";
+      for (const g of miembros) {
+        const li = document.createElement("li");
+        const nombre = document.createElement("span");
+        nombre.className = "seat-name";
+        nombre.textContent = g.name;
+        const detalle = document.createElement("span");
+        detalle.className = "seat-people muted";
+        detalle.textContent = (nombreDeMesa(g.table_id) || "Sin mesa") + " · " + ESTADOS[g.status];
+        nombre.appendChild(detalle);
+        li.appendChild(nombre);
+        li.appendChild(boton("Quitar", "btn-ghost", () => ponerEnFamilia(g, null), `Quitar a ${g.name} de ${familia.name}`));
+        lista.appendChild(li);
+      }
+      tarjeta.appendChild(lista);
+    }
+
+    // Agregar a alguien que todavía no tiene familia.
+    if (sinFamilia.length > 0) {
+      const agregar = document.createElement("select");
+      agregar.className = "seat-move family-select";
+      agregar.setAttribute("aria-label", "Agregar un invitado a " + familia.name);
+      agregar.appendChild(new Option("Agregar a la familia…", ""));
+      for (const g of sinFamilia) agregar.appendChild(new Option(g.name, String(g.id)));
+      agregar.addEventListener("change", () => {
+        const g = invitados.find((x) => String(x.id) === agregar.value);
+        if (g) ponerEnFamilia(g, familia.id);
+      });
+      tarjeta.appendChild(agregar);
+    }
+
+    // Sentar a toda la familia de una vez (después cada uno se puede mover solo desde "Mesas").
+    if (mesasListas && mesas.length > 0 && miembros.length > 0) {
+      const sentar = document.createElement("select");
+      sentar.className = "seat-move family-select";
+      sentar.setAttribute("aria-label", "Sentar a toda " + familia.name);
+      llenarSelectorDeMesa(sentar, "Sentar a toda la familia en…");
+      sentar.addEventListener("change", () => {
+        const destino = mesas.find((m) => m.name === sentar.value);
+        if (destino) sentarFamilia(familia, destino.id);
+      });
+      tarjeta.appendChild(sentar);
+    }
+
+    const acciones = document.createElement("div");
+    acciones.className = "table-actions";
+    acciones.appendChild(boton("Editar", "btn-ghost", () => abrirEdicionFamilia(familia), "Editar " + familia.name));
+    acciones.appendChild(boton("Eliminar", "btn-danger", () => eliminarFamilia(familia), "Eliminar " + familia.name));
+    tarjeta.appendChild(acciones);
+
+    rejilla.appendChild(tarjeta);
+  }
+}
+
+// Crear una familia
+document.getElementById("family-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const aviso = document.getElementById("family-feedback");
+  const nombre = document.getElementById("family-name");
+  const enviar = event.target.querySelector("button[type=submit]");
+
+  enviar.disabled = true;
+  const { ok, datos } = await pedir("/api/families", "POST", { name: nombre.value });
+  enviar.disabled = false;
+
+  if (!ok) return mostrar(aviso, mensajeDe(datos), "bad");
+  mostrar(aviso, `Se creó ${nombre.value.trim()}.`, "ok");
+  nombre.value = "";
+  nombre.focus();
+  cargar();
+});
+
+// Cambiar el nombre de una familia
+const dialogoFamilia = document.getElementById("family-dialog");
+let familiaEditando = null;
+
+function abrirEdicionFamilia(familia) {
+  familiaEditando = familia;
+  document.getElementById("family-edit-name").value = familia.name;
+  document.getElementById("family-edit-feedback").textContent = "";
+  dialogoFamilia.showModal();
+}
+
+document.getElementById("family-edit-cancel").addEventListener("click", () => dialogoFamilia.close());
+
+document.getElementById("family-edit-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (!familiaEditando) return;
+  const aviso = document.getElementById("family-edit-feedback");
+  const guardarCambios = event.target.querySelector("button[type=submit]");
+
+  guardarCambios.disabled = true;
+  const { ok, datos } = await pedir(`/api/families/${familiaEditando.id}`, "PUT", {
+    name: document.getElementById("family-edit-name").value,
+  });
+  guardarCambios.disabled = false;
+
+  if (!ok) {
+    aviso.textContent = mensajeDe(datos);
+    return;
+  }
+  dialogoFamilia.close();
+  cargar();
+});
+
+async function eliminarFamilia(familia) {
+  const miembros = miembrosDe(familia).length;
+  const seguro = await confirmar({
+    titulo: `Eliminar ${familia.name}`,
+    mensaje: miembros
+      ? `Se borra la familia. ${plural(miembros, "invitado queda", "invitados quedan")} sin familia; no se borra a nadie de la lista ni se les cambia la mesa.`
+      : "Se borra la familia.",
+    confirmar: "Eliminar",
+    peligro: true,
+  });
+  if (!seguro) return;
+
+  const { ok, datos } = await pedir(`/api/families/${familia.id}`, "DELETE");
   if (!ok) {
     await avisar("No se pudo eliminar", mensajeDe(datos));
     return;
@@ -828,6 +1090,7 @@ function filaDeAsiento(g, mesaActual) {
       : g.status === "confirmed"
         ? plural(g.guests_count, "persona", "personas")
         : plural(g.passes, "pase", "pases") + " · sin responder";
+  if (familiasListas && g.family_id !== null) lugares.textContent += " · " + nombreDeFamilia(g.family_id);
   nombre.appendChild(lugares);
   li.appendChild(nombre);
 
@@ -1009,6 +1272,7 @@ async function eliminarMesa(mesa) {
 // --- Resto -----------------------------------------------------------------
 
 document.getElementById("filter").addEventListener("input", dibujarTabla);
+document.getElementById("family-filter").addEventListener("change", dibujarTabla);
 
 document.getElementById("logout").addEventListener("click", async () => {
   await fetch("/api/logout", { method: "POST" });

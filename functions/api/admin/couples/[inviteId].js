@@ -147,6 +147,16 @@ export async function onRequestDelete({ request, env, params }) {
     // sin migración 009: nada que borrar
   }
 
+  // Sus familias, igual que las mesas (si la migración 010 no se corrió, esa tabla no existe y no hay nada que borrar).
+  try {
+    await env.DB.batch([
+      env.DB.prepare("UPDATE guests SET family_id = NULL WHERE invite_id = ?").bind(inviteId),
+      env.DB.prepare("DELETE FROM families WHERE invite_id = ?").bind(inviteId),
+    ]);
+  } catch {
+    // sin migración 010: nada que borrar
+  }
+
   // En este orden porque cada lista depende de la siguiente:
   // respuestas -> invitados -> boda.
   await env.DB.batch([

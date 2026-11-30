@@ -1,8 +1,8 @@
 // POST /api/guests — agrega uno o varios invitados a la boda.
-// Cuerpo: { guests: [ { line, name, passes, phone, table }, ... ] }   (table es opcional: el nombre de la mesa)
+// Cuerpo: { guests: [ { line, name, passes, phone, table, family }, ... ] }   (table y family son opcionales: el nombre de la mesa y de la familia)
 // Los que están bien se guardan; de los demás se devuelve el motivo (con su "line"
 // para que la pantalla pueda decir cuál línea falló). Si traen una mesa que todavía no existe, se crea
-// (sin límite de lugares) y se devuelve en "tables_created".
+// (sin límite de lugares) y se devuelve en "tables_created"; con la familia pasa igual ("families_created").
 
 import { jsonResponse } from "../../../lib/session.js";
 import { resolveInvite } from "../../../lib/auth.js";
@@ -15,6 +15,7 @@ import {
   MAX_PER_REQUEST,
 } from "../../../lib/guests.js";
 import { cleanTableName, findTable, listTables, MAX_TABLES_PER_WEDDING } from "../../../lib/tables.js";
+import { cleanFamilyName, findFamily, listFamilies, MAX_FAMILIES_PER_WEDDING } from "../../../lib/families.js";
 
 const CHUNK = 50;
 
@@ -42,6 +43,11 @@ export async function onRequestPost({ request, env }) {
   const tables = await listTables(env, couple.invite_id);
   const knownTables = tables ? [...tables] : [];
   const newTableNames = [];
+
+  // Las familias de la boda (null = la migración 010 todavía no se corrió) y las que se crean en este envío.
+  const families = await listFamilies(env, couple.invite_id);
+  const knownFamilies = families ? [...families] : [];
+  const newFamilyNames = [];
 
   incoming.forEach((raw, index) => {
     const line = Number.isInteger(raw?.line) ? raw.line : index + 1;
@@ -84,6 +90,31 @@ export async function onRequestPost({ request, env }) {
       guest.table_name = table.name;
     }
 
+    // La familia, igual que la mesa: solo se crea una nueva para un invitado que sí se guarda.
+    const wantedFamily = String(raw?.family ?? "").trim();
+    if (wantedFamily) {
+      const familyName = cleanFamilyName(wantedFamily);
+      if (!familyName) {
+        failed.push({ line, name: guest.name, error: "invalid_family_name" });
+        return;
+      }
+      if (families === null) {
+        failed.push({ line, name: guest.name, error: "families_migration_needed" });
+        return;
+      }
+      let family = findFamily(knownFamilies, familyName);
+      if (!family) {
+        if (knownFamilies.length >= MAX_FAMILIES_PER_WEDDING) {
+          failed.push({ line, name: guest.name, error: "family_limit" });
+          return;
+        }
+        family = { id: null, name: familyName };
+        knownFamilies.push(family);
+        newFamilyNames.push(familyName);
+      }
+      guest.family_name = family.name;
+    }
+
     known.push({ id: null, name: guest.name });
     toInsert.push(guest);
   });
@@ -103,12 +134,24 @@ export async function onRequestPost({ request, env }) {
     for (const g of toInsert) if (g.table_name) g.table_id = idsByName.get(g.table_name) ?? null;
   }
 
+  if (newFamilyNames.length > 0) {
+    await env.DB.batch(
+      newFamilyNames.map((name) =>
+        env.DB.prepare("INSERT INTO families (invite_id, name) VALUES (?, ?)").bind(couple.invite_id, name)
+      )
+    );
+  }
+  if (toInsert.some((g) => g.family_name)) {
+    const idsByName = new Map((await listFamilies(env, couple.invite_id)).map((f) => [f.name, f.id]));
+    for (const g of toInsert) if (g.family_name) g.family_id = idsByName.get(g.family_name) ?? null;
+  }
+
   for (let i = 0; i < toInsert.length; i += CHUNK) {
     await insertGuests(env, couple.invite_id, toInsert.slice(i, i + CHUNK));
   }
 
   return jsonResponse(
-    { added: toInsert.length, failed, tables_created: newTableNames },
+    { added: toInsert.length, failed, tables_created: newTableNames, families_created: newFamilyNames },
     toInsert.length > 0 ? 201 : 200
   );
 }

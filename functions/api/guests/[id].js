@@ -1,5 +1,6 @@
 // PUT    /api/guests/:id — corrige el nombre, los pases o el celular de un invitado
-//                          (y, si viene "table", su mesa: el nombre de una mesa que ya existe, o vacío para dejarlo sin mesa).
+//                          (y, si viene "table", su mesa: el nombre de una mesa que ya existe, o vacío para dejarlo sin mesa;
+//                          y, si viene "family", su familia: igual, el nombre de una que ya existe, o vacío para dejarlo sin familia).
 // DELETE /api/guests/:id — borra al invitado (y su respuesta, si ya había confirmado).
 // Siempre se busca dentro de la boda de quien pide: nadie puede tocar invitados de otra.
 
@@ -8,6 +9,7 @@ import { resolveInvite } from "../../../lib/auth.js";
 import { cleanGuest, findDuplicate, listGuests } from "../../../lib/guests.js";
 import { forgetGuest } from "../../../lib/attempts.js";
 import { cleanTableName, findTable, listTables } from "../../../lib/tables.js";
+import { cleanFamilyName, findFamily, listFamilies } from "../../../lib/families.js";
 
 function guestId(params) {
   const id = Number(params.id);
@@ -67,6 +69,22 @@ export async function onRequestPut({ request, env, params }) {
     }
   }
 
+  // La familia (opcional), igual que la mesa.
+  let familyChange = null; // { id } = meter en esa familia
+  if (data.family !== undefined) {
+    const wanted = data.family === null ? "" : String(data.family).trim();
+    if (wanted === "") {
+      familyChange = { id: null };
+    } else {
+      const families = await listFamilies(env, couple.invite_id);
+      if (families === null) return jsonResponse({ error: "families_migration_needed" }, 500);
+      const familyName = cleanFamilyName(wanted);
+      const family = familyName ? findFamily(families, familyName) : null;
+      if (!family) return jsonResponse({ error: "family_not_found" }, 400);
+      familyChange = { id: family.id };
+    }
+  }
+
   const statements = [
     env.DB
       .prepare("UPDATE guests SET name = ?, passes = ?, phone = ? WHERE id = ? AND invite_id = ?")
@@ -81,12 +99,22 @@ export async function onRequestPut({ request, env, params }) {
         .bind(tableChange.id, id, couple.invite_id)
     );
   }
+  if (familyChange) {
+    statements.push(
+      env.DB
+        .prepare("UPDATE guests SET family_id = ? WHERE id = ? AND invite_id = ?")
+        .bind(familyChange.id, id, couple.invite_id)
+    );
+  }
   try {
     await env.DB.batch(statements);
   } catch (err) {
     // Sin la migración 009 no existe la columna de la mesa; el resto de los cambios no se guardó (el lote es todo o nada).
     if (tableChange && /table_id/i.test(String(err?.message ?? err))) {
       return jsonResponse({ error: "tables_migration_needed" }, 500);
+    }
+    if (familyChange && /family_id/i.test(String(err?.message ?? err))) {
+      return jsonResponse({ error: "families_migration_needed" }, 500);
     }
     throw err;
   }

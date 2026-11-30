@@ -87,14 +87,17 @@
         <label id="add-table-label" class="wide" hidden>Mesa (opcional)
           <select id="add-table"></select>
         </label>
+        <label id="add-family-label" class="wide" hidden>Familia (opcional)
+          <select id="add-family"></select>
+        </label>
         <button type="submit">Agregar</button>
       </form>
       <p id="add-feedback" class="feedback" role="status"></p>
 
       <details>
         <summary>Agregar varios a la vez</summary>
-        <p class="muted">Una línea por invitado: nombre y apellido, pases y celular completo, separados por coma. Si quieres, agrega la mesa al final (si no existe, se crea). También puedes pegar directo desde Excel o Google Sheets.</p>
-        <textarea id="bulk-text" spellcheck="false" placeholder="Juan Pérez, 2, 71234567, Mesa 1&#10;Ruth Gómez, 3, 75678901, Mesa 1&#10;Mario Ríos, 1, 76543210"></textarea>
+        <p class="muted">Una línea por invitado: nombre y apellido, pases y celular completo, separados por coma. Si quieres, agrega la mesa y después la familia al final (si no existen, se crean; para dejar la mesa vacía y poner familia, deja el espacio entre comas). También puedes pegar directo desde Excel o Google Sheets.</p>
+        <textarea id="bulk-text" spellcheck="false" placeholder="Juan Pérez, 2, 71234567, Mesa 1, Familia Pérez&#10;Ruth Gómez, 3, 75678901, Mesa 1, Familia Pérez&#10;Mario Ríos, 1, 76543210"></textarea>
         <button id="bulk-add" type="button">Agregar todos</button>
         <div id="bulk-feedback" class="feedback" role="status"></div>
       </details>
@@ -129,16 +132,33 @@
         <button id="download-xlsx" class="btn-ghost" type="button">Descargar la lista (Excel)</button>
         <span class="muted">Se abre en Excel, Google Sheets o Numbers.</span>
       </p>
-      <input id="filter" class="search" type="search" placeholder="Buscar invitado" aria-label="Buscar invitado" hidden>
+      <div class="filters">
+        <input id="filter" class="search" type="search" placeholder="Buscar invitado" aria-label="Buscar invitado" hidden>
+        <select id="family-filter" class="family-filter" aria-label="Filtrar por familia" hidden></select>
+      </div>
       <div class="table-wrap">
         <table id="table" class="guests" hidden>
           <thead>
-            <tr><th>Invitado</th><th>Celular</th><th>Pases</th><th>Estado</th><th>Personas</th><th id="th-mesa" hidden>Mesa</th><th>Notas</th><th><span class="sr-only">Acciones</span></th></tr>
+            <tr><th>Invitado</th><th>Celular</th><th>Pases</th><th>Estado</th><th>Personas</th><th id="th-familia" hidden>Familia</th><th id="th-mesa" hidden>Mesa</th><th>Notas</th><th><span class="sr-only">Acciones</span></th></tr>
           </thead>
           <tbody id="rows"></tbody>
         </table>
       </div>
       <p id="no-match" class="muted" hidden>Nadie coincide con esa búsqueda.</p>
+    </section>
+
+    <!-- Familias: solo para organizarse; la pareja las ve, los invitados no. Aparece cuando la migración 010 ya se corrió. -->
+    <section id="families-section" class="tables-section" aria-labelledby="families-title" hidden>
+      <h2 id="families-title">Familias</h2>
+      <p class="muted">Junta a los invitados de una misma familia. Cada uno sigue con sus propios pases y su propia respuesta; la familia sirve para encontrarlos juntos y sentarlos juntos. Los invitados no ven esto.</p>
+      <form id="family-form" class="table-form">
+        <label>Nombre de la familia
+          <input id="family-name" type="text" maxlength="60" placeholder="Familia Pérez" autocomplete="off" required>
+        </label>
+        <button type="submit">Crear familia</button>
+      </form>
+      <p id="family-feedback" class="feedback" role="status"></p>
+      <div id="families-grid" class="tables-grid"></div>
     </section>
 
     <!-- Mesas de la fiesta: solo las ve la pareja (y el administrador). Aparece cuando la migración 009 ya se corrió. -->
@@ -195,6 +215,9 @@
       <label id="edit-table-label" hidden>Mesa
         <select id="edit-table"></select>
       </label>
+      <label id="edit-family-label" hidden>Familia
+        <select id="edit-family"></select>
+      </label>
       <p id="edit-feedback" class="feedback bad" role="alert"></p>
       <div class="dialog-actions">
         <button id="edit-cancel" class="btn-ghost" type="button">Cancelar</button>
@@ -216,6 +239,21 @@
       <p id="table-edit-feedback" class="feedback bad" role="alert"></p>
       <div class="dialog-actions">
         <button id="table-edit-cancel" class="btn-ghost" type="button">Cancelar</button>
+        <button type="submit">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Cambiar el nombre de una familia -->
+  <dialog id="family-dialog" aria-labelledby="family-edit-title">
+    <form id="family-edit-form" class="stack">
+      <h2 id="family-edit-title">Editar familia</h2>
+      <label>Nombre de la familia
+        <input id="family-edit-name" type="text" maxlength="60" autocomplete="off" required>
+      </label>
+      <p id="family-edit-feedback" class="feedback bad" role="alert"></p>
+      <div class="dialog-actions">
+        <button id="family-edit-cancel" class="btn-ghost" type="button">Cancelar</button>
         <button type="submit">Guardar</button>
       </div>
     </form>
