@@ -20,6 +20,18 @@ CREATE TABLE IF NOT EXISTS couples (
   created_at     TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
+-- Mesas de la fiesta de cada pareja (solo las ven la pareja y el administrador; capacity vacío = sin límite)
+CREATE TABLE IF NOT EXISTS seating_tables (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  invite_id  TEXT NOT NULL REFERENCES couples(invite_id),
+  name       TEXT NOT NULL,
+  capacity   INTEGER CHECK (capacity IS NULL OR capacity BETWEEN 1 AND 100),
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  UNIQUE (invite_id, name)
+);
+
+CREATE INDEX IF NOT EXISTS idx_seating_invite ON seating_tables(invite_id);
+
 -- Lista 2: los invitados de cada pareja (la lista que se cargó para la boda)
 CREATE TABLE IF NOT EXISTS guests (
   id          INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -28,6 +40,7 @@ CREATE TABLE IF NOT EXISTS guests (
   passes      INTEGER NOT NULL DEFAULT 1 CHECK (passes BETWEEN 1 AND 10),  -- pases disponibles
   phone       TEXT NOT NULL CHECK (length(phone) BETWEEN 4 AND 20),        -- celular completo, solo dígitos
   guest_code  TEXT,                                             -- código privado para su link personal (16 letras/números al azar)
+  table_id    INTEGER REFERENCES seating_tables(id) ON DELETE SET NULL,  -- su mesa (opcional)
   created_at  TEXT NOT NULL DEFAULT (datetime('now')),
   UNIQUE (invite_id, name)
 );

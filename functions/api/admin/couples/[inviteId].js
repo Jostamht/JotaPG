@@ -1,7 +1,7 @@
 // PUT    /api/admin/couples/:inviteId — cambia los nombres, la dirección, la fecha el modo de confirmación
 //                                       de la invitación (rsvp_mode: "typed", "link" o "both"), el tipo (kind: "real" o "sample"),
 //                                       o crea un código de acceso nuevo ({ "regenerate_code": true }).
-// DELETE /api/admin/couples/:inviteId — borra la boda con todos sus invitados y respuestas.
+// DELETE /api/admin/couples/:inviteId — borra la boda con todos sus invitados, mesas y respuestas.
 // Solo para el administrador.
 
 import { jsonResponse } from "../../../../lib/session.js";
@@ -135,6 +135,17 @@ export async function onRequestDelete({ request, env, params }) {
     .bind(inviteId)
     .first();
   if (!couple) return jsonResponse({ error: "couple_not_found" }, 404);
+
+  // Sus mesas primero: los invitados las usan y la boda las usa a ellas. Va aparte y se ignora el error
+  // porque, si la migración 009 no se corrió, esa tabla no existe y no hay nada que borrar.
+  try {
+    await env.DB.batch([
+      env.DB.prepare("UPDATE guests SET table_id = NULL WHERE invite_id = ?").bind(inviteId),
+      env.DB.prepare("DELETE FROM seating_tables WHERE invite_id = ?").bind(inviteId),
+    ]);
+  } catch {
+    // sin migración 009: nada que borrar
+  }
 
   // En este orden porque cada lista depende de la siguiente:
   // respuestas -> invitados -> boda.

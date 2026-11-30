@@ -8,8 +8,8 @@ y ve solo sus respuestas.
 
 ## Cómo funciona
 
-- **Base de datos:** cinco listas. Las tres principales son `couples` (las parejas), `guests` (los invitados de cada
-  pareja) y `rsvps` (las respuestas). `rsvp_attempts` y `login_attempts` cuentan los intentos equivocados (anti-spam).
+- **Base de datos:** seis listas. Las tres principales son `couples` (las parejas), `guests` (los invitados de cada
+  pareja) y `rsvps` (las respuestas). `seating_tables` guarda las mesas de cada boda. `rsvp_attempts` y `login_attempts` cuentan los intentos equivocados (anti-spam).
   Los secretos no se guardan en la base de datos: viven solo en Cloudflare.
 - **API (la recepción):** `functions/api/`. Recibe pedidos, los revisa y lee o escribe en la base de datos.
 - **Lista de invitados:** vive en la base de datos, no en la página de la invitación. El formulario le pregunta
@@ -45,12 +45,14 @@ functions/api/          La recepción (código que corre en Cloudflare)
   rsvp.js               Recibe la confirmación de un invitado (la usan las invitaciones)
   guest-lookup.js       Busca a un invitado por su nombre o por el código de su link personal (la usan las invitaciones)
   guests/               Agregar, editar y borrar invitados (panel de la pareja y del administrador)
+  tables/ y seat.js     Crear, editar y borrar mesas, y sentar a los invitados (panel de la pareja y del administrador)
   admin/couples/        Crear, editar y borrar bodas (solo administrador)
 lib/session.js          Crea y revisa la cookie de sesión (pareja o administrador)
 lib/auth.js             Decide quién pide algo y de qué boda se trata
 lib/invite-api.js       Lo que comparten rsvp.js y guest-lookup.js (permisos, búsqueda por nombre y por código del link)
 lib/guests.js           Reglas de los invitados (nombre y apellido, pases, celular, sin repetidos)
 lib/couples.js          Códigos de acceso, nombres cortos y direcciones de las bodas
+lib/tables.js           Reglas de las mesas (nombre, lugares, sin repetidas)
 lib/turnstile.js        Le pregunta a Cloudflare si la verificación anti-spam de una confirmación es verdadera
 lib/attempts.js         Cuenta los celulares equivocados de cada invitado (bloqueo de 15 minutos)
 lib/login-attempts.js   Cuenta los códigos equivocados en /login (pausa de 15 minutos)
@@ -140,8 +142,14 @@ Los agrega la pareja (o tú) desde el panel, sin tocar la base de datos:
 - **Editar:** corrige el nombre, los pases o el celular. No deja bajar los pases por debajo de lo que ya
   confirmó.
 - **Eliminar:** borra al invitado y, si ya había respondido, también su respuesta.
+- **Mesas:** la sección «Mesas» del panel (la ven la pareja y el administrador, nunca los invitados) deja crear mesas con
+  su número de lugares (o sin límite), sentar a cada invitado y moverlo de una mesa a otra, y ver quiénes no tienen mesa.
+  Cada mesa muestra cuántas personas tiene contra sus lugares y avisa si está llena o se pasa. Cuentan las personas que
+  confirmaron; de quien aún no responde, sus pases; quien no viene no ocupa lugar. Al sentar a alguien en una mesa que se
+  pasaría, el panel pregunta antes. También se puede poner la mesa al agregar o editar un invitado, o como cuarta columna
+  al agregar varios (si la mesa no existe, se crea sin límite). Las mesas no salen en `/api/guest-lookup` ni en `/api/rsvp`.
 - **Descargar la lista:** el botón «Descargar la lista (Excel)» baja un archivo `.xlsx` con todos los invitados
-  (nombre, celular, pases, estado, cuántas personas vienen y su mensaje), con el encabezado en negrita, la primera
+  (nombre, celular, pases, estado, cuántas personas vienen, su mesa y su mensaje), con el encabezado en negrita, la primera
   fila fija y un filtro. Se arma en el navegador con lo que ya está en pantalla (`public/xlsx.js`), sin librerías
   de afuera y sin nada nuevo en el servidor. El celular se guarda como texto para que Excel no le cambie el formato,
   y los mensajes que escriben los invitados quedan siempre como texto: aunque empiecen con `=`, Excel no los toma
@@ -167,6 +175,7 @@ npx wrangler d1 execute jotapg-db --remote --file=migrations/005-bloqueo-por-int
 npx wrangler d1 execute jotapg-db --remote --file=migrations/006-limite-de-entradas.sql
 npx wrangler d1 execute jotapg-db --remote --file=migrations/007-link-personal.sql
 npx wrangler d1 execute jotapg-db --remote --file=migrations/008-muestras.sql
+npx wrangler d1 execute jotapg-db --remote --file=migrations/009-mesas.sql
 ```
 
 - La `001` crea la lista de invitados y carga dos de la muestra (`muestra-3`, la boda de la invitación de ejemplo).
@@ -178,6 +187,7 @@ npx wrangler d1 execute jotapg-db --remote --file=migrations/008-muestras.sql
 - La `006` crea la tabla del límite de intentos al entrar (`/login`).
 - La `007` agrega el modo de confirmación de cada boda (`couples.rsvp_mode`: `typed`, `link` o `both`) y un código privado por invitado (`guests.guest_code`) para su link personal. Las bodas que ya existen quedan en `typed`, como siempre, y a los invitados que ya existen se les crea su código.
 - La `008` agrega el tipo de cada boda (`couples.kind`: `real` o `sample`), que separa las muestras de las bodas reales en `/admin`. Las que ya existen quedan como `real`, salvo las que se llaman `muestra…`, que pasan a `sample`.
+- La `009` crea la lista de mesas (`seating_tables`) y agrega `guests.table_id`. Mientras no se corra, el sitio sigue funcionando igual y la sección «Mesas» queda escondida.
 
 También se pueden pegar en la consola de `jotapg-db` en Cloudflare, una por una.
 

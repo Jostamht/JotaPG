@@ -5,6 +5,7 @@
 
 import { jsonResponse } from "../../lib/session.js";
 import { resolveInvite } from "../../lib/auth.js";
+import { listTables } from "../../lib/tables.js";
 
 export async function onRequestGet({ request, env }) {
   const { error, auth, couple } = await resolveInvite(request, env);
@@ -31,6 +32,8 @@ export async function onRequestGet({ request, env }) {
     phone: r.phone,
     // El código del link personal (null si la migración 007 todavía no se corrió).
     guest_code: r.guest_code ?? null,
+    // La mesa donde está sentado (null si no tiene o si la migración 009 todavía no se corrió).
+    table_id: r.table_id ?? null,
     status: r.attending === null ? "pending" : r.attending === 1 ? "confirmed" : "declined",
     guests_count: r.attending === 1 ? r.guests_count : 0,
     dietary: r.dietary,
@@ -48,6 +51,9 @@ export async function onRequestGet({ request, env }) {
     .bind(inviteId)
     .all();
 
+  // Las mesas de la boda; null = la migración 009 todavía no se corrió (el panel esconde la sección).
+  const tables = await listTables(env, inviteId);
+
   return jsonResponse({
     role: auth.role,
     invite_id: inviteId,
@@ -55,6 +61,8 @@ export async function onRequestGet({ request, env }) {
     invite_url: couple.allowed_origin,
     wedding_date: couple.wedding_date ?? null,
     rsvp_mode: couple.rsvp_mode || "typed",
+    seating_ready: tables !== null,
+    tables: tables ?? [],
     guests,
     others,
   });

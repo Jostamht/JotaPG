@@ -84,14 +84,17 @@
         <label>Celular
           <input id="add-phone" type="text" inputmode="tel" maxlength="20" placeholder="71234567" autocomplete="off" required>
         </label>
+        <label id="add-table-label" class="wide" hidden>Mesa (opcional)
+          <select id="add-table"></select>
+        </label>
         <button type="submit">Agregar</button>
       </form>
       <p id="add-feedback" class="feedback" role="status"></p>
 
       <details>
         <summary>Agregar varios a la vez</summary>
-        <p class="muted">Una línea por invitado: nombre y apellido, pases y celular completo, separados por coma. También puedes pegar directo desde Excel o Google Sheets.</p>
-        <textarea id="bulk-text" spellcheck="false" placeholder="Juan Pérez, 2, 71234567&#10;Ruth Gómez, 3, 75678901&#10;Mario Ríos, 1, 76543210"></textarea>
+        <p class="muted">Una línea por invitado: nombre y apellido, pases y celular completo, separados por coma. Si quieres, agrega la mesa al final (si no existe, se crea). También puedes pegar directo desde Excel o Google Sheets.</p>
+        <textarea id="bulk-text" spellcheck="false" placeholder="Juan Pérez, 2, 71234567, Mesa 1&#10;Ruth Gómez, 3, 75678901, Mesa 1&#10;Mario Ríos, 1, 76543210"></textarea>
         <button id="bulk-add" type="button">Agregar todos</button>
         <div id="bulk-feedback" class="feedback" role="status"></div>
       </details>
@@ -130,12 +133,33 @@
       <div class="table-wrap">
         <table id="table" class="guests" hidden>
           <thead>
-            <tr><th>Invitado</th><th>Celular</th><th>Pases</th><th>Estado</th><th>Personas</th><th>Notas</th><th><span class="sr-only">Acciones</span></th></tr>
+            <tr><th>Invitado</th><th>Celular</th><th>Pases</th><th>Estado</th><th>Personas</th><th id="th-mesa" hidden>Mesa</th><th>Notas</th><th><span class="sr-only">Acciones</span></th></tr>
           </thead>
           <tbody id="rows"></tbody>
         </table>
       </div>
       <p id="no-match" class="muted" hidden>Nadie coincide con esa búsqueda.</p>
+    </section>
+
+    <!-- Mesas de la fiesta: solo las ve la pareja (y el administrador). Aparece cuando la migración 009 ya se corrió. -->
+    <section id="tables-section" class="tables-section" aria-labelledby="tables-title" hidden>
+      <h2 id="tables-title">Mesas</h2>
+      <p class="muted">Crea las mesas con sus lugares y siéntalos. Cuenta las personas que confirmaron; de quien aún no responde cuenta sus pases. Los invitados no ven esto.</p>
+      <form id="table-form" class="table-form">
+        <label>Nombre de la mesa
+          <input id="table-name" type="text" maxlength="40" placeholder="Mesa 1" autocomplete="off" required>
+        </label>
+        <label>Lugares
+          <input id="table-capacity" type="number" min="1" max="100" inputmode="numeric" placeholder="8">
+        </label>
+        <button type="submit">Crear mesa</button>
+      </form>
+      <p id="table-feedback" class="feedback" role="status"></p>
+      <div id="tables-grid" class="tables-grid"></div>
+      <div id="unseated" class="table-card unseated" hidden>
+        <h3>Sin mesa <span id="unseated-count" class="muted"></span></h3>
+        <ul id="unseated-list" class="seat-list"></ul>
+      </div>
     </section>
 
     <!-- Respuestas que no están en la lista de invitados -->
@@ -168,9 +192,30 @@
       <label>Celular
         <input id="edit-phone" type="text" inputmode="tel" maxlength="20" autocomplete="off" required>
       </label>
+      <label id="edit-table-label" hidden>Mesa
+        <select id="edit-table"></select>
+      </label>
       <p id="edit-feedback" class="feedback bad" role="alert"></p>
       <div class="dialog-actions">
         <button id="edit-cancel" class="btn-ghost" type="button">Cancelar</button>
+        <button type="submit">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Cambiar el nombre o los lugares de una mesa -->
+  <dialog id="table-dialog" aria-labelledby="table-edit-title">
+    <form id="table-edit-form" class="stack">
+      <h2 id="table-edit-title">Editar mesa</h2>
+      <label>Nombre de la mesa
+        <input id="table-edit-name" type="text" maxlength="40" autocomplete="off" required>
+      </label>
+      <label>Lugares (déjalo vacío si no hay límite)
+        <input id="table-edit-capacity" type="number" min="1" max="100" inputmode="numeric">
+      </label>
+      <p id="table-edit-feedback" class="feedback bad" role="alert"></p>
+      <div class="dialog-actions">
+        <button id="table-edit-cancel" class="btn-ghost" type="button">Cancelar</button>
         <button type="submit">Guardar</button>
       </div>
     </form>

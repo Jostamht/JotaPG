@@ -1,7 +1,8 @@
 // POST /api/guests — agrega uno o varios invitados a la boda.
-// Cuerpo: { guests: [ { line, name, passes, phone }, ... ] }
+// Cuerpo: { guests: [ { line, name, passes, phone, table }, ... ] }   (table es opcional: el nombre de la mesa)
 // Los que están bien se guardan; de los demás se devuelve el motivo (con su "line"
-// para que la pantalla pueda decir cuál línea falló).
+// para que la pantalla pueda decir cuál línea falló). Si traen una mesa que todavía no existe, se crea
+// (sin límite de lugares) y se devuelve en "tables_created".
 
 import { jsonResponse } from "../../../lib/session.js";
 import { resolveInvite } from "../../../lib/auth.js";
@@ -13,6 +14,7 @@ import {
   MAX_GUESTS_PER_WEDDING,
   MAX_PER_REQUEST,
 } from "../../../lib/guests.js";
+import { cleanTableName, findTable, listTables, MAX_TABLES_PER_WEDDING } from "../../../lib/tables.js";
 
 const CHUNK = 50;
 
@@ -36,6 +38,11 @@ export async function onRequestPost({ request, env }) {
   const toInsert = [];
   const failed = [];
 
+  // Las mesas de la boda (null = la migración 009 todavía no se corrió) y las que se crean en este envío.
+  const tables = await listTables(env, couple.invite_id);
+  const knownTables = tables ? [...tables] : [];
+  const newTableNames = [];
+
   incoming.forEach((raw, index) => {
     const line = Number.isInteger(raw?.line) ? raw.line : index + 1;
     const { guest, error: reason } = cleanGuest(raw);
@@ -51,13 +58,57 @@ export async function onRequestPost({ request, env }) {
       failed.push({ line, name: guest.name, error: "guest_limit" });
       return;
     }
+
+    // La mesa va al final de las revisiones: solo se crea una mesa nueva para un invitado que sí se guarda.
+    const wantedTable = String(raw?.table ?? "").trim();
+    if (wantedTable) {
+      const tableName = cleanTableName(wantedTable);
+      if (!tableName) {
+        failed.push({ line, name: guest.name, error: "invalid_table_name" });
+        return;
+      }
+      if (tables === null) {
+        failed.push({ line, name: guest.name, error: "tables_migration_needed" });
+        return;
+      }
+      let table = findTable(knownTables, tableName);
+      if (!table) {
+        if (knownTables.length >= MAX_TABLES_PER_WEDDING) {
+          failed.push({ line, name: guest.name, error: "table_limit" });
+          return;
+        }
+        table = { id: null, name: tableName, capacity: null };
+        knownTables.push(table);
+        newTableNames.push(tableName);
+      }
+      guest.table_name = table.name;
+    }
+
     known.push({ id: null, name: guest.name });
     toInsert.push(guest);
   });
+
+  // Se crean las mesas nuevas y cada invitado recibe el id de la suya.
+  if (newTableNames.length > 0) {
+    await env.DB.batch(
+      newTableNames.map((name) =>
+        env.DB
+          .prepare("INSERT INTO seating_tables (invite_id, name, capacity) VALUES (?, ?, NULL)")
+          .bind(couple.invite_id, name)
+      )
+    );
+  }
+  if (toInsert.some((g) => g.table_name)) {
+    const idsByName = new Map((await listTables(env, couple.invite_id)).map((t) => [t.name, t.id]));
+    for (const g of toInsert) if (g.table_name) g.table_id = idsByName.get(g.table_name) ?? null;
+  }
 
   for (let i = 0; i < toInsert.length; i += CHUNK) {
     await insertGuests(env, couple.invite_id, toInsert.slice(i, i + CHUNK));
   }
 
-  return jsonResponse({ added: toInsert.length, failed }, toInsert.length > 0 ? 201 : 200);
+  return jsonResponse(
+    { added: toInsert.length, failed, tables_created: newTableNames },
+    toInsert.length > 0 ? 201 : 200
+  );
 }
