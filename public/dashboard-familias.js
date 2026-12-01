@@ -109,7 +109,9 @@ function dibujarFamilias() {
         nombre.textContent = g.name;
         const detalle = document.createElement("span");
         detalle.className = "seat-people muted";
-        detalle.textContent = (nombreDeMesa(g.table_id) || "Sin mesa") + " · " + ESTADOS[g.status];
+        const mesaDe = nombreDeMesa(g.table_id);
+        if (mesaDe) detalle.appendChild(etiquetaDeMesa(g.table_id, mesaDe));
+        detalle.append((mesaDe ? "" : "Sin mesa") + " · " + ESTADOS[g.status]);
         nombre.appendChild(detalle);
         li.appendChild(nombre);
         li.appendChild(boton("Quitar", "btn-ghost", () => ponerEnFamilia(g, null), `Quitar a ${g.name} de ${familia.name}`));

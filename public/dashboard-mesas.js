@@ -2,6 +2,30 @@
 
 // --- Mesas -----------------------------------------------------------------
 
+// Cada mesa tiene su color (según su id, así no cambia al borrar otras): 10 colores que se repiten.
+// Siempre va con el nombre de la mesa escrito, el color solo ayuda a ubicarla de un vistazo.
+const COLORES_DE_MESA = 10;
+
+function claseDeColorMesa(id) {
+  return "mesa-c" + (((id % COLORES_DE_MESA) + COLORES_DE_MESA) % COLORES_DE_MESA);
+}
+
+// Etiqueta con el nombre de la mesa y su color.
+function etiquetaDeMesa(id, nombre) {
+  const etiqueta = document.createElement("span");
+  etiqueta.className = "mesa-chip " + claseDeColorMesa(id);
+  etiqueta.textContent = nombre;
+  return etiqueta;
+}
+
+// Celda "Mesa" de la lista de invitados.
+function celdaDeMesa(g) {
+  const nombre = nombreDeMesa(g.table_id);
+  const td = celda(nombre || "—", "Mesa");
+  if (nombre) td.replaceChildren(etiquetaDeMesa(g.table_id, nombre));
+  return td;
+}
+
 function nombreDeMesa(id) {
   const mesa = mesas.find((m) => m.id === id);
   return mesa ? mesa.name : "";
@@ -121,40 +145,37 @@ function dibujarMesas() {
     const ocupados = ocupacionDe(mesa);
     const limite = mesa.capacity;
     const tarjeta = document.createElement("article");
-    tarjeta.className = "table-card";
+    tarjeta.className = "table-card mesa-color " + claseDeColorMesa(mesa.id);
 
     const cabecera = document.createElement("header");
     const titulo = document.createElement("h3");
     titulo.textContent = mesa.name;
     cabecera.appendChild(titulo);
 
-    // Cada mesa tiene un estado con su color (ver .mesa-* en style.css) y siempre con texto, no solo color.
+    // El estado de la mesa va en la etiqueta (con texto) y en la barra; el color de la tarjeta es el de la mesa.
     const estado = document.createElement("span");
     estado.className = "pill";
     if (limite === null) {
       estado.classList.add("pending");
       estado.textContent = plural(ocupados, "persona", "personas") + " · sin límite";
-      tarjeta.classList.add("mesa-sin-limite");
     } else if (ocupados > limite) {
       estado.classList.add("declined");
       estado.textContent = `${ocupados} de ${limite} · se pasa por ${ocupados - limite}`;
-      tarjeta.classList.add("over", "mesa-pasada");
+      tarjeta.classList.add("over");
     } else if (ocupados === limite) {
       estado.classList.add("confirmed");
       estado.textContent = `${ocupados} de ${limite} · llena`;
-      tarjeta.classList.add("full", "mesa-llena");
+      tarjeta.classList.add("full");
     } else if (ocupados >= limite * 0.8 || limite - ocupados === 1) {
       estado.classList.add("warn");
+      tarjeta.classList.add("casi");
       estado.textContent = `${ocupados} de ${limite} · casi llena`;
-      tarjeta.classList.add("mesa-casi");
     } else if (ocupados === 0) {
       estado.classList.add("pending");
       estado.textContent = `0 de ${limite} · vacía`;
-      tarjeta.classList.add("mesa-vacia");
     } else {
       estado.classList.add("open");
       estado.textContent = `${ocupados} de ${limite} · quedan ${limite - ocupados}`;
-      tarjeta.classList.add("mesa-libre");
     }
     cabecera.appendChild(estado);
     tarjeta.appendChild(cabecera);

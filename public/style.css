@@ -45,6 +45,8 @@
   --ambar-fondo: #fff4dd;
   --ambar-borde: #efd29a;
   --ambar-grafica: #e39b1b;
+  --mesa-0: #2563eb; --mesa-1: #ea580c; --mesa-2: #16a34a; --mesa-3: #db2777; --mesa-4: #7c3aed;
+  --mesa-5: #ca8a04; --mesa-6: #0891b2; --mesa-7: #dc2626; --mesa-8: #92400e; --mesa-9: #475569;
   --verde-grafica: #0a7a3c;
   --rojo-grafica: #d9485f;
   --gris-grafica: #cfcfcf;
@@ -81,6 +83,8 @@
   --ambar-fondo: #33260f;
   --ambar-borde: #6b4d1c;
   --ambar-grafica: #e0a030;
+  --mesa-0: #60a5fa; --mesa-1: #fb923c; --mesa-2: #4ade80; --mesa-3: #f472b6; --mesa-4: #a78bfa;
+  --mesa-5: #facc15; --mesa-6: #22d3ee; --mesa-7: #f87171; --mesa-8: #d6a26f; --mesa-9: #94a3b8;
   --verde-grafica: #3ecf7c;
   --rojo-grafica: #e5566d;
   --gris-grafica: #55555d;
@@ -561,24 +565,20 @@ html.theme-fade *::after {
 .table-card { border: 1px solid var(--linea); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
 .table-card header { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
 .table-card h3 { margin: 0; font-size: 1.05rem; }
-/* Colores de las mesas: franja a la izquierda + fondo suave + etiqueta con texto */
-.table-card.mesa-vacia, .table-card.mesa-sin-limite { border-left: 6px solid var(--campo); }
-.table-card.mesa-libre { border-left: 6px solid var(--violeta); }
-.table-card.mesa-casi { border-color: var(--ambar-borde); border-left: 6px solid var(--ambar-grafica); background: var(--ambar-fondo); }
-.table-card.full { border-color: var(--verde-borde); border-left: 6px solid var(--verde-grafica); background: var(--verde-fondo); }
-.table-card.over { border-color: var(--rojo-borde); border-left: 6px solid var(--rojo-grafica); background: var(--rojo-fondo); }
-.table-card.mesa-casi .bar-fill { background: var(--ambar-grafica); }
+/* Color de cada mesa (--c): franja de la tarjeta y etiqueta con el nombre, en la tarjeta, la lista y Familias */
+.mesa-c0 { --c: var(--mesa-0); } .mesa-c1 { --c: var(--mesa-1); } .mesa-c2 { --c: var(--mesa-2); } .mesa-c3 { --c: var(--mesa-3); } .mesa-c4 { --c: var(--mesa-4); }
+.mesa-c5 { --c: var(--mesa-5); } .mesa-c6 { --c: var(--mesa-6); } .mesa-c7 { --c: var(--mesa-7); } .mesa-c8 { --c: var(--mesa-8); } .mesa-c9 { --c: var(--mesa-9); }
+.mesa-chip { display: inline-block; max-width: 100%; padding: 1px 10px; border: 1px solid var(--c); border-radius: 999px; background: var(--suave); background: color-mix(in srgb, var(--c) 16%, var(--blanco)); color: var(--negro); font-size: 0.85rem; font-weight: 600; line-height: 1.5; overflow-wrap: anywhere; }
+.table-card.mesa-color { border-left: 6px solid var(--c); background: color-mix(in srgb, var(--c) 6%, var(--blanco)); }
+.table-card.over { border-color: var(--rojo-borde); border-left-color: var(--c); background: var(--rojo-fondo); }
+.table-card.full { border-color: var(--verde-borde); border-left-color: var(--c); }
+.table-card.casi .bar-fill { background: var(--ambar-grafica); }
 .table-card.full .bar-fill { background: var(--verde-grafica); }
 .table-card.over .bar-fill { background: var(--rojo-grafica); }
-.table-card.mesa-casi .progress, .table-card.full .progress, .table-card.over .progress { background: var(--blanco); }
+.table-card.mesa-color .progress { background: var(--blanco); }
 .mesa-leyenda { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.85rem; color: var(--gris); }
 .mesa-leyenda li { display: flex; align-items: center; gap: 6px; }
 .mesa-leyenda + .table-form { margin-top: 14px; }
-.mesa-dot { width: 12px; height: 12px; border-radius: 3px; display: inline-block; background: var(--campo); }
-.mesa-dot.libre { background: var(--violeta); }
-.mesa-dot.casi { background: var(--ambar-grafica); }
-.mesa-dot.llena { background: var(--verde-grafica); }
-.mesa-dot.pasada { background: var(--rojo-grafica); }
 .seat-dot { width: 9px; height: 9px; border-radius: 50%; flex: none; display: inline-block; background: var(--gris-grafica); }
 .seat-dot.confirmed { background: var(--verde-grafica); }
 .seat-dot.declined { background: var(--rojo-grafica); }

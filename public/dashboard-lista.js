@@ -30,7 +30,7 @@ function dibujarTabla() {
 
     fila.appendChild(celda(g.status === "confirmed" ? `${g.guests_count} de ${g.passes}` : "—", "Vienen"));
     if (familiasListas) fila.appendChild(celda(nombreDeFamilia(g.family_id) || "—", "Familia"));
-    if (mesasListas) fila.appendChild(celda(nombreDeMesa(g.table_id) || "—", "Mesa"));
+    if (mesasListas) fila.appendChild(celdaDeMesa(g));
     fila.appendChild(celda(notas(g), "Notas"));
 
     const acciones = document.createElement("td");
