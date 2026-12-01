@@ -162,6 +162,8 @@ async function cargar() {
   mesasListas = datos.seating_ready === true;
   mesas = datos.tables || [];
   planoListo = datos.layout_ready === true;
+  planoExtrasListos = datos.extras_ready === true;
+  planoExtras = datos.plan_extras || null;
   familiasListas = datos.families_ready === true;
   familias = datos.families || [];
 

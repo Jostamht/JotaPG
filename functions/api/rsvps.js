@@ -5,7 +5,7 @@
 
 import { jsonResponse } from "../../lib/session.js";
 import { resolveInvite } from "../../lib/auth.js";
-import { listTables, layoutReady } from "../../lib/tables.js";
+import { listTables, layoutReady, parseExtras } from "../../lib/tables.js";
 import { listFamilies } from "../../lib/families.js";
 
 export async function onRequestGet({ request, env }) {
@@ -69,6 +69,8 @@ export async function onRequestGet({ request, env }) {
     rsvp_mode: couple.rsvp_mode || "typed",
     seating_ready: tables !== null,
     layout_ready: tables !== null && (await layoutReady(env)),
+    extras_ready: "plan_extras" in couple, // false = la migración 012 todavía no se corrió: el plano no muestra escenario ni novios
+    plan_extras: parseExtras(couple.plan_extras),
     tables: tables ?? [],
     families_ready: families !== null,
     families: families ?? [],

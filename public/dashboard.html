@@ -183,11 +183,14 @@
       <!-- Plano del salón: un borrador para ubicar las mesas. Aparece cuando la migración 011 ya se corrió. -->
       <div id="plan-box" class="plan-box" hidden>
         <h3>Plano del salón</h3>
-        <p class="muted">Un borrador para ubicar las mesas. Arrastra cada mesa donde quieras (con el teclado, usa las flechas) y se guarda solo. Toca una mesa para ver quién está sentado.</p>
+        <p class="muted">Un borrador para ubicar las mesas, el escenario de la música y la banda, y la mesa de los novios. Arrastra cada cosa donde quieras (con el teclado, usa las flechas) y se guarda solo. Toca una mesa para ver quién está sentado.</p>
         <div id="plan-floor" class="plan-floor" role="group" aria-label="Plano del salón"></div>
         <p id="plan-feedback" class="feedback" role="status"></p>
         <div id="plan-detail" class="plan-detail" hidden></div>
-        <button id="plan-reset" class="btn-ghost" type="button">Acomodar en filas</button>
+        <div class="plan-acciones">
+          <button id="plan-print-btn" class="btn-ghost" type="button">Imprimir o guardar PDF (carta)</button>
+          <button id="plan-reset" class="btn-ghost" type="button">Acomodar en filas</button>
+        </div>
       </div>
       <div id="tables-grid" class="tables-grid"></div>
       <div id="unseated" class="table-card unseated" hidden>

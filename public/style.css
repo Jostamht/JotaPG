@@ -588,6 +588,15 @@ html.theme-fade *::after {
 .plan-mesa.over .plan-cuenta { color: var(--rojo); font-weight: 700; }
 .plan-nombre { max-width: 64px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.78rem; font-weight: 700; }
 .plan-cuenta { font-size: 0.75rem; color: var(--gris); }
+.plan-acciones { display: flex; flex-wrap: wrap; gap: 8px; }
+/* Escenario (música y banda) y mesa de los novios: se arrastran igual que las mesas */
+.plan-extra { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2px 8px; text-align: center; line-height: 1.15; color: var(--negro); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18); }
+.plan-extra:focus-visible { outline: 3px solid var(--violeta); outline-offset: 2px; }
+.plan-extra.arrastrando { z-index: 2; cursor: grabbing; box-shadow: 0 8px 18px rgba(0, 0, 0, 0.3); }
+.plan-extra .plan-nombre { max-width: none; font-size: 0.8rem; }
+.plan-extra .plan-cuenta { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.plan-escenario { width: 160px; height: 46px; border: 3px solid var(--negro); border-radius: 8px; background: var(--suave); }
+.plan-novios { width: 96px; height: 96px; border: 3px solid var(--violeta); border-radius: 50%; background: var(--violeta-claro); }
 .plan-detail { margin: 0 0 12px; padding: 12px 16px; border: 1px solid var(--linea); border-left: 6px solid var(--c); border-radius: 12px; }
 .plan-detail h4 { margin: 0 0 6px; font-size: 1rem; }
 .plan-detail .muted { margin: 0; font-size: 0.9rem; }
@@ -596,6 +605,32 @@ html.theme-fade *::after {
   .plan-floor { aspect-ratio: 3 / 4; }
   .plan-mesa { width: 64px; height: 64px; }
   .plan-nombre { max-width: 54px; }
+  .plan-escenario { width: 124px; height: 42px; }
+  .plan-novios { width: 84px; height: 84px; }
+}
+
+/* Hoja impresa del plano (carta horizontal). Siempre en colores claros, aunque el sitio esté en modo oscuro. */
+.plan-print { display: none; }
+@media print {
+  html.imprimir-plano body > *:not(.plan-print) { display: none !important; }
+  html.imprimir-plano, html.imprimir-plano[data-theme] { background: #ffffff !important; color-scheme: light !important; }
+  html.imprimir-plano body { background: #ffffff; margin: 0; }
+  .plan-print {
+    display: block; color: #0a0a0a; -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    --negro: #0a0a0a; --blanco: #ffffff; --violeta: #7c3aed; --gris: #6b6b6b; --linea: #e8e8e8; --suave: #f1f1f1;
+    --violeta-claro: #f4f0ff; --violeta-fondo: #faf7ff; --rojo: #b00020;
+    --mesa-0: #2563eb; --mesa-1: #ea580c; --mesa-2: #16a34a; --mesa-3: #db2777; --mesa-4: #7c3aed;
+    --mesa-5: #ca8a04; --mesa-6: #0891b2; --mesa-7: #dc2626; --mesa-8: #92400e; --mesa-9: #475569;
+  }
+  .plan-print h1 { margin: 0; font-size: 18pt; line-height: 1.3; }
+  .plan-print p { margin: 0 0 8pt; color: var(--gris); font-size: 10pt; line-height: 1.4; }
+  .plan-print .plan-floor { width: 100%; margin: 0; border-radius: 0; }
+  .plan-print .plan-mesa { width: 60px; height: 60px; box-shadow: none; }
+  .plan-print .plan-nombre { max-width: 52px; }
+  .plan-print .plan-extra { box-shadow: none; }
+  .plan-print .plan-extra .plan-nombre { max-width: none; }
+  .plan-print .plan-escenario { width: 130px; height: 40px; }
+  .plan-print .plan-novios { width: 84px; height: 84px; }
 }
 .mesa-leyenda { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.85rem; color: var(--gris); }
 .mesa-leyenda li { display: flex; align-items: center; gap: 6px; }
