@@ -31,6 +31,8 @@ const MENSAJES = {
   family_limit: "Se llegó al máximo de 300 familias por boda.",
   family_not_found: "Esa familia ya no existe.",
   families_migration_needed: "Para usar las familias falta un paso en la base de datos (la migración 010). Avisa a quien administra JotaPG.",
+  invalid_layout: "No se pudo guardar el plano. Inténtalo otra vez.",
+  layout_migration_needed: "Para guardar el plano falta un paso en la base de datos (la migración 011). Avisa a quien administra JotaPG.",
   tables_migration_needed: "Para usar las mesas falta un paso en la base de datos (la migración 009). Avisa a quien administra JotaPG.",
 };
 const GENERICO = "Algo salió mal. Inténtalo otra vez en un momento.";
@@ -44,6 +46,7 @@ let whatsappListo = false;
 let mesas = []; // las mesas de la boda: { id, name, capacity }
 let familias = []; // las familias de la boda: { id, name }
 let familiasListas = false; // false = la migración 010 todavía no se corrió: se esconde todo lo de familias
+let planoListo = false; // false = la migración 011 todavía no se corrió: se esconde el plano del salón
 let mesasListas = false; // false = la migración 009 todavía no se corrió: se esconde todo lo de mesas
 
 // --- Pedidos al servidor -------------------------------------------------

@@ -4,9 +4,9 @@ Sitio y API en Cloudflare Pages: `public/` (páginas), `functions/api/` (API), `
 
 ## Qué hace cada archivo
 - Páginas: `index.html` (inicio), `login.html` + `login.js`, `admin.html` + `admin.js` (bodas; `tarjeta()` arma cada tarjeta), `dashboard.html` (panel de la pareja).
-- Panel (scripts normales con ámbito global compartido, cargados en este orden desde `dashboard.html`): `dashboard-base.js` (estado, `pedir`, `mensajeDe`, `celda`, `boton`), `-whatsapp`, `-lista` (`dibujarTabla`), `-excel`, `-resumen` (cuenta regresiva, gráfica, `cargar()`), `-invitados` (agregar, varios, editar, eliminar), `-familias`, `-mesas`, y al final `dashboard.js` (arranque).
+- Panel (scripts normales con ámbito global compartido, cargados en este orden desde `dashboard.html`): `dashboard-base.js` (estado, `pedir`, `mensajeDe`, `celda`, `boton`), `-whatsapp`, `-lista` (`dibujarTabla`), `-excel`, `-resumen` (cuenta regresiva, gráfica, `cargar()`), `-invitados` (agregar, varios, editar, eliminar), `-familias`, `-mesas`, `-plano` (plano del salón, mesas arrastrables), y al final `dashboard.js` (arranque).
 - Comunes: `theme.js`, `dialog.js` (`confirmar`, `avisar`), `xlsx.js`, `year.js`, `style.css`, `fonts/`, `_headers`.
-- API: `login.js`, `logout.js`, `rsvps.js` (datos del panel), `guests/`, `tables/`, `families/`, `seat.js`, `family-members.js`, `admin/couples/`; `rsvp.js` y `guest-lookup.js` los llaman las invitaciones.
+- API: `login.js`, `logout.js`, `rsvps.js` (datos del panel), `guests/`, `tables/`, `families/`, `seat.js`, `table-layout.js` (posición de las mesas en el plano), `family-members.js`, `admin/couples/`; `rsvp.js` y `guest-lookup.js` los llaman las invitaciones.
 - `lib/`: `session.js` (cookie, `ADMIN_CODE`), `auth.js` (`resolveInvite`, `requireAdmin`, mismo origen), `guests.js` (reglas, búsqueda por nombre y celular), `tables.js`, `families.js`, `couples.js`, `attempts.js` (celulares equivocados), `login-attempts.js`, `invite-api.js` (CORS), `turnstile.js`.
 - `migrations/NNN-*.sql` se pegan en la consola de D1; `schema.sql` es el estado completo actual.
 

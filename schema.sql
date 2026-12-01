@@ -26,6 +26,8 @@ CREATE TABLE IF NOT EXISTS seating_tables (
   invite_id  TEXT NOT NULL REFERENCES couples(invite_id),
   name       TEXT NOT NULL,
   capacity   INTEGER CHECK (capacity IS NULL OR capacity BETWEEN 1 AND 100),
+  pos_x      REAL,                 -- su lugar en el plano del salón: % del ancho (vacío = sin ubicar)
+  pos_y      REAL,                 -- y % del alto
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   UNIQUE (invite_id, name)
 );

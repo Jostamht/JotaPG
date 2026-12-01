@@ -161,6 +161,7 @@ async function cargar() {
   modoConfirmacion = datos.rsvp_mode || "typed";
   mesasListas = datos.seating_ready === true;
   mesas = datos.tables || [];
+  planoListo = datos.layout_ready === true;
   familiasListas = datos.families_ready === true;
   familias = datos.families || [];
 
@@ -209,6 +210,7 @@ async function cargar() {
   dibujarTabla();
   dibujarFamilias();
   dibujarMesas();
+  dibujarPlano();
   llenarSelectoresDeMesa();
   llenarSelectoresDeFamilia();
 

@@ -5,7 +5,7 @@
 
 import { jsonResponse } from "../../lib/session.js";
 import { resolveInvite } from "../../lib/auth.js";
-import { listTables } from "../../lib/tables.js";
+import { listTables, layoutReady } from "../../lib/tables.js";
 import { listFamilies } from "../../lib/families.js";
 
 export async function onRequestGet({ request, env }) {
@@ -68,6 +68,7 @@ export async function onRequestGet({ request, env }) {
     wedding_date: couple.wedding_date ?? null,
     rsvp_mode: couple.rsvp_mode || "typed",
     seating_ready: tables !== null,
+    layout_ready: tables !== null && (await layoutReady(env)),
     tables: tables ?? [],
     families_ready: families !== null,
     families: families ?? [],

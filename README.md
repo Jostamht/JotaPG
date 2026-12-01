@@ -46,6 +46,7 @@ functions/api/          La recepción (código que corre en Cloudflare)
   guest-lookup.js       Busca a un invitado por su nombre o por el código de su link personal (la usan las invitaciones)
   guests/               Agregar, editar y borrar invitados (panel de la pareja y del administrador)
   tables/ y seat.js     Crear, editar y borrar mesas, y sentar a los invitados (panel de la pareja y del administrador)
+  table-layout.js       Guarda dónde está cada mesa en el plano del salón
   families/ y family-members.js   Crear, renombrar y borrar familias, y meter o sacar invitados de ellas
   admin/couples/        Crear, editar y borrar bodas (solo administrador)
 lib/session.js          Crea y revisa la cookie de sesión (pareja o administrador)
@@ -53,7 +54,7 @@ lib/auth.js             Decide quién pide algo y de qué boda se trata
 lib/invite-api.js       Lo que comparten rsvp.js y guest-lookup.js (permisos, búsqueda por nombre y por código del link)
 lib/guests.js           Reglas de los invitados (nombre y apellido, pases, celular, sin repetidos)
 lib/couples.js          Códigos de acceso, nombres cortos y direcciones de las bodas
-lib/tables.js           Reglas de las mesas (nombre, lugares, sin repetidas)
+lib/tables.js           Reglas de las mesas (nombre, lugares, sin repetidas, su lugar en el plano)
 lib/families.js         Reglas de las familias (nombre, sin repetidas)
 lib/turnstile.js        Le pregunta a Cloudflare si la verificación anti-spam de una confirmación es verdadera
 lib/attempts.js         Cuenta los celulares equivocados de cada invitado (bloqueo de 15 minutos)
@@ -150,6 +151,9 @@ Los agrega la pareja (o tú) desde el panel, sin tocar la base de datos:
   confirmaron; de quien aún no responde, sus pases; quien no viene no ocupa lugar. Al sentar a alguien en una mesa que se
   pasaría, el panel pregunta antes. También se puede poner la mesa al agregar o editar un invitado, o como cuarta columna
   al agregar varios (si la mesa no existe, se crea sin límite). Las mesas no salen en `/api/guest-lookup` ni en `/api/rsvp`.
+- **Plano del salón:** dentro de «Mesas» hay un plano simple, un borrador para ubicar las mesas en la recepción. Cada mesa es un círculo
+  de su color, con su nombre y cuántas personas tiene; se arrastra a donde quieras (o con las flechas del teclado) y su lugar se guarda solo.
+  Tocar una mesa muestra quiénes están sentados, y «Acomodar en filas» las vuelve a ordenar. Lo ven solo la pareja y el administrador.
 - **Familias:** la sección «Familias» del panel (la ven la pareja y el administrador, nunca los invitados) junta a los
   invitados de una misma familia. Es solo para organizarse: cada invitado conserva sus pases, su celular y su respuesta.
   Se puede poner la familia al agregar o editar un invitado, como quinta columna al agregar varios (si no existe, se
@@ -186,6 +190,7 @@ npx wrangler d1 execute jotapg-db --remote --file=migrations/007-link-personal.s
 npx wrangler d1 execute jotapg-db --remote --file=migrations/008-muestras.sql
 npx wrangler d1 execute jotapg-db --remote --file=migrations/009-mesas.sql
 npx wrangler d1 execute jotapg-db --remote --file=migrations/010-familias.sql
+npx wrangler d1 execute jotapg-db --remote --file=migrations/011-plano.sql
 ```
 
 - La `001` crea la lista de invitados y carga dos de la muestra (`muestra-3`, la boda de la invitación de ejemplo).
@@ -199,6 +204,7 @@ npx wrangler d1 execute jotapg-db --remote --file=migrations/010-familias.sql
 - La `008` agrega el tipo de cada boda (`couples.kind`: `real` o `sample`), que separa las muestras de las bodas reales en `/admin`. Las que ya existen quedan como `real`, salvo las que se llaman `muestra…`, que pasan a `sample`.
 - La `009` crea la lista de mesas (`seating_tables`) y agrega `guests.table_id`. Mientras no se corra, el sitio sigue funcionando igual y la sección «Mesas» queda escondida.
 - La `010` crea la lista de familias (`families`) y agrega `guests.family_id`. Mientras no se corra, el sitio sigue funcionando igual y la sección «Familias» queda escondida.
+- La `011` agrega el lugar de cada mesa en el plano del salón (`seating_tables.pos_x` y `pos_y`). Mientras no se corra, el sitio sigue funcionando igual y el plano queda escondido.
 
 También se pueden pegar en la consola de `jotapg-db` en Cloudflare, una por una.
 
