@@ -72,6 +72,11 @@ async function sentar(g, idMesa) {
 function filaDeAsiento(g, mesaActual) {
   const li = document.createElement("li");
 
+  const punto = document.createElement("i");
+  punto.className = "seat-dot " + g.status;
+  punto.setAttribute("aria-hidden", "true");
+  li.appendChild(punto);
+
   const nombre = document.createElement("span");
   nombre.className = "seat-name";
   nombre.textContent = g.name;
@@ -123,22 +128,33 @@ function dibujarMesas() {
     titulo.textContent = mesa.name;
     cabecera.appendChild(titulo);
 
+    // Cada mesa tiene un estado con su color (ver .mesa-* en style.css) y siempre con texto, no solo color.
     const estado = document.createElement("span");
     estado.className = "pill";
     if (limite === null) {
       estado.classList.add("pending");
-      estado.textContent = plural(ocupados, "persona", "personas");
+      estado.textContent = plural(ocupados, "persona", "personas") + " · sin límite";
+      tarjeta.classList.add("mesa-sin-limite");
     } else if (ocupados > limite) {
       estado.classList.add("declined");
       estado.textContent = `${ocupados} de ${limite} · se pasa por ${ocupados - limite}`;
-      tarjeta.classList.add("over");
+      tarjeta.classList.add("over", "mesa-pasada");
     } else if (ocupados === limite) {
       estado.classList.add("confirmed");
       estado.textContent = `${ocupados} de ${limite} · llena`;
-      tarjeta.classList.add("full");
-    } else {
+      tarjeta.classList.add("full", "mesa-llena");
+    } else if (ocupados >= limite * 0.8 || limite - ocupados === 1) {
+      estado.classList.add("warn");
+      estado.textContent = `${ocupados} de ${limite} · casi llena`;
+      tarjeta.classList.add("mesa-casi");
+    } else if (ocupados === 0) {
       estado.classList.add("pending");
-      estado.textContent = `${ocupados} de ${limite}`;
+      estado.textContent = `0 de ${limite} · vacía`;
+      tarjeta.classList.add("mesa-vacia");
+    } else {
+      estado.classList.add("open");
+      estado.textContent = `${ocupados} de ${limite} · quedan ${limite - ocupados}`;
+      tarjeta.classList.add("mesa-libre");
     }
     cabecera.appendChild(estado);
     tarjeta.appendChild(cabecera);
