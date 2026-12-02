@@ -158,7 +158,7 @@ Los agrega la pareja (o tú) desde el panel, sin tocar la base de datos:
   y la **entrada** del salón: una franja pegada a la pared más cercana, que sigue su dirección y lleva una flecha hacia adentro; al arrastrarla cambia de pared
   (con el teclado, al llegar a una esquina pasa a la pared de al lado). No cuentan como mesas ni llevan invitados.
   Alrededor de cada mesa hay un círculo por persona: verde si confirmó, gris si no ha respondido, rojo si no viene y vacío si el lugar está libre (hay una leyenda debajo del plano y en la hoja impresa).
-  Tres controles cambian el tamaño de las mesas, del escenario y de la mesa de los novios (también en la hoja impresa). Tocar una mesa muestra quiénes están sentados, y «Acomodar en filas» ordena todo de nuevo.
+  Tres controles cambian el tamaño de las mesas, del escenario y de la mesa de los novios, y dos botones, «Girar el escenario» y «Girar la mesa de los novios», los paran o los acuestan (también en la hoja impresa). Tocar una mesa muestra quiénes están sentados, y «Acomodar en filas» ordena todo de nuevo.
   El botón «Imprimir o guardar PDF (carta)» arma una hoja carta horizontal solo con el plano (en colores claros aunque el sitio esté en
   modo oscuro); en el cuadro de impresión se elige la impresora o «Guardar como PDF». Lo ven solo la pareja y el administrador.
 - **Familias:** la sección «Familias» del panel (la ven la pareja y el administrador, nunca los invitados) junta a los

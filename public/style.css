@@ -608,8 +608,14 @@ html.theme-fade *::after {
 .plan-novios { width: calc(150px * var(--esc-novios, 1)); height: calc(50px * var(--esc-novios, 1)); border: 0; border-radius: 8px; background: var(--plano-oscuro); color: var(--plano-sobre-oscuro); }
 .plan-novios .plan-nombre { font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; }
 .plan-novios .plan-cuenta { color: var(--plano-sobre-oscuro); opacity: 0.85; }
+/* Girados (parados): el rectángulo cambia de ancho por alto y el texto corre hacia abajo. */
+.plan-escenario[data-giro="90"] { width: calc(46px * var(--esc-escenario, 1)); height: calc(160px * var(--esc-escenario, 1)); }
+.plan-novios[data-giro="90"] { width: calc(50px * var(--esc-novios, 1)); height: calc(150px * var(--esc-novios, 1)); }
+.plan-extra[data-giro="90"] { writing-mode: vertical-rl; padding: 8px 2px; }
+.plan-extra[data-giro="90"] .plan-nombre, .plan-extra[data-giro="90"] .plan-cuenta { max-width: none; max-height: 100%; }
 .plan-tamanos { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 10px 0 0; }
 .plan-tamanos[hidden] { display: none; }
+.plan-giros { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 8px; }
 .plan-tamanos label { flex: 1 1 150px; max-width: 260px; display: flex; flex-direction: column; gap: 4px; font-size: 0.85rem; color: var(--gris); }
 .plan-tamanos input { width: 100%; accent-color: var(--violeta); }
 .plan-entrada { flex-direction: row; gap: 10px; width: 200px; height: 38px; padding: 0 12px; border: 2px solid var(--plano-borde); border-radius: 8px; background: var(--plano-cielo); color: var(--plano-borde); box-shadow: none; }
@@ -632,6 +638,8 @@ html.theme-fade *::after {
   .plan-nombre { max-width: calc(54px * var(--esc-mesas, 1)); }
   .plan-escenario { width: calc(124px * var(--esc-escenario, 1)); height: calc(42px * var(--esc-escenario, 1)); }
   .plan-novios { width: calc(120px * var(--esc-novios, 1)); height: calc(44px * var(--esc-novios, 1)); }
+  .plan-escenario[data-giro="90"] { width: calc(42px * var(--esc-escenario, 1)); height: calc(124px * var(--esc-escenario, 1)); }
+  .plan-novios[data-giro="90"] { width: calc(44px * var(--esc-novios, 1)); height: calc(120px * var(--esc-novios, 1)); }
   .plan-entrada { width: 150px; height: 34px; }
   .plan-entrada[data-pared="izquierda"], .plan-entrada[data-pared="derecha"] { width: 34px; height: 150px; }
 }
@@ -660,6 +668,8 @@ html.theme-fade *::after {
   .plan-print .plan-extra .plan-nombre { max-width: none; }
   .plan-print .plan-escenario { width: calc(130px * var(--esc-escenario, 1)); height: calc(40px * var(--esc-escenario, 1)); }
   .plan-print .plan-novios { width: calc(130px * var(--esc-novios, 1)); height: calc(42px * var(--esc-novios, 1)); }
+  .plan-print .plan-escenario[data-giro="90"] { width: calc(40px * var(--esc-escenario, 1)); height: calc(130px * var(--esc-escenario, 1)); }
+  .plan-print .plan-novios[data-giro="90"] { width: calc(42px * var(--esc-novios, 1)); height: calc(130px * var(--esc-novios, 1)); }
   .plan-print .plan-leyenda { margin: 8pt 0 0; font-size: 9pt; }
 }
 .mesa-leyenda { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.85rem; color: var(--gris); }

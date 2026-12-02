@@ -7,6 +7,7 @@
 
 let planoElegida = null; // id de la mesa que se tocó (abajo se ve quién está sentado)
 let planoPosiciones = {}; // id de mesa (y "stage", "head", "door") -> { x, y } tal como se ve ahora
+let planoGiro = { stage: 0, head: 0 }; // 0 = acostado, 90 = parado (escenario y mesa de los novios)
 let planoEscala = { tables: 1, stage: 1, head: 1 }; // tamaño de las mesas, del escenario y de los novios (1 = normal)
 let planoTemporizador = null;
 let planoReglaCarta = null; // la regla @page que se agrega solo mientras se imprime
@@ -17,6 +18,7 @@ const PLANO_EXTRAS_DE_FABRICA = { stage: { x: 50, y: 9 }, head: { x: 50, y: 26 }
 const PLANO_PUERTA_DE_FABRICA = { x: 50, y: 100 };
 const PLANO_PUERTAS_ALTERNATIVAS = [[50, 100], [50, 0], [0, 50], [100, 50]];
 const PLANO_ESCALA_NORMAL = { tables: 1, stage: 1, head: 1 };
+const PLANO_GIRO_NORMAL = { stage: 0, head: 0 };
 const PLANO_EXTRAS_ALTERNATIVAS = {
   stage: [[50, 9], [18, 9], [82, 9], [50, 91], [18, 91], [82, 91]],
   head: [[50, 26], [50, 50], [22, 50], [78, 50], [50, 74], [22, 74], [78, 74]],
@@ -154,7 +156,7 @@ function recordarPosicion(id, p) {
 
 function extrasParaGuardar() {
   const redondo = (p) => ({ x: Math.round(p.x * 10) / 10, y: Math.round(p.y * 10) / 10 });
-  return { stage: redondo(planoPosiciones.stage), head: redondo(planoPosiciones.head), door: redondo(planoPosiciones.door), scale: { ...planoEscala } };
+  return { stage: redondo(planoPosiciones.stage), head: redondo(planoPosiciones.head), door: redondo(planoPosiciones.door), scale: { ...planoEscala }, turn: { ...planoGiro } };
 }
 
 async function guardarPlano() {
@@ -391,6 +393,7 @@ function crearExtraDelPlano(clave, interactivo) {
   const elemento = document.createElement("div");
   elemento.className = "plan-extra " + (escenario ? "plan-escenario" : "plan-novios");
   elemento.dataset.extra = clave;
+  elemento.dataset.giro = String(planoGiro[clave]);
 
   const nombre = document.createElement("span");
   nombre.className = "plan-nombre";
@@ -406,7 +409,7 @@ function crearExtraDelPlano(clave, interactivo) {
     elemento.setAttribute("role", "button");
     elemento.setAttribute(
       "aria-label",
-      (escenario ? "Escenario de la música y la banda" : "Mesa de los novios, " + nombresPareja) + ". Arrástralo o usa las flechas para moverlo."
+      (escenario ? "Escenario de la música y la banda" : "Mesa de los novios, " + nombresPareja) + ". Arrástralo o usa las flechas para moverlo; el botón Girar lo acuesta o lo para."
     );
     activarMovimiento(elemento, clave, null);
   }
@@ -466,6 +469,26 @@ for (const clave of ["tables", "stage", "head"]) {
   document.getElementById("plan-size-" + clave).addEventListener("input", (e) => cambiarTamano(clave, e.target.value));
 }
 
+// Girar: el escenario o la mesa de los novios pasan de acostados a parados (y al revés). Si al girar se salen del plano, se acomodan adentro.
+function girarExtra(clave) {
+  planoGiro[clave] = planoGiro[clave] === 0 ? 90 : 0;
+  const elemento = document.querySelector('#plan-floor .plan-extra[data-extra="' + clave + '"]');
+  if (!elemento) return;
+  elemento.dataset.giro = String(planoGiro[clave]);
+  const caja = document.getElementById("plan-floor").getBoundingClientRect();
+  const mx = (elemento.offsetWidth / 2 / caja.width) * 100 + 1;
+  const my = (elemento.offsetHeight / 2 / caja.height) * 100 + 1;
+  const p = planoPosiciones[clave];
+  planoPosiciones[clave] = { x: limitar(p.x, mx, 100 - mx), y: limitar(p.y, my, 100 - my) };
+  colocarEnPlano(elemento, planoPosiciones[clave]);
+  clearTimeout(planoTemporizador);
+  planoTemporizador = setTimeout(guardarPlano, 500);
+}
+
+for (const clave of ["stage", "head"]) {
+  document.getElementById("plan-turn-" + clave).addEventListener("click", () => girarExtra(clave));
+}
+
 function dibujarPlano() {
   const caja = document.getElementById("plan-box");
   caja.hidden = !(mesasListas && planoListo && mesas.length > 0);
@@ -473,10 +496,23 @@ function dibujarPlano() {
 
   planoPosiciones = posicionesDelPlano();
   planoEscala = { ...PLANO_ESCALA_NORMAL, ...(planoExtras && planoExtras.scale ? planoExtras.scale : {}) };
+  planoGiro = { ...PLANO_GIRO_NORMAL, ...(planoExtras && planoExtras.turn ? planoExtras.turn : {}) };
   dibujarControlesDeTamano();
   if (!mesas.some((m) => m.id === planoElegida)) planoElegida = null;
 
-  rellenarPlano(document.getElementById("plan-floor"), true);
+  const sueloPlano = document.getElementById("plan-floor");
+  rellenarPlano(sueloPlano, true);
+  // En una pantalla más chica el escenario o los novios (sobre todo parados) pueden quedar medio afuera: se acomodan adentro (sin guardar).
+  const cajaPlano = sueloPlano.getBoundingClientRect();
+  for (const clave of ["stage", "head"]) {
+    const elemento = sueloPlano.querySelector('.plan-extra[data-extra="' + clave + '"]');
+    if (!elemento || !cajaPlano.width) continue;
+    const mx = (elemento.offsetWidth / 2 / cajaPlano.width) * 100 + 1;
+    const my = (elemento.offsetHeight / 2 / cajaPlano.height) * 100 + 1;
+    const p = planoPosiciones[clave];
+    planoPosiciones[clave] = { x: limitar(p.x, mx, 100 - mx), y: limitar(p.y, my, 100 - my) };
+    colocarEnPlano(elemento, planoPosiciones[clave]);
+  }
   dibujarDetalleDelPlano();
 }
 
@@ -537,13 +573,13 @@ document.getElementById("plan-reset").addEventListener("click", async () => {
   if (yaUbicadas) {
     const seguro = await confirmar({
       titulo: "Acomodar en filas",
-      mensaje: "Las mesas vuelven a quedar en filas ordenadas, y el escenario, la mesa de los novios y la entrada vuelven a su lugar, con su tamaño normal. Se pierde el orden que armaste en el plano.",
+      mensaje: "Las mesas vuelven a quedar en filas ordenadas, y el escenario, la mesa de los novios y la entrada vuelven a su lugar, con su tamaño normal y sin girar. Se pierde el orden que armaste en el plano.",
       confirmar: "Acomodar",
     });
     if (!seguro) return;
   }
   for (const [id, p] of Object.entries(posicionesEnFilas())) recordarPosicion(Number(id), p);
-  if (planoExtrasListos) planoExtras = { stage: { ...PLANO_EXTRAS_DE_FABRICA.stage }, head: { ...PLANO_EXTRAS_DE_FABRICA.head }, door: { ...PLANO_PUERTA_DE_FABRICA }, scale: { ...PLANO_ESCALA_NORMAL } };
+  if (planoExtrasListos) planoExtras = { stage: { ...PLANO_EXTRAS_DE_FABRICA.stage }, head: { ...PLANO_EXTRAS_DE_FABRICA.head }, door: { ...PLANO_PUERTA_DE_FABRICA }, scale: { ...PLANO_ESCALA_NORMAL }, turn: { ...PLANO_GIRO_NORMAL } };
   dibujarPlano();
   guardarPlano();
 });
