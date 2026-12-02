@@ -1,5 +1,7 @@
 // Panel: plano del salón (un borrador). Cada mesa es un círculo de su color que se arrastra; también se arrastran el escenario
-// (música y banda), la mesa de los novios y la entrada (con una flecha que apunta hacia adentro, según la pared más cercana).
+// (música y banda), la mesa de los novios (rectangular) y la entrada, que se pega a la pared más cercana, sigue su dirección y
+// lleva una flecha hacia adentro. Alrededor de cada mesa hay un círculo por persona (verde = confirmó, gris = sin responder,
+// rojo = no viene, vacío = lugar libre).
 // Tres controles cambian el tamaño de las mesas, del escenario y de la mesa de los novios. Todo se guarda en el servidor.
 // Son porcentajes del plano (0 a 100), así se ve parecido en el celular, en la computadora y en la hoja impresa.
 
@@ -11,8 +13,9 @@ let planoReglaCarta = null; // la regla @page que se agrega solo mientras se imp
 
 // Dónde quedan de fábrica el escenario ("stage") y la mesa de los novios ("head"), arriba del plano.
 const PLANO_EXTRAS_DE_FABRICA = { stage: { x: 50, y: 9 }, head: { x: 50, y: 26 } };
-const PLANO_PUERTA_DE_FABRICA = { x: 50, y: 94 };
-const PLANO_PUERTAS_ALTERNATIVAS = [[50, 94], [50, 6], [6, 50], [94, 50]];
+// La entrada va siempre sobre una pared: x o y valen 0 o 100 (lo otro es dónde, a lo largo de la pared).
+const PLANO_PUERTA_DE_FABRICA = { x: 50, y: 100 };
+const PLANO_PUERTAS_ALTERNATIVAS = [[50, 100], [50, 0], [0, 50], [100, 50]];
 const PLANO_ESCALA_NORMAL = { tables: 1, stage: 1, head: 1 };
 const PLANO_EXTRAS_ALTERNATIVAS = {
   stage: [[50, 9], [18, 9], [82, 9], [50, 91], [18, 91], [82, 91]],
@@ -47,7 +50,7 @@ function posicionesEnFilas() {
 
 // Dónde va la entrada: la guardada, o una pared libre (de preferencia abajo, lejos del escenario).
 function puertaDelPlano(posiciones) {
-  if (planoExtras && planoExtras.door) return { ...planoExtras.door };
+  if (planoExtras && planoExtras.door) return entradaEnLaPared(planoExtras.door, paredDe(planoExtras.door));
   const libre = PLANO_PUERTAS_ALTERNATIVAS.map(([x, y]) => ({ x, y })).find((c) => !hayChoque(posiciones, c, 24, 14));
   return libre || { ...PLANO_PUERTA_DE_FABRICA };
 }
@@ -96,21 +99,41 @@ function posicionesDelPlano() {
   return posiciones;
 }
 
-// La flecha de la entrada apunta hacia adentro del salón: se mira cuál pared queda más cerca.
-function flechaDeEntrada(elemento, p) {
+// La pared más cercana a un punto del plano ("izquierda", "derecha", "arriba" o "abajo"), medida en pantalla.
+function paredDe(p) {
   const suelo = document.getElementById("plan-floor");
   const ancho = suelo.clientWidth || 160;
   const alto = suelo.clientHeight || 100;
   const distancia = { izquierda: (p.x * ancho) / 100, derecha: ((100 - p.x) * ancho) / 100, arriba: (p.y * alto) / 100, abajo: ((100 - p.y) * alto) / 100 };
-  const pared = Object.keys(distancia).sort((a, b) => distancia[a] - distancia[b])[0];
+  return Object.keys(distancia).sort((a, b) => distancia[a] - distancia[b])[0];
+}
+
+const PLANO_PARED_ES_HORIZONTAL = { arriba: true, abajo: true, izquierda: false, derecha: false };
+
+// Pega la entrada a su pared: lo de "a lo largo" se queda, lo de "a lo ancho" pasa a 0 o 100.
+function entradaEnLaPared(p, pared) {
+  if (PLANO_PARED_ES_HORIZONTAL[pared]) return { x: p.x, y: pared === "arriba" ? 0 : 100 };
+  return { x: pared === "izquierda" ? 0 : 100, y: p.y };
+}
+
+// La entrada se dibuja sobre la pared (el CSS la pega según data-pared) y su flecha apunta hacia adentro del salón.
+function colocarEntrada(elemento, p) {
+  const pared = paredDe(p);
   elemento.dataset.pared = pared;
+  if (PLANO_PARED_ES_HORIZONTAL[pared]) {
+    elemento.style.left = p.x + "%";
+    elemento.style.removeProperty("top");
+  } else {
+    elemento.style.top = p.y + "%";
+    elemento.style.removeProperty("left");
+  }
   elemento.querySelector(".plan-flecha").textContent = { izquierda: "→", derecha: "←", arriba: "↓", abajo: "↑" }[pared];
 }
 
 function colocarEnPlano(elemento, p) {
+  if (elemento.dataset.extra === "door") return colocarEntrada(elemento, p);
   elemento.style.left = p.x + "%";
   elemento.style.top = p.y + "%";
-  if (elemento.dataset.extra === "door") flechaDeEntrada(elemento, p);
 }
 
 // El tamaño se pasa al plano como variables de CSS (--esc-mesas, --esc-escenario, --esc-novios).
@@ -208,9 +231,23 @@ function activarMovimiento(elemento, clave, alTocar) {
   const suelo = document.getElementById("plan-floor");
   let agarre = null;
 
-  // El centro no llega al borde: se deja la mitad del tamaño del elemento (en % del plano).
+  // El centro no llega al borde: se deja la mitad del tamaño del elemento (en % del plano); las mesas, un poco más por las sillas.
+  const holgura = elemento.classList.contains("plan-mesa") ? 1.3 : 1;
   function margenes(caja) {
-    return { x: (elemento.offsetWidth / 2 / caja.width) * 100 + 1, y: (elemento.offsetHeight / 2 / caja.height) * 100 + 1 };
+    return { x: ((elemento.offsetWidth * holgura) / 2 / caja.width) * 100 + 1, y: ((elemento.offsetHeight * holgura) / 2 / caja.height) * 100 + 1 };
+  }
+
+  // Deja el punto donde puede estar: dentro del plano, y la entrada pegada a la pared más cercana.
+  function fijar(p, caja) {
+    if (clave === "door") {
+      const pared = paredDe(p);
+      elemento.dataset.pared = pared; // cambia su forma (larga a lo largo de la pared) antes de medir
+      const m = margenes(caja);
+      const pegada = entradaEnLaPared(p, pared);
+      return PLANO_PARED_ES_HORIZONTAL[pared] ? { x: limitar(pegada.x, m.x, 100 - m.x), y: pegada.y } : { x: pegada.x, y: limitar(pegada.y, m.y, 100 - m.y) };
+    }
+    const m = margenes(caja);
+    return { x: limitar(p.x, m.x, 100 - m.x), y: limitar(p.y, m.y, 100 - m.y) };
   }
 
   elemento.addEventListener("pointerdown", (e) => {
@@ -234,11 +271,10 @@ function activarMovimiento(elemento, clave, alTocar) {
     agarre.moviendo = true;
     elemento.classList.add("arrastrando");
     const caja = suelo.getBoundingClientRect();
-    const m = margenes(caja);
-    const p = {
-      x: limitar(((e.clientX - agarre.dx - caja.left) / caja.width) * 100, m.x, 100 - m.x),
-      y: limitar(((e.clientY - agarre.dy - caja.top) / caja.height) * 100, m.y, 100 - m.y),
-    };
+    const p = fijar(
+      { x: limitar(((e.clientX - agarre.dx - caja.left) / caja.width) * 100, 0, 100), y: limitar(((e.clientY - agarre.dy - caja.top) / caja.height) * 100, 0, 100) },
+      caja
+    );
     planoPosiciones[clave] = p;
     colocarEnPlano(elemento, p);
   });
@@ -267,14 +303,55 @@ function activarMovimiento(elemento, clave, alTocar) {
     const mueve = { ArrowLeft: [-paso, 0], ArrowRight: [paso, 0], ArrowUp: [0, -paso], ArrowDown: [0, paso] }[e.key];
     if (!mueve) return;
     e.preventDefault();
-    const m = margenes(suelo.getBoundingClientRect());
+    const caja = suelo.getBoundingClientRect();
     const p = planoPosiciones[clave];
-    const nueva = { x: limitar(p.x + mueve[0], m.x, 100 - m.x), y: limitar(p.y + mueve[1], m.y, 100 - m.y) };
+    let nueva;
+    if (clave === "door") {
+      // La entrada camina por su pared; al llegar a una esquina y seguir empujando, pasa a la pared de al lado.
+      const m = margenes(caja);
+      const pared = elemento.dataset.pared;
+      const horizontal = PLANO_PARED_ES_HORIZONTAL[pared];
+      const avance = horizontal ? mueve[0] : mueve[1];
+      if (avance === 0) return;
+      const posicion = horizontal ? p.x : p.y;
+      const limite = horizontal ? m.x : m.y;
+      if ((avance < 0 && posicion <= limite + 0.01) || (avance > 0 && posicion >= 100 - limite - 0.01)) {
+        nueva = horizontal ? { x: avance < 0 ? 0 : 100, y: pared === "arriba" ? 10 : 90 } : { x: pared === "izquierda" ? 10 : 90, y: avance < 0 ? 0 : 100 };
+      } else {
+        nueva = horizontal ? { x: p.x + avance, y: p.y } : { x: p.x, y: p.y + avance };
+      }
+    } else {
+      nueva = { x: p.x + mueve[0], y: p.y + mueve[1] };
+    }
+    nueva = fijar(nueva, caja);
     planoPosiciones[clave] = nueva;
     colocarEnPlano(elemento, nueva);
     // Varias flechas seguidas se guardan juntas.
     clearTimeout(planoTemporizador);
     planoTemporizador = setTimeout(guardarPlano, 500);
+  });
+}
+
+// Un círculo por persona alrededor de la mesa, del color de su respuesta; los lugares libres quedan vacíos.
+function sillasDeLaMesa(mesa) {
+  const sentados = invitados.filter((g) => g.table_id === mesa.id);
+  const estados = [];
+  for (const estado of ["confirmed", "pending"]) {
+    for (const g of sentados) if (g.status === estado) for (let i = 0; i < lugaresQueOcupa(g); i++) estados.push(estado);
+  }
+  const libres = mesa.capacity === null ? 0 : Math.max(0, mesa.capacity - estados.length);
+  for (let i = 0; i < libres; i++) estados.push("libre");
+  for (const g of sentados) if (g.status === "declined") estados.push("declined");
+
+  const total = Math.min(estados.length, 24);
+  return estados.slice(0, total).map((estado, i) => {
+    const angulo = -Math.PI / 2 + (i * 2 * Math.PI) / total;
+    const silla = document.createElement("i");
+    silla.className = "plan-silla " + estado;
+    silla.setAttribute("aria-hidden", "true");
+    silla.style.left = `calc(50% + (50% + var(--silla-sep)) * ${Math.cos(angulo).toFixed(3)})`;
+    silla.style.top = `calc(50% + (50% + var(--silla-sep)) * ${Math.sin(angulo).toFixed(3)})`;
+    return silla;
   });
 }
 
@@ -294,6 +371,7 @@ function crearMesaDelPlano(mesa, interactiva) {
   numero.className = "plan-cuenta";
   numero.textContent = cuenta;
   elemento.append(nombre, numero);
+  for (const silla of sillasDeLaMesa(mesa)) elemento.appendChild(silla);
 
   colocarEnPlano(elemento, planoPosiciones[mesa.id]);
   if (interactiva) {
@@ -352,7 +430,7 @@ function crearEntradaDelPlano(interactivo) {
   if (interactivo) {
     elemento.tabIndex = 0;
     elemento.setAttribute("role", "button");
-    elemento.setAttribute("aria-label", "Entrada del salón. Arrástrala o usa las flechas para moverla; la flecha apunta hacia adentro.");
+    elemento.setAttribute("aria-label", "Entrada del salón, pegada a una pared. Arrástrala o usa las flechas para moverla a lo largo de la pared; al llegar a una esquina pasa a la pared de al lado.");
     activarMovimiento(elemento, "door", null);
   }
   return elemento;
@@ -430,7 +508,9 @@ function prepararImpresion() {
   const suelo = document.createElement("div");
   suelo.className = "plan-floor";
   rellenarPlano(suelo, false);
-  hoja.append(titulo, subtitulo, suelo);
+  const leyenda = document.getElementById("plan-legend").cloneNode(true);
+  leyenda.removeAttribute("id");
+  hoja.append(titulo, subtitulo, suelo, leyenda);
   document.body.appendChild(hoja);
   document.documentElement.classList.add("imprimir-plano");
 

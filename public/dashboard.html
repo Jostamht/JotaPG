@@ -191,6 +191,12 @@
           <label>Tamaño de la mesa de los novios <input id="plan-size-head" type="range" min="0.7" max="1.8" step="0.1" value="1" /></label>
         </div>
         <div id="plan-floor" class="plan-floor" role="group" aria-label="Plano del salón"></div>
+        <ul id="plan-legend" class="plan-leyenda" aria-label="Qué significa cada círculo">
+          <li><i class="plan-silla confirmed"></i> Confirmó</li>
+          <li><i class="plan-silla pending"></i> Sin responder</li>
+          <li><i class="plan-silla declined"></i> No viene</li>
+          <li><i class="plan-silla libre"></i> Lugar libre</li>
+        </ul>
         <p id="plan-feedback" class="feedback" role="status"></p>
         <div id="plan-detail" class="plan-detail" hidden></div>
         <div class="plan-acciones">
