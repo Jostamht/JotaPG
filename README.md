@@ -37,6 +37,7 @@ public/                 Lo que se ve en el navegador
   year.js               Pone el año en el pie de la página principal
   favicon.svg / .ico    El ícono de la pestaña del navegador (y apple-touch-icon.png, el del celular)
   xlsx.js               Arma el archivo de Excel de la lista de invitados
+  pdf.js                Arma el PDF de la lista de invitados (hoja carta horizontal)
   _headers              Reglas de seguridad que el servidor manda con cada página
 functions/api/          La recepción (código que corre en Cloudflare)
   login.js              Revisa el código y da la cookie
@@ -46,7 +47,7 @@ functions/api/          La recepción (código que corre en Cloudflare)
   guest-lookup.js       Busca a un invitado por su nombre o por el código de su link personal (la usan las invitaciones)
   guests/               Agregar, editar y borrar invitados (panel de la pareja y del administrador)
   tables/ y seat.js     Crear, editar y borrar mesas, y sentar a los invitados (panel de la pareja y del administrador)
-  table-layout.js       Guarda dónde está cada mesa en el plano del salón (y el escenario y la mesa de los novios)
+  table-layout.js       Guarda dónde está cada mesa en el plano del salón (y el escenario, la mesa de los novios, la entrada y los tamaños)
   families/ y family-members.js   Crear, renombrar y borrar familias, y meter o sacar invitados de ellas
   admin/couples/        Crear, editar y borrar bodas (solo administrador)
 lib/session.js          Crea y revisa la cookie de sesión (pareja o administrador)
@@ -153,8 +154,9 @@ Los agrega la pareja (o tú) desde el panel, sin tocar la base de datos:
   al agregar varios (si la mesa no existe, se crea sin límite). Las mesas no salen en `/api/guest-lookup` ni en `/api/rsvp`.
 - **Plano del salón:** dentro de «Mesas» hay un plano simple, un borrador para ubicar las mesas en la recepción. Cada mesa es un círculo
   de su color, con su nombre y cuántas personas tiene; se arrastra a donde quieras (o con las flechas del teclado) y su lugar se guarda solo.
-  También están el **escenario** de la música y la banda y la **mesa de los novios** (con los nombres de la pareja), que se mueven igual;
-  no cuentan como mesas ni llevan invitados. Tocar una mesa muestra quiénes están sentados, y «Acomodar en filas» ordena todo de nuevo.
+  También están el **escenario** de la música y la banda y la **mesa de los novios** (con los nombres de la pareja), que se mueven igual,
+  y la **entrada** del salón, con una flecha que apunta hacia adentro según la pared más cercana; no cuentan como mesas ni llevan invitados.
+  Tres controles cambian el tamaño de las mesas, del escenario y de la mesa de los novios (también en la hoja impresa). Tocar una mesa muestra quiénes están sentados, y «Acomodar en filas» ordena todo de nuevo.
   El botón «Imprimir o guardar PDF (carta)» arma una hoja carta horizontal solo con el plano (en colores claros aunque el sitio esté en
   modo oscuro); en el cuadro de impresión se elige la impresora o «Guardar como PDF». Lo ven solo la pareja y el administrador.
 - **Familias:** la sección «Familias» del panel (la ven la pareja y el administrador, nunca los invitados) junta a los
@@ -170,6 +172,8 @@ Los agrega la pareja (o tú) desde el panel, sin tocar la base de datos:
   de afuera y sin nada nuevo en el servidor. El celular se guarda como texto para que Excel no le cambie el formato,
   y los mensajes que escriben los invitados quedan siempre como texto: aunque empiecen con `=`, Excel no los toma
   como fórmula.
+  Al lado está «Descargar la lista (PDF)»: el mismo contenido en una tabla lista para imprimir en hoja carta horizontal, con el encabezado
+  repetido en cada hoja y «Página n de N» abajo (se arma en el navegador con `public/pdf.js`; los emojis no se dibujan y se quitan).
 
 Reglas: hace falta nombre y apellido (la invitación busca por los dos). Las tildes y las mayúsculas no
 importan («Juan Perez» es lo mismo que «Juan Pérez»), y por eso no puede haber dos invitados con el mismo
@@ -209,7 +213,7 @@ npx wrangler d1 execute jotapg-db --remote --file=migrations/012-plano-escenario
 - La `009` crea la lista de mesas (`seating_tables`) y agrega `guests.table_id`. Mientras no se corra, el sitio sigue funcionando igual y la sección «Mesas» queda escondida.
 - La `010` crea la lista de familias (`families`) y agrega `guests.family_id`. Mientras no se corra, el sitio sigue funcionando igual y la sección «Familias» queda escondida.
 - La `011` agrega el lugar de cada mesa en el plano del salón (`seating_tables.pos_x` y `pos_y`). Mientras no se corra, el sitio sigue funcionando igual y el plano queda escondido.
-- La `012` agrega dónde están el escenario y la mesa de los novios en el plano (`couples.plan_extras`). Mientras no se corra, el plano funciona igual pero sin el escenario ni la mesa de los novios.
+- La `012` agrega dónde están el escenario, la mesa de los novios y la entrada en el plano, y el tamaño de cada cosa (`couples.plan_extras`). Mientras no se corra, el plano funciona igual pero sin esas cosas.
 
 También se pueden pegar en la consola de `jotapg-db` en Cloudflare, una por una.
 

@@ -1,6 +1,7 @@
 // PUT /api/table-layout — guarda dónde está cada mesa en el plano del salón (borrador).
-// Cuerpo: { positions: [ { id, x, y }, ... ], extras: { stage: {x, y}, head: {x, y} } }   x e y son porcentajes de 0 a 100 del ancho y del alto del plano.
-// extras (opcional) = el escenario de la música y la banda, y la mesa de los novios.
+// Cuerpo: { positions: [ { id, x, y }, ... ], extras: { stage: {x, y}, head: {x, y}, door: {x, y}, scale: {...} } }   x e y son porcentajes de 0 a 100 del ancho y del alto del plano.
+// extras (opcional) = el escenario de la música y la banda, la mesa de los novios, la entrada del salón (door) y el tamaño
+// de cada cosa (scale: tables, stage, head; de 0.7 a 1.8). Ver cleanExtras en lib/tables.js.
 // Solo se tocan mesas de la boda de quien pide. Sin la migración 011 no guarda nada (responde 500 layout_migration_needed);
 // con extras y sin la 012, tampoco (500 layout_extras_migration_needed).
 

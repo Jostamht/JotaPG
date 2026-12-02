@@ -130,7 +130,8 @@
       <p id="empty" class="muted" hidden>Todavía no hay invitados en la lista. Agrégalos arriba.</p>
       <p id="download-box" class="download-box" hidden>
         <button id="download-xlsx" class="btn-ghost" type="button">Descargar la lista (Excel)</button>
-        <span class="muted">Se abre en Excel, Google Sheets o Numbers.</span>
+        <button id="download-pdf" class="btn-ghost" type="button">Descargar la lista (PDF)</button>
+        <span class="muted">El Excel se abre en Google Sheets o Numbers; el PDF está listo para imprimir en hoja carta.</span>
       </p>
       <div class="filters">
         <input id="filter" class="search" type="search" placeholder="Buscar invitado" aria-label="Buscar invitado" hidden>
@@ -183,7 +184,12 @@
       <!-- Plano del salón: un borrador para ubicar las mesas. Aparece cuando la migración 011 ya se corrió. -->
       <div id="plan-box" class="plan-box" hidden>
         <h3>Plano del salón</h3>
-        <p class="muted">Un borrador para ubicar las mesas, el escenario de la música y la banda, y la mesa de los novios. Arrastra cada cosa donde quieras (con el teclado, usa las flechas) y se guarda solo. Toca una mesa para ver quién está sentado.</p>
+        <p class="muted">Un borrador para ubicar las mesas, el escenario de la música y la banda, la mesa de los novios y la entrada (su flecha apunta hacia adentro del salón). Arrastra cada cosa donde quieras (con el teclado, usa las flechas) y se guarda solo. Toca una mesa para ver quién está sentado.</p>
+        <div id="plan-tamanos" class="plan-tamanos" hidden>
+          <label>Tamaño de las mesas <input id="plan-size-tables" type="range" min="0.7" max="1.8" step="0.1" value="1" /></label>
+          <label>Tamaño del escenario <input id="plan-size-stage" type="range" min="0.7" max="1.8" step="0.1" value="1" /></label>
+          <label>Tamaño de la mesa de los novios <input id="plan-size-head" type="range" min="0.7" max="1.8" step="0.1" value="1" /></label>
+        </div>
         <div id="plan-floor" class="plan-floor" role="group" aria-label="Plano del salón"></div>
         <p id="plan-feedback" class="feedback" role="status"></p>
         <div id="plan-detail" class="plan-detail" hidden></div>
@@ -278,11 +284,13 @@
 
   <script src="dialog.js"></script>
   <script src="xlsx.js"></script>
+  <script src="pdf.js"></script>
   <!-- El orden importa: cada archivo usa lo que definen los anteriores; dashboard.js (arranque) va al final. -->
   <script src="dashboard-base.js"></script>
   <script src="dashboard-whatsapp.js"></script>
   <script src="dashboard-lista.js"></script>
   <script src="dashboard-excel.js"></script>
+  <script src="dashboard-pdf.js"></script>
   <script src="dashboard-resumen.js"></script>
   <script src="dashboard-invitados.js"></script>
   <script src="dashboard-familias.js"></script>

@@ -1,14 +1,19 @@
 // Panel: plano del salón (un borrador). Cada mesa es un círculo de su color que se arrastra; también se arrastran el escenario
-// (música y banda) y la mesa de los novios. Las posiciones se guardan en el servidor.
+// (música y banda), la mesa de los novios y la entrada (con una flecha que apunta hacia adentro, según la pared más cercana).
+// Tres controles cambian el tamaño de las mesas, del escenario y de la mesa de los novios. Todo se guarda en el servidor.
 // Son porcentajes del plano (0 a 100), así se ve parecido en el celular, en la computadora y en la hoja impresa.
 
 let planoElegida = null; // id de la mesa que se tocó (abajo se ve quién está sentado)
-let planoPosiciones = {}; // id de mesa (y "stage", "head") -> { x, y } tal como se ve ahora
+let planoPosiciones = {}; // id de mesa (y "stage", "head", "door") -> { x, y } tal como se ve ahora
+let planoEscala = { tables: 1, stage: 1, head: 1 }; // tamaño de las mesas, del escenario y de los novios (1 = normal)
 let planoTemporizador = null;
 let planoReglaCarta = null; // la regla @page que se agrega solo mientras se imprime
 
 // Dónde quedan de fábrica el escenario ("stage") y la mesa de los novios ("head"), arriba del plano.
 const PLANO_EXTRAS_DE_FABRICA = { stage: { x: 50, y: 9 }, head: { x: 50, y: 26 } };
+const PLANO_PUERTA_DE_FABRICA = { x: 50, y: 94 };
+const PLANO_PUERTAS_ALTERNATIVAS = [[50, 94], [50, 6], [6, 50], [94, 50]];
+const PLANO_ESCALA_NORMAL = { tables: 1, stage: 1, head: 1 };
 const PLANO_EXTRAS_ALTERNATIVAS = {
   stage: [[50, 9], [18, 9], [82, 9], [50, 91], [18, 91], [82, 91]],
   head: [[50, 26], [50, 50], [22, 50], [78, 50], [50, 74], [22, 74], [78, 74]],
@@ -23,11 +28,11 @@ function hayChoque(posiciones, candidato, toleranciaX, toleranciaY) {
 }
 
 // Mesas en filas ordenadas (también sirve de punto de partida cuando todavía no se movió nada).
-// Con el escenario y los novios arriba, las filas empiezan más abajo.
+// Con el escenario y los novios arriba, las filas empiezan más abajo, y abajo se deja lugar para la entrada.
 function posicionesEnFilas() {
   const n = mesas.length;
   const arriba = planoExtrasListos ? 40 : 0;
-  const alto = 100 - arriba;
+  const alto = 100 - arriba - (planoExtrasListos ? 14 : 0);
   const columnas = Math.max(1, Math.min(6, Math.ceil(Math.sqrt(n * 1.6))));
   const filas = Math.ceil(n / columnas);
   const posiciones = {};
@@ -38,6 +43,13 @@ function posicionesEnFilas() {
     };
   });
   return posiciones;
+}
+
+// Dónde va la entrada: la guardada, o una pared libre (de preferencia abajo, lejos del escenario).
+function puertaDelPlano(posiciones) {
+  if (planoExtras && planoExtras.door) return { ...planoExtras.door };
+  const libre = PLANO_PUERTAS_ALTERNATIVAS.map(([x, y]) => ({ x, y })).find((c) => !hayChoque(posiciones, c, 24, 14));
+  return libre || { ...PLANO_PUERTA_DE_FABRICA };
 }
 
 // Las posiciones guardadas; a lo que todavía no tiene lugar (mesas recién creadas, escenario y novios sin mover) se le busca uno libre.
@@ -55,6 +67,7 @@ function posicionesDelPlano() {
     if (planoExtrasListos) {
       posiciones.stage = { ...(planoExtras ? planoExtras.stage : PLANO_EXTRAS_DE_FABRICA.stage) };
       posiciones.head = { ...(planoExtras ? planoExtras.head : PLANO_EXTRAS_DE_FABRICA.head) };
+      posiciones.door = puertaDelPlano(posiciones);
     }
     return posiciones;
   }
@@ -68,6 +81,7 @@ function posicionesDelPlano() {
       const libre = PLANO_EXTRAS_ALTERNATIVAS[clave].map(([x, y]) => ({ x, y })).find((c) => !hayChoque(posiciones, c, 18, 14));
       posiciones[clave] = libre || { ...PLANO_EXTRAS_DE_FABRICA[clave] };
     }
+    posiciones.door = puertaDelPlano(posiciones);
   }
 
   let intento = 0;
@@ -82,9 +96,28 @@ function posicionesDelPlano() {
   return posiciones;
 }
 
+// La flecha de la entrada apunta hacia adentro del salón: se mira cuál pared queda más cerca.
+function flechaDeEntrada(elemento, p) {
+  const suelo = document.getElementById("plan-floor");
+  const ancho = suelo.clientWidth || 160;
+  const alto = suelo.clientHeight || 100;
+  const distancia = { izquierda: (p.x * ancho) / 100, derecha: ((100 - p.x) * ancho) / 100, arriba: (p.y * alto) / 100, abajo: ((100 - p.y) * alto) / 100 };
+  const pared = Object.keys(distancia).sort((a, b) => distancia[a] - distancia[b])[0];
+  elemento.dataset.pared = pared;
+  elemento.querySelector(".plan-flecha").textContent = { izquierda: "→", derecha: "←", arriba: "↓", abajo: "↑" }[pared];
+}
+
 function colocarEnPlano(elemento, p) {
   elemento.style.left = p.x + "%";
   elemento.style.top = p.y + "%";
+  if (elemento.dataset.extra === "door") flechaDeEntrada(elemento, p);
+}
+
+// El tamaño se pasa al plano como variables de CSS (--esc-mesas, --esc-escenario, --esc-novios).
+function aplicarEscalaAlPlano(suelo) {
+  suelo.style.setProperty("--esc-mesas", String(planoEscala.tables));
+  suelo.style.setProperty("--esc-escenario", String(planoEscala.stage));
+  suelo.style.setProperty("--esc-novios", String(planoEscala.head));
 }
 
 function recordarPosicion(id, p) {
@@ -98,7 +131,7 @@ function recordarPosicion(id, p) {
 
 function extrasParaGuardar() {
   const redondo = (p) => ({ x: Math.round(p.x * 10) / 10, y: Math.round(p.y * 10) / 10 });
-  return { stage: redondo(planoPosiciones.stage), head: redondo(planoPosiciones.head) };
+  return { stage: redondo(planoPosiciones.stage), head: redondo(planoPosiciones.head), door: redondo(planoPosiciones.door), scale: { ...planoEscala } };
 }
 
 async function guardarPlano() {
@@ -275,6 +308,7 @@ function crearMesaDelPlano(mesa, interactiva) {
 
 // El escenario de la música y la banda ("stage") o la mesa de los novios ("head").
 function crearExtraDelPlano(clave, interactivo) {
+  if (clave === "door") return crearEntradaDelPlano(interactivo);
   const escenario = clave === "stage";
   const elemento = document.createElement("div");
   elemento.className = "plan-extra " + (escenario ? "plan-escenario" : "plan-novios");
@@ -301,14 +335,57 @@ function crearExtraDelPlano(clave, interactivo) {
   return elemento;
 }
 
+// La entrada del salón: un letrero con una flecha hacia adentro.
+function crearEntradaDelPlano(interactivo) {
+  const elemento = document.createElement("div");
+  elemento.className = "plan-extra plan-entrada";
+  elemento.dataset.extra = "door";
+  const flecha = document.createElement("span");
+  flecha.className = "plan-flecha";
+  flecha.setAttribute("aria-hidden", "true");
+  const nombre = document.createElement("span");
+  nombre.className = "plan-nombre";
+  nombre.textContent = "Entrada";
+  elemento.append(flecha, nombre);
+
+  colocarEnPlano(elemento, planoPosiciones.door);
+  if (interactivo) {
+    elemento.tabIndex = 0;
+    elemento.setAttribute("role", "button");
+    elemento.setAttribute("aria-label", "Entrada del salón. Arrástrala o usa las flechas para moverla; la flecha apunta hacia adentro.");
+    activarMovimiento(elemento, "door", null);
+  }
+  return elemento;
+}
+
 // Dibuja todo el plano dentro de "suelo": en pantalla (interactivo) o para la hoja impresa (sin eventos).
 function rellenarPlano(suelo, interactivo) {
   suelo.replaceChildren();
+  aplicarEscalaAlPlano(suelo);
   if (planoExtrasListos) {
     suelo.appendChild(crearExtraDelPlano("stage", interactivo));
     suelo.appendChild(crearExtraDelPlano("head", interactivo));
+    suelo.appendChild(crearExtraDelPlano("door", interactivo));
   }
   for (const mesa of mesas) suelo.appendChild(crearMesaDelPlano(mesa, interactivo));
+}
+
+// Los tres controles de tamaño (solo si la migración 012 ya se corrió).
+function dibujarControlesDeTamano() {
+  document.getElementById("plan-tamanos").hidden = !planoExtrasListos;
+  for (const clave of ["tables", "stage", "head"]) document.getElementById("plan-size-" + clave).value = String(planoEscala[clave]);
+}
+
+function cambiarTamano(clave, valor) {
+  planoEscala[clave] = Math.round(limitar(Number(valor), 0.7, 1.8) * 100) / 100;
+  aplicarEscalaAlPlano(document.getElementById("plan-floor"));
+  // Varios cambios seguidos se guardan juntos.
+  clearTimeout(planoTemporizador);
+  planoTemporizador = setTimeout(guardarPlano, 500);
+}
+
+for (const clave of ["tables", "stage", "head"]) {
+  document.getElementById("plan-size-" + clave).addEventListener("input", (e) => cambiarTamano(clave, e.target.value));
 }
 
 function dibujarPlano() {
@@ -317,6 +394,8 @@ function dibujarPlano() {
   if (caja.hidden) return;
 
   planoPosiciones = posicionesDelPlano();
+  planoEscala = { ...PLANO_ESCALA_NORMAL, ...(planoExtras && planoExtras.scale ? planoExtras.scale : {}) };
+  dibujarControlesDeTamano();
   if (!mesas.some((m) => m.id === planoElegida)) planoElegida = null;
 
   rellenarPlano(document.getElementById("plan-floor"), true);
@@ -378,13 +457,13 @@ document.getElementById("plan-reset").addEventListener("click", async () => {
   if (yaUbicadas) {
     const seguro = await confirmar({
       titulo: "Acomodar en filas",
-      mensaje: "Las mesas vuelven a quedar en filas ordenadas, y el escenario y la mesa de los novios vuelven arriba. Se pierde el orden que armaste en el plano.",
+      mensaje: "Las mesas vuelven a quedar en filas ordenadas, y el escenario, la mesa de los novios y la entrada vuelven a su lugar, con su tamaño normal. Se pierde el orden que armaste en el plano.",
       confirmar: "Acomodar",
     });
     if (!seguro) return;
   }
   for (const [id, p] of Object.entries(posicionesEnFilas())) recordarPosicion(Number(id), p);
-  if (planoExtrasListos) planoExtras = { stage: { ...PLANO_EXTRAS_DE_FABRICA.stage }, head: { ...PLANO_EXTRAS_DE_FABRICA.head } };
+  if (planoExtrasListos) planoExtras = { stage: { ...PLANO_EXTRAS_DE_FABRICA.stage }, head: { ...PLANO_EXTRAS_DE_FABRICA.head }, door: { ...PLANO_PUERTA_DE_FABRICA }, scale: { ...PLANO_ESCALA_NORMAL } };
   dibujarPlano();
   guardarPlano();
 });

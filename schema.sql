@@ -17,7 +17,7 @@ CREATE TABLE IF NOT EXISTS couples (
                                          -- cómo confirman: typed = escriben nombre y celular, link = link personal, both = las dos (solo para la muestra)
   kind           TEXT NOT NULL DEFAULT 'real' CHECK (kind IN ('real', 'sample')),
                                          -- real = boda de verdad, sample = invitación de muestra (solo cambia en qué lista de /admin aparece)
-  plan_extras    TEXT,                   -- plano del salón: posición del escenario y de la mesa de los novios, en % (texto JSON; vacío = en su lugar de fábrica)
+  plan_extras    TEXT,                   -- plano del salón: posición del escenario, de la mesa de los novios y de la entrada (en %) y el tamaño de cada cosa (texto JSON; vacío = en su lugar de fábrica)
   created_at     TEXT NOT NULL DEFAULT (datetime('now'))
 );
 

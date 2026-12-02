@@ -47,8 +47,8 @@ let whatsappListo = false;
 let mesas = []; // las mesas de la boda: { id, name, capacity }
 let familias = []; // las familias de la boda: { id, name }
 let familiasListas = false; // false = la migración 010 todavía no se corrió: se esconde todo lo de familias
-let planoExtrasListos = false; // false = la migración 012 todavía no se corrió: el plano no muestra el escenario ni la mesa de los novios
-let planoExtras = null; // posiciones guardadas del escenario y de los novios: { stage: {x, y}, head: {x, y} } (null = sin mover)
+let planoExtrasListos = false; // false = la migración 012 todavía no se corrió: el plano no muestra el escenario, la mesa de los novios ni la entrada, ni los tamaños
+let planoExtras = null; // lo guardado aparte de las mesas: { stage: {x, y}, head: {x, y}, door?: {x, y}, scale?: { tables, stage, head } } (null = sin mover)
 let planoListo = false; // false = la migración 011 todavía no se corrió: se esconde el plano del salón
 let mesasListas = false; // false = la migración 009 todavía no se corrió: se esconde todo lo de mesas
 

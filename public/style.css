@@ -580,33 +580,39 @@ html.theme-fade *::after {
 .plan-box { margin-top: 20px; }
 .plan-box h3 { margin: 0 0 4px; font-size: 1.05rem; }
 .plan-floor { position: relative; width: 100%; aspect-ratio: 16 / 10; margin: 10px 0; overflow: hidden; border: 1px solid var(--linea); border-radius: 12px; background-color: var(--violeta-fondo); background-image: linear-gradient(var(--linea) 1px, transparent 1px), linear-gradient(90deg, var(--linea) 1px, transparent 1px); background-size: 10% 12.5%; }
-.plan-mesa { position: absolute; transform: translate(-50%, -50%); width: 76px; height: 76px; padding: 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 3px solid var(--c); border-radius: 50%; background: var(--suave); background: color-mix(in srgb, var(--c) 18%, var(--blanco)); color: var(--negro); text-align: center; line-height: 1.15; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18); }
+.plan-mesa { position: absolute; transform: translate(-50%, -50%); width: calc(76px * var(--esc-mesas, 1)); height: calc(76px * var(--esc-mesas, 1)); padding: 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 3px solid var(--c); border-radius: 50%; background: var(--suave); background: color-mix(in srgb, var(--c) 18%, var(--blanco)); color: var(--negro); text-align: center; line-height: 1.15; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18); }
 .plan-mesa:focus-visible { outline: 3px solid var(--violeta); outline-offset: 2px; }
 .plan-mesa.elegida { box-shadow: 0 0 0 5px color-mix(in srgb, var(--c) 35%, transparent); }
 .plan-mesa.arrastrando { z-index: 2; cursor: grabbing; box-shadow: 0 8px 18px rgba(0, 0, 0, 0.3); }
 .plan-mesa.over { border-style: dashed; }
 .plan-mesa.over .plan-cuenta { color: var(--rojo); font-weight: 700; }
-.plan-nombre { max-width: 64px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.78rem; font-weight: 700; }
+.plan-nombre { max-width: calc(64px * var(--esc-mesas, 1)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.78rem; font-weight: 700; }
 .plan-cuenta { font-size: 0.75rem; color: var(--gris); }
 .plan-acciones { display: flex; flex-wrap: wrap; gap: 8px; }
 /* Escenario (música y banda) y mesa de los novios: se arrastran igual que las mesas */
-.plan-extra { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2px 8px; text-align: center; line-height: 1.15; color: var(--negro); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18); }
+.plan-extra { position: absolute; z-index: 1; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2px 8px; text-align: center; line-height: 1.15; color: var(--negro); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18); }
 .plan-extra:focus-visible { outline: 3px solid var(--violeta); outline-offset: 2px; }
 .plan-extra.arrastrando { z-index: 2; cursor: grabbing; box-shadow: 0 8px 18px rgba(0, 0, 0, 0.3); }
 .plan-extra .plan-nombre { max-width: none; font-size: 0.8rem; }
 .plan-extra .plan-cuenta { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.plan-escenario { width: 160px; height: 46px; border: 3px solid var(--negro); border-radius: 8px; background: var(--suave); }
-.plan-novios { width: 96px; height: 96px; border: 3px solid var(--violeta); border-radius: 50%; background: var(--violeta-claro); }
+.plan-escenario { width: calc(160px * var(--esc-escenario, 1)); height: calc(46px * var(--esc-escenario, 1)); border: 3px solid var(--negro); border-radius: 8px; background: var(--suave); }
+.plan-novios { width: calc(96px * var(--esc-novios, 1)); height: calc(96px * var(--esc-novios, 1)); border: 3px solid var(--violeta); border-radius: 50%; background: var(--violeta-claro); }
+.plan-tamanos { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 10px 0 0; }
+.plan-tamanos[hidden] { display: none; }
+.plan-tamanos label { flex: 1 1 150px; max-width: 260px; display: flex; flex-direction: column; gap: 4px; font-size: 0.85rem; color: var(--gris); }
+.plan-tamanos input { width: 100%; accent-color: var(--violeta); }
+.plan-entrada { flex-direction: row; gap: 6px; padding: 2px 10px; border: 2px dashed var(--violeta); border-radius: 999px; background: var(--violeta-claro); }
+.plan-entrada .plan-flecha { font-size: 1.1rem; font-weight: 700; color: var(--violeta); line-height: 1; }
 .plan-detail { margin: 0 0 12px; padding: 12px 16px; border: 1px solid var(--linea); border-left: 6px solid var(--c); border-radius: 12px; }
 .plan-detail h4 { margin: 0 0 6px; font-size: 1rem; }
 .plan-detail .muted { margin: 0; font-size: 0.9rem; }
 @media (min-width: 700px) { .plan-detail .seat-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 24px; } }
 @media (max-width: 600px) {
   .plan-floor { aspect-ratio: 3 / 4; }
-  .plan-mesa { width: 64px; height: 64px; }
-  .plan-nombre { max-width: 54px; }
-  .plan-escenario { width: 124px; height: 42px; }
-  .plan-novios { width: 84px; height: 84px; }
+  .plan-mesa { width: calc(64px * var(--esc-mesas, 1)); height: calc(64px * var(--esc-mesas, 1)); }
+  .plan-nombre { max-width: calc(54px * var(--esc-mesas, 1)); }
+  .plan-escenario { width: calc(124px * var(--esc-escenario, 1)); height: calc(42px * var(--esc-escenario, 1)); }
+  .plan-novios { width: calc(84px * var(--esc-novios, 1)); height: calc(84px * var(--esc-novios, 1)); }
 }
 
 /* Hoja impresa del plano (carta horizontal). Siempre en colores claros, aunque el sitio esté en modo oscuro. */
@@ -625,12 +631,12 @@ html.theme-fade *::after {
   .plan-print h1 { margin: 0; font-size: 18pt; line-height: 1.3; }
   .plan-print p { margin: 0 0 8pt; color: var(--gris); font-size: 10pt; line-height: 1.4; }
   .plan-print .plan-floor { width: 100%; margin: 0; border-radius: 0; }
-  .plan-print .plan-mesa { width: 60px; height: 60px; box-shadow: none; }
-  .plan-print .plan-nombre { max-width: 52px; }
+  .plan-print .plan-mesa { width: calc(60px * var(--esc-mesas, 1)); height: calc(60px * var(--esc-mesas, 1)); box-shadow: none; }
+  .plan-print .plan-nombre { max-width: calc(52px * var(--esc-mesas, 1)); }
   .plan-print .plan-extra { box-shadow: none; }
   .plan-print .plan-extra .plan-nombre { max-width: none; }
-  .plan-print .plan-escenario { width: 130px; height: 40px; }
-  .plan-print .plan-novios { width: 84px; height: 84px; }
+  .plan-print .plan-escenario { width: calc(130px * var(--esc-escenario, 1)); height: calc(40px * var(--esc-escenario, 1)); }
+  .plan-print .plan-novios { width: calc(84px * var(--esc-novios, 1)); height: calc(84px * var(--esc-novios, 1)); }
 }
 .mesa-leyenda { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.85rem; color: var(--gris); }
 .mesa-leyenda li { display: flex; align-items: center; gap: 6px; }
