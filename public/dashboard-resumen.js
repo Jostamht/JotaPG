@@ -150,6 +150,7 @@ async function cargar() {
   if (!ok) {
     document.getElementById("hello").hidden = true;
     document.getElementById("title").textContent = "No pudimos cargar tus respuestas";
+    actualizarPestanas(); // si lo recordado no está disponible, se ve Resumen
     return;
   }
 
@@ -215,6 +216,7 @@ async function cargar() {
   dibujarPlano();
   llenarSelectoresDeMesa();
   llenarSelectoresDeFamilia();
+  actualizarPestanas();
 
   // Respuestas sueltas (no están en la lista)
   dibujarFilas(

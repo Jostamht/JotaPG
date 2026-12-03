@@ -456,6 +456,35 @@ a.btn-wa.sent:hover { background: var(--verde-hover); }
   .pc.dashboard .cols { display: block; }
 }
 
+/* ---------- Pestañas del panel ----------
+   La barra se queda arriba al bajar la página y, en el celular, se corre de lado. */
+.tabs {
+  position: sticky; top: 0; z-index: 10;
+  display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none;
+  margin: 0 0 24px; background: var(--blanco); border-bottom: 1px solid var(--linea);
+}
+.tabs::-webkit-scrollbar { display: none; }
+.tab {
+  flex: none; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap;
+  padding: 14px 16px 11px; border-radius: 0; border-bottom: 3px solid transparent;
+  background: none; color: var(--gris);
+}
+.tab:hover { background: var(--violeta-claro); color: var(--negro); }
+.tab[aria-selected="true"] { color: var(--negro); border-bottom-color: var(--violeta); }
+.tab:focus-visible { outline-offset: -3px; }
+.tab-count { padding: 0 8px; border-radius: 999px; background: var(--suave); color: var(--gris); font-size: 0.8rem; font-weight: 600; line-height: 1.5; }
+.tab[aria-selected="true"] .tab-count { background: var(--violeta-claro); color: var(--violeta); }
+/* Cada pestaña empieza pegada a la barra: sin el margen que esas secciones llevaban cuando iban una tras otra. */
+.tab-panel .tables-section, .tab-panel .plan-box { margin-top: 0; }
+.tab-panel > section:first-child > h2:first-child, .tab-panel .plan-box > h2:first-child { margin-top: 0; }
+.pc.dashboard .hero.small { padding: 32px 0 20px; }
+/* Lista de invitados larga: se desplaza dentro de su propio cuadro y el encabezado de columnas queda fijo.
+   En el celular cada fila es una tarjeta y la página se desplaza normal. */
+@media (min-width: 601px) {
+  .lista-scroll { max-height: 70vh; overflow: auto; }
+  .guests thead th { position: sticky; top: 0; z-index: 1; background: var(--blanco); box-shadow: inset 0 -1px 0 var(--linea); }
+}
+
 /* ---------- Portada en computadora ---------- */
 .landing .header, .landing main, .landing .footer { max-width: 1100px; }
 @media (min-width: 800px) {
@@ -580,7 +609,7 @@ html.theme-fade *::after {
 .table-card.mesa-color .progress { background: var(--blanco); }
 /* Plano del salón (borrador): las mesas se arrastran; su color (--c) es el de la mesa */
 .plan-box { margin-top: 20px; }
-.plan-box h3 { margin: 0 0 4px; font-size: 1.05rem; }
+.plan-box h2 { margin: 0 0 4px; }
 .plan-floor { position: relative; width: 100%; aspect-ratio: 16 / 10; margin: 10px 0; overflow: hidden; border: 2px solid var(--plano-borde); border-radius: 6px; background: var(--plano-fondo); }
 .plan-mesa { position: absolute; transform: translate(-50%, -50%); width: calc(76px * var(--esc-mesas, 1)); height: calc(76px * var(--esc-mesas, 1)); padding: 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; --silla: 13px; --silla-sep: 7px; border: 2px solid var(--c); border-radius: 50%; background: var(--suave); background: color-mix(in srgb, var(--c) 22%, var(--plano-fondo)); color: var(--negro); text-align: center; line-height: 1.15; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
 .plan-mesa:focus-visible { outline: 3px solid var(--violeta); outline-offset: 2px; }

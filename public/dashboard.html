@@ -26,6 +26,17 @@
       <p>Aquí ves quién ya confirmó, quién falta, y manejas tu lista de invitados.</p>
     </section>
 
+    <!-- Pestañas: cada parte del panel en su propia pantalla. Mesas, Plano y Familias aparecen solo cuando su migración ya se corrió. -->
+    <div class="tabs" role="tablist" aria-label="Partes del panel">
+      <button id="tab-resumen" class="tab" type="button" role="tab" data-tab="resumen" aria-controls="panel-resumen" aria-selected="true">Resumen</button>
+      <button id="tab-invitados" class="tab" type="button" role="tab" data-tab="invitados" aria-controls="panel-invitados" aria-selected="false" tabindex="-1">Invitados <span id="tab-count-invitados" class="tab-count" hidden></span></button>
+      <button id="tab-mesas" class="tab" type="button" role="tab" data-tab="mesas" aria-controls="panel-mesas" aria-selected="false" tabindex="-1" hidden>Mesas <span id="tab-count-mesas" class="tab-count" hidden></span></button>
+      <button id="tab-plano" class="tab" type="button" role="tab" data-tab="plano" aria-controls="panel-plano" aria-selected="false" tabindex="-1" hidden>Plano</button>
+      <button id="tab-familias" class="tab" type="button" role="tab" data-tab="familias" aria-controls="panel-familias" aria-selected="false" tabindex="-1" hidden>Familias <span id="tab-count-familias" class="tab-count" hidden></span></button>
+    </div>
+
+    <div id="panel-resumen" class="tab-panel" role="tabpanel" aria-labelledby="tab-resumen" data-panel="resumen">
+
     <!-- Cuenta regresiva: solo aparece si en /admin se puso la fecha de la boda -->
     <section id="countdown" class="countdown" aria-label="Cuenta regresiva para la boda" hidden>
       <div class="cd-text">
@@ -68,7 +79,9 @@
       <div class="tile-people"><strong id="count-people">0</strong><span>personas confirmadas</span></div>
     </section>
     </div>
+    </div>
 
+    <div id="panel-invitados" class="tab-panel" role="tabpanel" aria-labelledby="tab-invitados" data-panel="invitados" hidden>
     <div class="cols">
       <aside class="side">
     <!-- Agregar invitados -->
@@ -137,7 +150,7 @@
         <input id="filter" class="search" type="search" placeholder="Buscar invitado" aria-label="Buscar invitado" hidden>
         <select id="family-filter" class="family-filter" aria-label="Filtrar por familia" hidden></select>
       </div>
-      <div class="table-wrap">
+      <div class="table-wrap lista-scroll">
         <table id="table" class="guests" hidden>
           <thead>
             <tr><th>Invitado</th><th>Celular</th><th>Pases</th><th>Estado</th><th>Personas</th><th id="th-familia" hidden>Familia</th><th id="th-mesa" hidden>Mesa</th><th>Notas</th><th><span class="sr-only">Acciones</span></th></tr>
@@ -148,20 +161,24 @@
       <p id="no-match" class="muted" hidden>Nadie coincide con esa búsqueda.</p>
     </section>
 
-    <!-- Familias: solo para organizarse; la pareja las ve, los invitados no. Aparece cuando la migración 010 ya se corrió. -->
-    <section id="families-section" class="tables-section" aria-labelledby="families-title" hidden>
-      <h2 id="families-title">Familias</h2>
-      <p class="muted">Junta a los invitados de una misma familia. Cada uno sigue con sus propios pases y su propia respuesta; la familia sirve para encontrarlos juntos y sentarlos juntos. Los invitados no ven esto.</p>
-      <form id="family-form" class="table-form">
-        <label>Nombre de la familia
-          <input id="family-name" type="text" maxlength="60" placeholder="Familia Pérez" autocomplete="off" required>
-        </label>
-        <button type="submit">Crear familia</button>
-      </form>
-      <p id="family-feedback" class="feedback" role="status"></p>
-      <div id="families-grid" class="tables-grid"></div>
+    <!-- Respuestas que no están en la lista de invitados -->
+    <section id="others-section" hidden>
+      <h2>Otras respuestas</h2>
+      <p class="muted">Respuestas que no corresponden a ningún invitado de la lista.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Nombre</th><th>¿Viene?</th><th>Personas</th><th>Mensaje</th></tr>
+          </thead>
+          <tbody id="others-rows"></tbody>
+        </table>
+      </div>
     </section>
+      </div>
+    </div>
+    </div>
 
+    <div id="panel-mesas" class="tab-panel" role="tabpanel" aria-labelledby="tab-mesas" data-panel="mesas" hidden>
     <!-- Mesas de la fiesta: solo las ve la pareja (y el administrador). Aparece cuando la migración 009 ya se corrió. -->
     <section id="tables-section" class="tables-section" aria-labelledby="tables-title" hidden>
       <h2 id="tables-title">Mesas</h2>
@@ -181,9 +198,18 @@
         <button type="submit">Crear mesa</button>
       </form>
       <p id="table-feedback" class="feedback" role="status"></p>
+      <div id="tables-grid" class="tables-grid"></div>
+      <div id="unseated" class="table-card unseated" hidden>
+        <h3>Sin mesa <span id="unseated-count" class="muted"></span></h3>
+        <ul id="unseated-list" class="seat-list"></ul>
+      </div>
+    </section>
+    </div>
+
+    <div id="panel-plano" class="tab-panel" role="tabpanel" aria-labelledby="tab-plano" data-panel="plano" hidden>
       <!-- Plano del salón: un borrador para ubicar las mesas. Aparece cuando la migración 011 ya se corrió. -->
       <div id="plan-box" class="plan-box" hidden>
-        <h3>Plano del salón</h3>
+        <h2 id="plan-title">Plano del salón</h2>
         <p class="muted">Un borrador para ubicar las mesas, el escenario de la música y la banda, la mesa de los novios y la entrada (su flecha apunta hacia adentro del salón). Arrastra cada cosa donde quieras (con el teclado, usa las flechas) y se guarda solo. Toca una mesa para ver quién está sentado.</p>
         <div id="plan-tamanos" class="plan-tamanos" hidden>
           <label>Tamaño de las mesas <input id="plan-size-tables" type="range" min="0.7" max="1.8" step="0.1" value="1" /></label>
@@ -208,27 +234,22 @@
           <button id="plan-reset" class="btn-ghost" type="button">Acomodar en filas</button>
         </div>
       </div>
-      <div id="tables-grid" class="tables-grid"></div>
-      <div id="unseated" class="table-card unseated" hidden>
-        <h3>Sin mesa <span id="unseated-count" class="muted"></span></h3>
-        <ul id="unseated-list" class="seat-list"></ul>
-      </div>
-    </section>
+    </div>
 
-    <!-- Respuestas que no están en la lista de invitados -->
-    <section id="others-section" hidden>
-      <h2>Otras respuestas</h2>
-      <p class="muted">Respuestas que no corresponden a ningún invitado de la lista.</p>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr><th>Nombre</th><th>¿Viene?</th><th>Personas</th><th>Mensaje</th></tr>
-          </thead>
-          <tbody id="others-rows"></tbody>
-        </table>
-      </div>
+    <div id="panel-familias" class="tab-panel" role="tabpanel" aria-labelledby="tab-familias" data-panel="familias" hidden>
+    <!-- Familias: solo para organizarse; la pareja las ve, los invitados no. Aparece cuando la migración 010 ya se corrió. -->
+    <section id="families-section" class="tables-section" aria-labelledby="families-title" hidden>
+      <h2 id="families-title">Familias</h2>
+      <p class="muted">Junta a los invitados de una misma familia. Cada uno sigue con sus propios pases y su propia respuesta; la familia sirve para encontrarlos juntos y sentarlos juntos. Los invitados no ven esto.</p>
+      <form id="family-form" class="table-form">
+        <label>Nombre de la familia
+          <input id="family-name" type="text" maxlength="60" placeholder="Familia Pérez" autocomplete="off" required>
+        </label>
+        <button type="submit">Crear familia</button>
+      </form>
+      <p id="family-feedback" class="feedback" role="status"></p>
+      <div id="families-grid" class="tables-grid"></div>
     </section>
-      </div>
     </div>
   </main>
 
@@ -306,6 +327,7 @@
   <script src="dashboard-familias.js"></script>
   <script src="dashboard-mesas.js"></script>
   <script src="dashboard-plano.js"></script>
+  <script src="dashboard-pestanas.js"></script>
   <script src="dashboard.js"></script>
 </body>
 </html>
