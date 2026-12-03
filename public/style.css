@@ -474,6 +474,52 @@ a.btn-wa.sent:hover { background: var(--verde-hover); }
 .tab:focus-visible { outline-offset: -3px; }
 .tab-count { padding: 0 8px; border-radius: 999px; background: var(--suave); color: var(--gris); font-size: 0.8rem; font-weight: 600; line-height: 1.5; }
 .tab[aria-selected="true"] .tab-count { background: var(--violeta-claro); color: var(--violeta); }
+/* Resumen fijo arriba: cuenta regresiva y cuatro números en poco espacio; la gráfica se abre con un botón. */
+.resumen-fijo { margin: 0 0 20px; }
+.resumen-fijo .countdown { margin: 0 0 10px; padding: 10px 16px; gap: 8px 20px; border-radius: 12px; }
+.resumen-fijo .cd-kicker { font-size: 0.75rem; }
+.resumen-fijo .cd-date { margin: 2px 0 0; font-size: 1rem; }
+.resumen-fijo .cd-grid { gap: 8px; max-width: 320px; min-width: 0; grid-template-columns: repeat(4, minmax(48px, 1fr)); }
+.resumen-fijo .cd-grid div { padding: 4px; border-radius: 8px; }
+.resumen-fijo .cd-grid strong { font-size: 1.25rem; }
+.resumen-fijo .cd-grid span { font-size: 0.7rem; }
+.resumen-fijo .summary { margin: 0; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.resumen-fijo .summary div { padding: 8px 12px; border-radius: 10px; border-top-width: 3px; }
+.resumen-fijo .summary strong { font-size: 1.4rem; }
+.resumen-fijo .summary span { font-size: 0.8rem; line-height: 1.2; display: block; }
+.resumen-mas { display: flex; justify-content: flex-end; margin-top: 8px; }
+#resumen-detalle { margin-top: 12px; }
+#resumen-detalle .overview { margin-bottom: 0; }
+@media (max-width: 600px) {
+  .resumen-fijo .countdown { padding: 10px 12px; }
+  .resumen-fijo .cd-grid { flex: 1 1 100%; max-width: none; }
+  .resumen-fijo .summary { gap: 6px; }
+  .resumen-fijo .summary div { padding: 8px 8px; }
+  .resumen-fijo .summary span { font-size: 0.72rem; }
+}
+@media (min-width: 1100px) {
+  .resumen-fijo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 12px; align-items: stretch; }
+  .resumen-fijo .countdown { margin: 0; }
+  .resumen-fijo .countdown[hidden] + .summary { grid-column: 1 / -1; }
+  .resumen-mas, #resumen-detalle { grid-column: 1 / -1; }
+}
+/* Interruptor Lista / Plano dentro de Mesas */
+.vista-switch { display: inline-flex; margin: 0 0 20px; border: 1px solid var(--campo); border-radius: 999px; overflow: hidden; }
+.vista-switch button { background: none; color: var(--negro); border-radius: 0; padding: 8px 22px; }
+.vista-switch button:hover { background: var(--violeta-claro); color: var(--negro); }
+.vista-switch button[aria-pressed="true"] { background: var(--negro); color: var(--blanco); }
+/* Botón "Recordar" de WhatsApp: ámbar, para distinguirlo del verde de la invitación */
+a.btn-recordar { background: var(--ambar-fondo); color: var(--ambar); box-shadow: inset 0 0 0 1px var(--ambar-borde); }
+a.btn-recordar:hover { background: var(--ambar-borde); }
+a.btn-recordar.sent { background: var(--verde-fondo); color: var(--verde); box-shadow: inset 0 0 0 1px var(--verde-borde); }
+a.btn-recordar.sent:hover { background: var(--verde-hover); }
+.actions .btn-recordar { margin-right: 6px; }
+@media (max-width: 600px) {
+  .guests td.actions .btn-recordar { margin: 0 8px 0 0; }
+  /* Con la invitación enviada y el recordatorio son cuatro botones: si no caben en una línea, bajan a la siguiente. */
+  .guests td.actions { white-space: normal; }
+  .guests td.actions > * { margin-bottom: 8px; }
+}
 /* Cada pestaña empieza pegada a la barra: sin el margen que esas secciones llevaban cuando iban una tras otra. */
 .tab-panel .tables-section, .tab-panel .plan-box { margin-top: 0; }
 .tab-panel > section:first-child > h2:first-child, .tab-panel .plan-box > h2:first-child { margin-top: 0; }

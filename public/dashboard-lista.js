@@ -36,7 +36,11 @@ function dibujarTabla() {
     const acciones = document.createElement("td");
     acciones.className = "actions";
     const wa = botonWhatsApp(g);
-    if (wa) acciones.appendChild(wa);
+    if (wa) {
+      acciones.appendChild(wa);
+      const recordar = botonRecordatorio(g, wa);
+      if (recordar) acciones.appendChild(recordar);
+    }
     const copiarLink = botonCopiarLink(g);
     if (copiarLink) acciones.appendChild(copiarLink);
     acciones.appendChild(boton("Editar", "btn-ghost", () => abrirEdicion(g), "Editar a " + g.name));
