@@ -116,18 +116,28 @@ function dibujarTabla() {
     if (mesasListas) fila.appendChild(celdaDeMesa(g));
     if (hayNotas) fila.appendChild(celda(notas(g), "Notas"));
 
+    // Botones en dos grupos (enviar y editar) para que queden parejos: en pantallas anchas en una línea, si no, uno encima del otro.
     const acciones = document.createElement("td");
     acciones.className = "actions";
+    const caja = document.createElement("div");
+    caja.className = "acciones";
+    const enviar = document.createElement("div");
+    enviar.className = "acciones-grupo";
     const wa = botonWhatsApp(g);
     if (wa) {
-      acciones.appendChild(wa);
+      enviar.appendChild(wa);
       const recordar = botonRecordatorio(g, wa);
-      if (recordar) acciones.appendChild(recordar);
+      if (recordar) enviar.appendChild(recordar);
     }
     const copiarLink = botonCopiarLink(g);
-    if (copiarLink) acciones.appendChild(copiarLink);
-    acciones.appendChild(boton("Editar", "btn-ghost", () => abrirEdicion(g), "Editar a " + g.name));
-    acciones.appendChild(boton("Eliminar", "btn-danger", () => eliminar(g), "Eliminar a " + g.name));
+    if (copiarLink) enviar.appendChild(copiarLink);
+    const editar = document.createElement("div");
+    editar.className = "acciones-grupo";
+    editar.appendChild(boton("Editar", "btn-ghost", () => abrirEdicion(g), "Editar a " + g.name));
+    editar.appendChild(boton("Eliminar", "btn-danger", () => eliminar(g), "Eliminar a " + g.name));
+    if (enviar.children.length) caja.appendChild(enviar);
+    caja.appendChild(editar);
+    acciones.appendChild(caja);
     fila.appendChild(acciones);
 
     tbody.appendChild(fila);
