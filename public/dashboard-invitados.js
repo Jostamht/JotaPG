@@ -11,6 +11,24 @@ function llenarPases(select, elegido = 1) {
   }
 }
 
+// --- Tipo de invitado (opcional): Familia, Pareja o Soltero -------------------
+
+function llenarSelectorDeTipo(select, elegido = "") {
+  select.replaceChildren();
+  for (const [valor, texto] of [["", "Sin tipo"], ...Object.entries(TIPOS)]) {
+    const opcion = new Option(texto, valor);
+    opcion.selected = valor === elegido;
+    select.appendChild(opcion);
+  }
+}
+
+// Se llama en cada carga: muestra u oculta el campo y lo llena una sola vez (así lo elegido no se borra al recargar).
+function prepararTipoDeInvitado() {
+  document.getElementById("add-household-label").hidden = !hogaresListos;
+  const select = document.getElementById("add-household");
+  if (hogaresListos && select.options.length === 0) llenarSelectorDeTipo(select);
+}
+
 // --- Agregar uno -----------------------------------------------------------
 
 function mostrar(elemento, texto, tipo) {
@@ -43,6 +61,7 @@ document.getElementById("add-form").addEventListener("submit", async (event) => 
         phone: celular.value,
         table: document.getElementById("add-table").value,
         family: familiasListas ? document.getElementById("add-family").value : "",
+        household: hogaresListos ? document.getElementById("add-household").value : "",
       },
     ],
   });
@@ -57,13 +76,14 @@ document.getElementById("add-form").addEventListener("submit", async (event) => 
   nombre.value = "";
   celular.value = "";
   llenarPases(pases, 1);
+  if (hogaresListos) document.getElementById("add-household").value = "";
   nombre.focus();
   cargar();
 });
 
 // --- Agregar varios --------------------------------------------------------
 
-// Cada línea: nombre, pases, celular y (opcional) mesa y familia. Separados por coma, punto y coma o tabulador
+// Cada línea: nombre, pases, celular y (opcional) mesa, familia y tipo (Familia, Pareja o Soltero). Separados por coma, punto y coma o tabulador
 // (así se puede pegar desde una hoja de cálculo).
 function leerLineas(texto) {
   const filas = [];
@@ -80,6 +100,7 @@ function leerLineas(texto) {
       phone: partes[2] ?? "",
       table: partes[3] ?? "",
       family: partes[4] ?? "",
+      household: partes[5] ?? "",
     });
   });
   return filas;
@@ -96,7 +117,7 @@ document.getElementById("bulk-add").addEventListener("click", async (event) => {
   const { ok, datos } = await pedir(
     "/api/guests",
     "POST",
-    { guests: filas.map(({ line, name, passes, phone, table, family }) => ({ line, name, passes, phone, table, family })) }
+    { guests: filas.map(({ line, name, passes, phone, table, family, household }) => ({ line, name, passes, phone, table, family, household })) }
   );
   event.target.disabled = false;
 
@@ -150,6 +171,8 @@ function abrirEdicion(g) {
   if (familiasListas) {
     llenarSelectorDeFamilia(document.getElementById("edit-family"), "Sin familia", nombreDeFamilia(g.family_id));
   }
+  document.getElementById("edit-household-label").hidden = !hogaresListos;
+  if (hogaresListos) llenarSelectorDeTipo(document.getElementById("edit-household"), g.household || "");
   document.getElementById("edit-feedback").textContent = "";
   dialogo.showModal();
 }
@@ -172,6 +195,7 @@ document.getElementById("edit-form").addEventListener("submit", async (event) =>
   // La mesa solo se manda si la sección de mesas está activa (así no se toca lo que no se ve).
   if (mesasListas) cambios.table = document.getElementById("edit-table").value;
   if (familiasListas) cambios.family = document.getElementById("edit-family").value;
+  if (hogaresListos) cambios.household = document.getElementById("edit-household").value;
   const { ok, datos } = await pedir(`/api/guests/${editando.id}`, "PUT", cambios);
   guardar.disabled = false;
 

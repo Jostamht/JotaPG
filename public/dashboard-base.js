@@ -11,6 +11,9 @@ const ESTADOS = {
   pending: "Sin responder",
 };
 
+// Tipo de invitado (migración 013): la clave que guarda el servidor y cómo se ve en pantalla.
+const TIPOS = { family: "Familia", couple: "Pareja", single: "Soltero" };
+
 const MENSAJES = {
   invalid_name: "Falta el nombre.",
   name_needs_surname: "Escribe nombre y apellido, así lo encuentran en la invitación.",
@@ -30,6 +33,8 @@ const MENSAJES = {
   family_name_taken: "Ya hay una familia con ese nombre.",
   family_limit: "Se llegó al máximo de 300 familias por boda.",
   family_not_found: "Esa familia ya no existe.",
+  invalid_household: "El tipo debe ser Familia, Pareja o Soltero (o déjalo vacío).",
+  household_migration_needed: "Para marcar si es familia, pareja o soltero falta un paso en la base de datos (la migración 013). Avisa a quien administra JotaPG.",
   families_migration_needed: "Para usar las familias falta un paso en la base de datos (la migración 010). Avisa a quien administra JotaPG.",
   invalid_layout: "No se pudo guardar el plano. Inténtalo otra vez.",
   layout_migration_needed: "Para guardar el plano falta un paso en la base de datos (la migración 011). Avisa a quien administra JotaPG.",
@@ -46,6 +51,7 @@ let modoConfirmacion = "typed"; // cómo confirman los invitados de esta boda: t
 let whatsappListo = false;
 let mesas = []; // las mesas de la boda: { id, name, capacity }
 let familias = []; // las familias de la boda: { id, name }
+let hogaresListos = false; // false = la migración 013 todavía no se corrió: se esconde el tipo (Familia, Pareja, Soltero)
 let familiasListas = false; // false = la migración 010 todavía no se corrió: se esconde todo lo de familias
 let planoExtrasListos = false; // false = la migración 012 todavía no se corrió: el plano no muestra el escenario, la mesa de los novios ni la entrada, ni los tamaños
 let planoExtras = null; // lo guardado aparte de las mesas: { stage: {x, y}, head: {x, y}, door?: {x, y}, scale?: { tables, stage, head } } (null = sin mover)

@@ -26,60 +26,72 @@
       <p>Aquí ves quién ya confirmó, quién falta, y manejas tu lista de invitados.</p>
     </section>
 
-    <!-- Resumen: se ve siempre, en cualquier pestaña. Los números y la cuenta regresiva ocupan poco; la gráfica se abre con el botón. -->
-    <div class="resumen-fijo">
-      <!-- Cuenta regresiva: solo aparece si en /admin se puso la fecha de la boda -->
-      <section id="countdown" class="countdown" aria-label="Cuenta regresiva para la boda" hidden>
-        <div class="cd-text">
-          <p class="cd-kicker" id="cd-kicker">Faltan para la boda</p>
-          <p class="cd-date" id="cd-date"></p>
-        </div>
-        <div class="cd-grid" id="cd-grid" role="timer">
-          <div><strong id="cd-d">0</strong><span id="cd-d-l">días</span></div>
-          <div><strong id="cd-h">00</strong><span>horas</span></div>
-          <div><strong id="cd-m">00</strong><span>minutos</span></div>
-          <div><strong id="cd-s">00</strong><span>segundos</span></div>
-        </div>
-        <p class="cd-message" id="cd-message" hidden></p>
-      </section>
-      <section class="summary" aria-label="Resumen">
-        <div class="tile-yes"><strong id="count-yes">0</strong><span>confirmaron</span></div>
-        <div class="tile-no"><strong id="count-no">0</strong><span>no vienen</span></div>
-        <div class="tile-pending"><strong id="count-pending">0</strong><span>sin responder</span></div>
-        <div class="tile-people"><strong id="count-people">0</strong><span>personas confirmadas</span></div>
-      </section>
-      <div class="resumen-mas">
-        <button id="resumen-btn" class="btn-ghost btn-small" type="button" aria-expanded="false" aria-controls="resumen-detalle">Ver gráfica</button>
+    <div class="shell">
+    <!-- Columna izquierda: pestañas, cuenta regresiva, gráfica y números. En computadora se queda a la vista al bajar la página;
+         en pantallas chicas se vuelve una franja arriba y las pestañas quedan debajo. -->
+    <aside class="rail" aria-label="Menú y resumen">
+      <!-- Pestañas: Invitados, Familias y Mesas (con su plano). Familias y Mesas aparecen solo cuando su migración ya se corrió. -->
+      <div class="tabs" role="tablist" aria-label="Partes del panel">
+        <button id="tab-invitados" class="tab" type="button" role="tab" data-tab="invitados" aria-controls="panel-invitados" aria-selected="true">Invitados <span id="tab-count-invitados" class="tab-count" hidden></span></button>
+        <button id="tab-familias" class="tab" type="button" role="tab" data-tab="familias" aria-controls="panel-familias" aria-selected="false" tabindex="-1" hidden>Familias <span id="tab-count-familias" class="tab-count" hidden></span></button>
+        <button id="tab-mesas" class="tab" type="button" role="tab" data-tab="mesas" aria-controls="panel-mesas" aria-selected="false" tabindex="-1" hidden>Mesas <span id="tab-count-mesas" class="tab-count" hidden></span></button>
       </div>
-      <div id="resumen-detalle" hidden>
-        <!-- Resumen: gráfica circular, barra de personas y cuatro números -->
-        <section class="panel overview" aria-label="Resumen de respuestas">
-          <div class="donut-wrap">
-            <svg id="donut" viewBox="0 0 120 120" role="img" aria-label="Gráfica de respuestas"></svg>
-            <div class="donut-center"><strong id="donut-pct">—</strong><span>han respondido</span></div>
+
+      <div class="resumen-fijo">
+        <!-- Cuenta regresiva: solo aparece si en /admin se puso la fecha de la boda -->
+        <section id="countdown" class="countdown" aria-label="Cuenta regresiva para la boda" hidden>
+          <div class="cd-text">
+            <p class="cd-kicker" id="cd-kicker">Faltan para la boda</p>
+            <p class="cd-date" id="cd-date"></p>
           </div>
-          <div class="overview-side">
-            <ul class="legend">
-              <li><i class="dot-yes"></i>Confirmaron <b id="legend-yes">0</b></li>
-              <li><i class="dot-no"></i>No vienen <b id="legend-no">0</b></li>
-              <li><i class="dot-pending"></i>Sin responder <b id="legend-pending">0</b></li>
-            </ul>
-            <div class="people-bar">
-              <p><b id="bar-people">0</b> <span id="bar-text">personas confirmadas</span></p>
-              <div class="progress" aria-hidden="true"><div id="bar-fill" class="bar-fill"></div></div>
+          <div class="cd-grid" id="cd-grid" role="timer">
+            <div><strong id="cd-d">0</strong><span id="cd-d-l">días</span></div>
+            <div><strong id="cd-h">00</strong><span>horas</span></div>
+            <div><strong id="cd-m">00</strong><span>minutos</span></div>
+            <div><strong id="cd-s">00</strong><span>segundos</span></div>
+          </div>
+          <p class="cd-message" id="cd-message" hidden></p>
+        </section>
+        <section class="summary" aria-label="Resumen">
+          <div class="tile-yes"><strong id="count-yes">0</strong><span>confirmaron</span></div>
+          <div class="tile-no"><strong id="count-no">0</strong><span>no vienen</span></div>
+          <div class="tile-pending"><strong id="count-pending">0</strong><span>sin responder</span></div>
+          <div class="tile-people"><strong id="count-people">0</strong><span>personas confirmadas</span></div>
+        </section>
+        <!-- Solo en pantallas chicas: en computadora la gráfica siempre se ve -->
+        <div class="resumen-mas">
+          <button id="resumen-btn" class="btn-ghost btn-small" type="button" aria-expanded="false" aria-controls="resumen-detalle">Ver gráfica</button>
+        </div>
+        <div id="resumen-detalle">
+          <!-- Gráfica circular de respuestas y barra de personas -->
+          <section class="panel overview" aria-label="Resumen de respuestas">
+            <div class="donut-wrap">
+              <svg id="donut" viewBox="0 0 120 120" role="img" aria-label="Gráfica de respuestas"></svg>
+              <div class="donut-center"><strong id="donut-pct">—</strong><span>han respondido</span></div>
             </div>
-          </div>
+            <div class="overview-side">
+              <div class="people-bar">
+                <p><b id="bar-people">0</b> <span id="bar-text">personas confirmadas</span></p>
+                <div class="progress" aria-hidden="true"><div id="bar-fill" class="bar-fill"></div></div>
+              </div>
+            </div>
+          </section>
+        </div>
+        <!-- Invitados por tipo (Familia, Pareja, Soltero): aparece cuando la migración 013 ya se corrió -->
+        <section id="hogares" class="panel hogares" aria-labelledby="hogares-title" hidden>
+          <h2 id="hogares-title">Invitados por tipo</h2>
+          <div id="hogares-barra" class="hogares-barra" role="img" aria-label="Todavía no hay invitados con tipo"></div>
+          <ul class="hogares-cifras">
+            <li><i class="hogar-familia"></i><b id="hogar-familia">0</b><span>Familias</span></li>
+            <li><i class="hogar-pareja"></i><b id="hogar-pareja">0</b><span>Parejas</span></li>
+            <li><i class="hogar-soltero"></i><b id="hogar-soltero">0</b><span>Solteros</span></li>
+          </ul>
+          <p id="hogares-sin" class="muted" hidden></p>
         </section>
       </div>
-    </div>
+    </aside>
 
-    <!-- Pestañas: Invitados, Familias y Mesas (con su plano). Familias y Mesas aparecen solo cuando su migración ya se corrió. -->
-    <div class="tabs" role="tablist" aria-label="Partes del panel">
-      <button id="tab-invitados" class="tab" type="button" role="tab" data-tab="invitados" aria-controls="panel-invitados" aria-selected="true">Invitados <span id="tab-count-invitados" class="tab-count" hidden></span></button>
-      <button id="tab-familias" class="tab" type="button" role="tab" data-tab="familias" aria-controls="panel-familias" aria-selected="false" tabindex="-1" hidden>Familias <span id="tab-count-familias" class="tab-count" hidden></span></button>
-      <button id="tab-mesas" class="tab" type="button" role="tab" data-tab="mesas" aria-controls="panel-mesas" aria-selected="false" tabindex="-1" hidden>Mesas <span id="tab-count-mesas" class="tab-count" hidden></span></button>
-    </div>
-
+    <div class="stage">
     <div id="panel-invitados" class="tab-panel" role="tabpanel" aria-labelledby="tab-invitados" data-panel="invitados" hidden>
     <div class="cols">
       <aside class="side">
@@ -96,11 +108,14 @@
         <label>Celular
           <input id="add-phone" type="text" inputmode="tel" maxlength="20" placeholder="71234567" autocomplete="off" required>
         </label>
-        <label id="add-table-label" class="wide" hidden>Mesa (opcional)
+        <label id="add-table-label" hidden>Mesa (opcional)
           <select id="add-table"></select>
         </label>
-        <label id="add-family-label" class="wide" hidden>Familia (opcional)
+        <label id="add-family-label" hidden>Familia (opcional)
           <select id="add-family"></select>
+        </label>
+        <label id="add-household-label" hidden>Tipo (opcional)
+          <select id="add-household"></select>
         </label>
         <button type="submit">Agregar</button>
       </form>
@@ -108,8 +123,8 @@
 
       <details>
         <summary>Agregar varios a la vez</summary>
-        <p class="muted">Una línea por invitado: nombre y apellido, pases y celular completo, separados por coma. Si quieres, agrega la mesa y después la familia al final (si no existen, se crean; para dejar la mesa vacía y poner familia, deja el espacio entre comas). También puedes pegar directo desde Excel o Google Sheets.</p>
-        <textarea id="bulk-text" spellcheck="false" placeholder="Juan Pérez, 2, 71234567, Mesa 1, Familia Pérez&#10;Ruth Gómez, 3, 75678901, Mesa 1, Familia Pérez&#10;Mario Ríos, 1, 76543210"></textarea>
+        <p class="muted">Una línea por invitado: nombre y apellido, pases y celular completo, separados por coma. Si quieres, agrega al final la mesa, la familia y el tipo (Familia, Pareja o Soltero); si no existen la mesa o la familia, se crean, y para saltarte una deja el espacio entre comas. También puedes pegar directo desde Excel o Google Sheets.</p>
+        <textarea id="bulk-text" spellcheck="false" placeholder="Juan Pérez, 2, 71234567, Mesa 1, Familia Pérez, Pareja&#10;Ruth Gómez, 3, 75678901, Mesa 1, Familia Pérez, Familia&#10;Mario Ríos, 1, 76543210"></textarea>
         <button id="bulk-add" type="button">Agregar todos</button>
         <div id="bulk-feedback" class="feedback" role="status"></div>
       </details>
@@ -156,7 +171,7 @@
       <div class="table-wrap lista-scroll">
         <table id="table" class="guests" hidden>
           <thead>
-            <tr><th>Invitado</th><th>Celular</th><th>Pases</th><th>Estado</th><th>Personas</th><th id="th-familia" hidden>Familia</th><th id="th-mesa" hidden>Mesa</th><th>Notas</th><th><span class="sr-only">Acciones</span></th></tr>
+            <tr><th>Invitado</th><th>Celular</th><th>Pases</th><th>Estado</th><th>Personas</th><th id="th-tipo" hidden>Tipo</th><th id="th-familia" hidden>Familia</th><th id="th-mesa" hidden>Mesa</th><th id="th-notas">Notas</th><th><span class="sr-only">Acciones</span></th></tr>
           </thead>
           <tbody id="rows"></tbody>
         </table>
@@ -182,12 +197,9 @@
     </div>
 
     <div id="panel-mesas" class="tab-panel" role="tabpanel" aria-labelledby="tab-mesas" data-panel="mesas" hidden>
-    <!-- Lista o plano de las mesas. El interruptor aparece solo cuando el plano está listo (migración 011). -->
-    <div id="mesas-vista" class="vista-switch" role="group" aria-label="Ver las mesas como" hidden>
-      <button id="vista-btn-lista" type="button" data-vista="lista" aria-pressed="true">Lista</button>
-      <button id="vista-btn-plano" type="button" data-vista="plano" aria-pressed="false">Plano</button>
-    </div>
-    <div id="vista-lista">
+    <!-- La lista de mesas y el plano se ven juntos: lado a lado en pantallas anchas, uno bajo el otro en las chicas.
+         El plano aparece cuando la migración 011 ya se corrió. -->
+    <div id="mesas-cols" class="mesas-cols">
     <!-- Mesas de la fiesta: solo las ve la pareja (y el administrador). Aparece cuando la migración 009 ya se corrió. -->
     <section id="tables-section" class="tables-section" aria-labelledby="tables-title" hidden>
       <h2 id="tables-title">Mesas</h2>
@@ -213,9 +225,7 @@
         <ul id="unseated-list" class="seat-list"></ul>
       </div>
     </section>
-    </div>
 
-    <div id="vista-plano" hidden>
       <!-- Plano del salón: un borrador para ubicar las mesas. Aparece cuando la migración 011 ya se corrió. -->
       <div id="plan-box" class="plan-box" hidden>
         <h2 id="plan-title">Plano del salón</h2>
@@ -261,6 +271,8 @@
       <div id="families-grid" class="tables-grid"></div>
     </section>
     </div>
+    </div>
+    </div>
   </main>
 
   <!-- Editar un invitado -->
@@ -281,6 +293,9 @@
       </label>
       <label id="edit-family-label" hidden>Familia
         <select id="edit-family"></select>
+      </label>
+      <label id="edit-household-label" hidden>Tipo
+        <select id="edit-household"></select>
       </label>
       <p id="edit-feedback" class="feedback bad" role="alert"></p>
       <div class="dialog-actions">

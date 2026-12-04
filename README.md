@@ -201,6 +201,7 @@ npx wrangler d1 execute jotapg-db --remote --file=migrations/009-mesas.sql
 npx wrangler d1 execute jotapg-db --remote --file=migrations/010-familias.sql
 npx wrangler d1 execute jotapg-db --remote --file=migrations/011-plano.sql
 npx wrangler d1 execute jotapg-db --remote --file=migrations/012-plano-escenario.sql
+npx wrangler d1 execute jotapg-db --remote --file=migrations/013-tipo-de-invitado.sql
 ```
 
 - La `001` crea la lista de invitados y carga dos de la muestra (`muestra-3`, la boda de la invitación de ejemplo).
@@ -216,6 +217,7 @@ npx wrangler d1 execute jotapg-db --remote --file=migrations/012-plano-escenario
 - La `010` crea la lista de familias (`families`) y agrega `guests.family_id`. Mientras no se corra, el sitio sigue funcionando igual y la sección «Familias» queda escondida.
 - La `011` agrega el lugar de cada mesa en el plano del salón (`seating_tables.pos_x` y `pos_y`). Mientras no se corra, el sitio sigue funcionando igual y el plano queda escondido.
 - La `012` agrega dónde están el escenario, la mesa de los novios y la entrada en el plano, y el tamaño de cada cosa (`couples.plan_extras`). Mientras no se corra, el plano funciona igual pero sin esas cosas.
+- La `013` agrega el tipo de cada invitado, si es familia, pareja o soltero (`guests.household`). Es opcional. Mientras no se corra, el sitio sigue funcionando igual y el panel esconde el tipo.
 
 También se pueden pegar en la consola de `jotapg-db` en Cloudflare, una por una.
 

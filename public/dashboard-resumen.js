@@ -92,9 +92,6 @@ function dibujarResumen(guests, others) {
   const faltan = guests.filter((g) => g.status === "pending").length;
   const total = si + no + faltan;
 
-  document.getElementById("legend-yes").textContent = si;
-  document.getElementById("legend-no").textContent = no;
-  document.getElementById("legend-pending").textContent = faltan;
   document.getElementById("donut-pct").textContent = total ? Math.round(((si + no) / total) * 100) + "%" : "—";
 
   const svg = document.getElementById("donut");
@@ -140,6 +137,43 @@ function dibujarResumen(guests, others) {
   );
 }
 
+// Invitados por tipo (Familia, Pareja, Soltero): se cuentan los invitados de la lista (cada uno es una invitación). Solo si la migración 013 ya se corrió.
+const CLASE_TIPO = { family: "familia", couple: "pareja", single: "soltero" };
+
+function dibujarHogares() {
+  const caja = document.getElementById("hogares");
+  caja.hidden = !hogaresListos;
+  if (!hogaresListos) return;
+
+  const cuenta = { family: 0, couple: 0, single: 0 };
+  for (const g of invitados) if (g.household in cuenta) cuenta[g.household]++;
+  const marcados = cuenta.family + cuenta.couple + cuenta.single;
+  for (const tipo of Object.keys(cuenta)) document.getElementById("hogar-" + CLASE_TIPO[tipo]).textContent = cuenta[tipo];
+
+  const barra = document.getElementById("hogares-barra");
+  barra.replaceChildren();
+  for (const tipo of Object.keys(cuenta)) {
+    if (!cuenta[tipo]) continue;
+    const trozo = document.createElement("span");
+    trozo.className = "hogar-seg hogar-" + CLASE_TIPO[tipo];
+    trozo.style.width = (cuenta[tipo] / marcados) * 100 + "%";
+    barra.appendChild(trozo);
+  }
+  barra.setAttribute(
+    "aria-label",
+    marcados
+      ? `${plural(cuenta.family, "familia", "familias")}, ${plural(cuenta.couple, "pareja", "parejas")}, ${plural(cuenta.single, "soltero", "solteros")}`
+      : "Todavía no hay invitados con tipo"
+  );
+
+  const sin = invitados.length - marcados;
+  const nota = document.getElementById("hogares-sin");
+  nota.hidden = invitados.length === 0 || sin === 0;
+  nota.textContent = marcados === 0
+    ? "Marca a cada invitado como Familia, Pareja o Soltero para verlos aquí (es opcional)."
+    : plural(sin, "invitado sin tipo", "invitados sin tipo");
+}
+
 async function cargar() {
   const { ok, status, datos } = await pedir("/api/rsvps");
   if (status === 401) return;
@@ -162,6 +196,7 @@ async function cargar() {
   modoConfirmacion = datos.rsvp_mode || "typed";
   mesasListas = datos.seating_ready === true;
   mesas = datos.tables || [];
+  hogaresListos = datos.households_ready === true;
   planoListo = datos.layout_ready === true;
   planoExtrasListos = datos.extras_ready === true;
   planoExtras = datos.plan_extras || null;
@@ -202,12 +237,15 @@ async function cargar() {
     sueltasQueVienen.reduce((suma, r) => suma + r.guests_count, 0);
 
   dibujarResumen(guests, others);
+  dibujarHogares();
 
   // Invitados de la lista
   document.getElementById("empty").hidden = guests.length !== 0;
   document.getElementById("filter").hidden = guests.length < 8;
   document.getElementById("download-box").hidden = guests.length === 0;
   document.getElementById("th-mesa").hidden = !mesasListas;
+  document.getElementById("th-tipo").hidden = !hogaresListos;
+  prepararTipoDeInvitado();
   document.getElementById("th-familia").hidden = !familiasListas;
   llenarFiltroDeFamilia();
   dibujarTabla();

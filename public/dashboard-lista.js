@@ -13,6 +13,10 @@ function dibujarTabla() {
       (filtro === "" || (filtro === "none" ? g.family_id === null : String(g.family_id) === filtro))
   );
 
+  // La columna de notas solo aparece si alguien tiene una nota (celular incompleto o mensaje); si no, solo ocuparía espacio.
+  const hayNotas = invitados.some((g) => notas(g) !== "—");
+  document.getElementById("th-notas").hidden = !hayNotas;
+
   const tbody = document.getElementById("rows");
   tbody.replaceChildren();
   for (const g of visibles) {
@@ -29,9 +33,10 @@ function dibujarTabla() {
     fila.appendChild(estado);
 
     fila.appendChild(celda(g.status === "confirmed" ? `${g.guests_count} de ${g.passes}` : "—", "Vienen"));
+    if (hogaresListos) fila.appendChild(celda(TIPOS[g.household] || "—", "Tipo"));
     if (familiasListas) fila.appendChild(celda(nombreDeFamilia(g.family_id) || "—", "Familia"));
     if (mesasListas) fila.appendChild(celdaDeMesa(g));
-    fila.appendChild(celda(notas(g), "Notas"));
+    if (hayNotas) fila.appendChild(celda(notas(g), "Notas"));
 
     const acciones = document.createElement("td");
     acciones.className = "actions";

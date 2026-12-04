@@ -56,6 +56,7 @@ CREATE TABLE IF NOT EXISTS guests (
   guest_code  TEXT,                                             -- código privado para su link personal (16 letras/números al azar)
   table_id    INTEGER REFERENCES seating_tables(id) ON DELETE SET NULL,  -- su mesa (opcional)
   family_id   INTEGER REFERENCES families(id) ON DELETE SET NULL,        -- su familia (opcional)
+  household   TEXT CHECK (household IN ('family', 'couple', 'single')),  -- tipo: familia, pareja o soltero (opcional)
   created_at  TEXT NOT NULL DEFAULT (datetime('now')),
   UNIQUE (invite_id, name)
 );

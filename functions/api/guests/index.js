@@ -1,5 +1,5 @@
 // POST /api/guests — agrega uno o varios invitados a la boda.
-// Cuerpo: { guests: [ { line, name, passes, phone, table, family }, ... ] }   (table y family son opcionales: el nombre de la mesa y de la familia)
+// Cuerpo: { guests: [ { line, name, passes, phone, table, family, household }, ... ] }   (table, family y household son opcionales: el nombre de la mesa y de la familia, y el tipo: familia, pareja o soltero)
 // Los que están bien se guardan; de los demás se devuelve el motivo (con su "line"
 // para que la pantalla pueda decir cuál línea falló). Si traen una mesa que todavía no existe, se crea
 // (sin límite de lugares) y se devuelve en "tables_created"; con la familia pasa igual ("families_created").
@@ -9,6 +9,7 @@ import { resolveInvite } from "../../../lib/auth.js";
 import {
   cleanGuest,
   findDuplicate,
+  householdReady,
   insertGuests,
   listGuests,
   MAX_GUESTS_PER_WEDDING,
@@ -49,11 +50,19 @@ export async function onRequestPost({ request, env }) {
   const knownFamilies = families ? [...families] : [];
   const newFamilyNames = [];
 
+  // El tipo de invitado (null = la migración 013 todavía no se corrió); solo se revisa si alguien trae tipo.
+  const wantsHousehold = incoming.some((raw) => String(raw?.household ?? "").trim() !== "");
+  const householdsReady = wantsHousehold ? await householdReady(env) : true;
+
   incoming.forEach((raw, index) => {
     const line = Number.isInteger(raw?.line) ? raw.line : index + 1;
     const { guest, error: reason } = cleanGuest(raw);
     if (reason) {
       failed.push({ line, name: String(raw?.name ?? ""), error: reason });
+      return;
+    }
+    if (guest.household && !householdsReady) {
+      failed.push({ line, name: guest.name, error: "household_migration_needed" });
       return;
     }
     if (findDuplicate(known, guest.name)) {

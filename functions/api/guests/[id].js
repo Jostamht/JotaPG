@@ -1,6 +1,7 @@
 // PUT    /api/guests/:id — corrige el nombre, los pases o el celular de un invitado
 //                          (y, si viene "table", su mesa: el nombre de una mesa que ya existe, o vacío para dejarlo sin mesa;
-//                          y, si viene "family", su familia: igual, el nombre de una que ya existe, o vacío para dejarlo sin familia).
+//                          y, si viene "family", su familia: igual, el nombre de una que ya existe, o vacío para dejarlo sin familia;
+//                          y, si viene "household", su tipo: familia, pareja o soltero, o vacío para quitarlo).
 // DELETE /api/guests/:id — borra al invitado (y su respuesta, si ya había confirmado).
 // Siempre se busca dentro de la boda de quien pide: nadie puede tocar invitados de otra.
 
@@ -106,6 +107,14 @@ export async function onRequestPut({ request, env, params }) {
         .bind(familyChange.id, id, couple.invite_id)
     );
   }
+  // El tipo (opcional): solo si viene; sin la migración 013 el lote falla entero y no se guarda nada.
+  if (guest.household !== undefined) {
+    statements.push(
+      env.DB
+        .prepare("UPDATE guests SET household = ? WHERE id = ? AND invite_id = ?")
+        .bind(guest.household, id, couple.invite_id)
+    );
+  }
   try {
     await env.DB.batch(statements);
   } catch (err) {
@@ -115,6 +124,9 @@ export async function onRequestPut({ request, env, params }) {
     }
     if (familyChange && /family_id/i.test(String(err?.message ?? err))) {
       return jsonResponse({ error: "families_migration_needed" }, 500);
+    }
+    if (guest.household !== undefined && /household/i.test(String(err?.message ?? err))) {
+      return jsonResponse({ error: "household_migration_needed" }, 500);
     }
     throw err;
   }
