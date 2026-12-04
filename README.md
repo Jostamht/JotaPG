@@ -143,7 +143,7 @@ Los agrega la pareja (o tú) desde el panel, sin tocar la base de datos:
 - **Agregar varios a la vez:** una línea por invitado (`Juan Pérez, 2, 71234567`). Se puede pegar directo
   desde Excel o Google Sheets. Los que tengan algún problema se quedan en el cuadro con la explicación,
   para corregirlos y volver a enviar.
-- **Agregar desde Excel:** «Descargar plantilla» baja un Excel con los títulos (nombre y apellido, invitados,
+- **Agregar desde Excel** (arriba de la lista, en violeta, junto a «Descargar la lista» en gris): «Descargar plantilla» baja un Excel con los títulos (nombre y apellido, invitados,
   celular, mesa, familia, tipo, niños y bebés). Al subirlo lleno se ve una vista previa: qué filas están listas,
   cuáles tienen algo que corregir (con el número de fila) y qué mesas y familias nuevas se van a crear. Solo se
   guardan las filas que están bien. También acepta la lista descargada del panel o un `.csv`.

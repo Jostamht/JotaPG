@@ -159,18 +159,6 @@
         <button id="bulk-add" type="button">Agregar todos</button>
         <div id="bulk-feedback" class="feedback" role="status"></div>
       </details>
-
-      <!-- Agregar desde Excel: plantilla, subir el archivo lleno y vista previa antes de guardar (dashboard-importar.js) -->
-      <details id="import-box">
-        <summary>Agregar desde Excel</summary>
-        <p class="muted">Descarga la plantilla, escribe un invitado por fila y súbela. Antes de guardar te mostramos qué se va a agregar y qué hay que corregir.</p>
-        <p class="import-buttons">
-          <button id="import-template" class="btn-ghost" type="button">Descargar plantilla</button>
-          <button id="import-pick" type="button">Subir Excel</button>
-          <input id="import-file" type="file" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" hidden>
-        </p>
-        <div id="import-feedback" class="feedback" role="status"></div>
-      </details>
     </section>
 
     <!-- Columna izquierda en computadora: WhatsApp y, debajo, ideas para la boda según los invitados -->
@@ -215,11 +203,22 @@
         <button type="button" class="chip" data-estado="declined" aria-pressed="false">No vienen <span id="chip-declined"></span></button>
         <button type="button" class="chip" data-estado="pending" aria-pressed="false">Sin responder <span id="chip-pending"></span></button>
       </div>
-      <p id="empty" class="muted" hidden>Todavía no hay invitados en la lista. Agrégalos arriba.</p>
-      <p id="download-box" class="download-box" hidden>
-        <button id="download-xlsx" class="btn-ghost" type="button">Descargar la lista (Excel)</button>
-        <button id="download-pdf" class="btn-ghost" type="button">Descargar la lista (PDF)</button>
-      </p>
+      <p id="empty" class="muted" hidden>Todavía no hay invitados en la lista. Agrégalos arriba o súbelos desde Excel.</p>
+      <!-- Subir desde Excel (violeta, dashboard-importar.js) y descargar la lista (gris, -excel y -pdf): dos grupos con colores distintos -->
+      <div class="list-tools">
+        <div class="tool-group import-group" role="group" aria-labelledby="import-label">
+          <span id="import-label" class="tool-label">Agregar desde Excel</span>
+          <button id="import-template" class="btn-import" type="button">Descargar plantilla</button>
+          <button id="import-pick" class="btn-import" type="button">Subir Excel</button>
+          <input id="import-file" type="file" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" hidden>
+        </div>
+        <div id="download-box" class="tool-group download-box" role="group" aria-labelledby="download-label" hidden>
+          <span id="download-label" class="tool-label">Descargar la lista</span>
+          <button id="download-xlsx" class="btn-ghost" type="button">Excel</button>
+          <button id="download-pdf" class="btn-ghost" type="button">PDF</button>
+        </div>
+      </div>
+      <div id="import-feedback" class="feedback import-feedback" role="status"></div>
       <div class="filters">
         <input id="filter" class="search" type="search" placeholder="Buscar invitado" aria-label="Buscar invitado" hidden>
         <select id="family-filter" class="family-filter" aria-label="Filtrar por familia" hidden></select>
