@@ -57,7 +57,7 @@
     <!-- Resumen: tres tarjetas con gráfica circular. En el celular se corren de lado. -->
     <section class="stats" aria-label="Resumen">
       <!-- Invitaciones (una por invitado de la lista): por enviar, confirmaron, esperando respuesta y no vienen.
-           «Por enviar» y «Esperando» salen de los WhatsApp enviados desde este navegador (no se guardan en la base). -->
+           «Por enviar» y «Esperando» salen de los WhatsApp enviados desde el panel (en la base desde la migración 015; antes, solo en este navegador). -->
       <article id="invitaciones" class="stat-card" aria-labelledby="invitaciones-title">
         <h2 id="invitaciones-title" class="sr-only">Invitaciones</h2>
         <div class="donut-wrap">
@@ -70,7 +70,7 @@
           <li><b id="inv-esperando">0</b><span><i class="punto-espera"></i>Esperando</span></li>
           <li><b id="inv-no">0</b><span><i class="punto-no"></i>No vienen</span></li>
         </ul>
-        <p class="stat-nota">Según los WhatsApp enviados desde este aparato.</p>
+        <p id="inv-nota" class="stat-nota">Según los WhatsApp enviados desde este aparato.</p>
       </article>
       <!-- Respuestas, en personas: al centro las que vienen; el anillo reparte a todos los invitados entre los que vienen, los que faltan responder y los que no vienen. -->
       <article class="stat-card" aria-labelledby="respuestas-title">

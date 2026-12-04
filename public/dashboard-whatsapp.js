@@ -1,7 +1,7 @@
 // Panel: mensaje de WhatsApp, botones de WhatsApp y de copiar el link personal.
 
 // --- WhatsApp --------------------------------------------------------------
-// Los mensajes, el código de país y a quién ya se le envió (la invitación y el recordatorio) se guardan en este navegador.
+// Los mensajes y el código de país se guardan en este navegador; a quién ya se le envió, en la base (migración 015) y en el navegador.
 
 const MENSAJE_ORIGINAL =
   "¡Hola {nombre}! Con mucho cariño te invitamos a nuestra boda. Aquí está tu invitación: {enlace}\n\n" +
@@ -56,19 +56,53 @@ function guardar(clave, valor) {
   }
 }
 
-function enviados() {
+// A quién ya se le mandó la invitación y el recordatorio: lo guardado en la base (migración 015) más lo de este navegador
+// (así no se pierde lo que se marcó antes de la migración; sincronizarEnviados() lo sube a la base).
+function marcadosEnNavegador(clave) {
   try {
-    return new Set(JSON.parse(guardado("jp-wa-enviados-" + idBoda, "[]")));
+    return new Set(JSON.parse(guardado(clave + idBoda, "[]")));
   } catch {
     return new Set();
   }
 }
 
+function enviados() {
+  const lista = marcadosEnNavegador("jp-wa-enviados-");
+  if (whatsappEnBase) for (const g of invitados) if (g.invite_sent_at) lista.add(g.id);
+  return lista;
+}
+
 function recordados() {
-  try {
-    return new Set(JSON.parse(guardado("jp-wa-recordados-" + idBoda, "[]")));
-  } catch {
-    return new Set();
+  const lista = marcadosEnNavegador("jp-wa-recordados-");
+  if (whatsappEnBase) for (const g of invitados) if (g.reminder_sent_at) lista.add(g.id);
+  return lista;
+}
+
+// Anota un envío: en este navegador siempre, y en la base si ya se puede.
+function anotarEnvio(g, paso) {
+  const clave = paso === "recordar" ? "jp-wa-recordados-" : "jp-wa-enviados-";
+  const lista = marcadosEnNavegador(clave);
+  lista.add(g.id);
+  guardar(clave + idBoda, JSON.stringify([...lista]));
+  if (!whatsappEnBase) return;
+  const ahora = new Date().toISOString();
+  if (paso === "recordar") g.reminder_sent_at = g.reminder_sent_at || ahora;
+  else g.invite_sent_at = g.invite_sent_at || ahora;
+  pedir("/api/whatsapp-sent", "POST", { step: paso === "recordar" ? "reminder" : "invite", guest_ids: [g.id] });
+}
+
+// Una vez por carga: lo marcado en este navegador que la base todavía no tiene se sube.
+async function sincronizarEnviados() {
+  if (!whatsappEnBase) return;
+  for (const [clave, campo, paso] of [
+    ["jp-wa-enviados-", "invite_sent_at", "invite"],
+    ["jp-wa-recordados-", "reminder_sent_at", "reminder"],
+  ]) {
+    const locales = marcadosEnNavegador(clave);
+    const faltan = invitados.filter((g) => locales.has(g.id) && !g[campo]);
+    if (faltan.length === 0) continue;
+    const { ok } = await pedir("/api/whatsapp-sent", "POST", { step: paso, guest_ids: faltan.map((g) => g.id) });
+    if (ok) for (const g of faltan) g[campo] = new Date().toISOString();
   }
 }
 
@@ -122,10 +156,7 @@ function botonWhatsApp(g) {
 
   a.addEventListener("click", () => {
     // El link ya se abrió con el mensaje de este paso; después se anota y el botón pasa al siguiente.
-    const clave = a.dataset.paso === "recordar" ? "jp-wa-recordados-" : "jp-wa-enviados-";
-    const lista = a.dataset.paso === "recordar" ? recordados() : enviados();
-    lista.add(g.id);
-    guardar(clave + idBoda, JSON.stringify([...lista]));
+    anotarEnvio(g, a.dataset.paso);
     setTimeout(pintar, 0);
     dibujarInvitaciones(); // pasa de «Por enviar» a «Esperando» en la tarjeta de Invitaciones
   });

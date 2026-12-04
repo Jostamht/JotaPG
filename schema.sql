@@ -59,6 +59,8 @@ CREATE TABLE IF NOT EXISTS guests (
   household   TEXT CHECK (household IN ('family', 'couple', 'single')),  -- tipo: familia, pareja o soltero (opcional)
   children    INTEGER NOT NULL DEFAULT 0 CHECK (children >= 0),          -- de sus pases, cuántos son niños (opcional)
   infants     INTEGER NOT NULL DEFAULT 0 CHECK (infants >= 0),           -- de sus pases, cuántos son bebés (opcional)
+  invite_sent_at   TEXT,                                         -- cuándo se le mandó la invitación por WhatsApp desde el panel (vacío = no)
+  reminder_sent_at TEXT,                                         -- cuándo se le mandó el recordatorio (vacío = no)
   created_at  TEXT NOT NULL DEFAULT (datetime('now')),
   UNIQUE (invite_id, name)
 );

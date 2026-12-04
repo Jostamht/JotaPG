@@ -134,7 +134,7 @@ function dibujarResumen(guests, others) {
 }
 
 // Invitaciones (una por invitado de la lista): confirmaron, no vienen, y de las que no tienen respuesta, las que ya se mandaron por
-// WhatsApp desde este navegador (esperando) y las que no (por enviar). Se vuelve a dibujar al tocar un botón de WhatsApp.
+// WhatsApp desde el panel (esperando) y las que no (por enviar). Se vuelve a dibujar al tocar un botón de WhatsApp.
 function dibujarInvitaciones() {
   const mandadas = enviados();
   const cuenta = { porEnviar: 0, si: 0, esperando: 0, no: 0 };
@@ -145,6 +145,7 @@ function dibujarInvitaciones() {
     else cuenta.porEnviar++;
   }
   document.getElementById("inv-total").textContent = invitados.length;
+  document.getElementById("inv-nota").hidden = whatsappEnBase; // con la migración 015 cuenta lo enviado desde cualquier aparato
   document.getElementById("inv-por-enviar").textContent = cuenta.porEnviar;
   document.getElementById("inv-si").textContent = cuenta.si;
   document.getElementById("inv-esperando").textContent = cuenta.esperando;
@@ -259,6 +260,7 @@ async function cargar() {
   planoExtras = datos.plan_extras || null;
   familiasListas = datos.families_ready === true;
   familias = datos.families || [];
+  whatsappEnBase = datos.whatsapp_ready === true;
 
   // El mensaje de WhatsApp depende del modo de la boda, así que se prepara con el primer dato que llega.
   if (!whatsappListo) {
@@ -281,6 +283,7 @@ async function cargar() {
   }
 
   // Resumen: las cuatro tarjetas
+  sincronizarEnviados(); // sube lo marcado solo en este navegador (no espera: la lista ya lo muestra)
   dibujarResumen(guests, others);
   dibujarInvitaciones();
   dibujarHogares();

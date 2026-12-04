@@ -7,7 +7,7 @@ import { jsonResponse } from "../../lib/session.js";
 import { resolveInvite } from "../../lib/auth.js";
 import { listTables, layoutReady, parseExtras } from "../../lib/tables.js";
 import { listFamilies } from "../../lib/families.js";
-import { agesReady, householdReady } from "../../lib/guests.js";
+import { agesReady, householdReady, whatsappReady } from "../../lib/guests.js";
 
 export async function onRequestGet({ request, env }) {
   const { error, auth, couple } = await resolveInvite(request, env);
@@ -43,6 +43,9 @@ export async function onRequestGet({ request, env }) {
     // De sus pases, cuántos son niños y bebés (0 si no los marcaron o si la migración 014 todavía no se corrió).
     children: r.children ?? 0,
     infants: r.infants ?? 0,
+    // Si ya se le mandó la invitación y el recordatorio por WhatsApp (null = no, o la migración 015 todavía no se corrió).
+    invite_sent_at: r.invite_sent_at ?? null,
+    reminder_sent_at: r.reminder_sent_at ?? null,
     status: r.attending === null ? "pending" : r.attending === 1 ? "confirmed" : "declined",
     guests_count: r.attending === 1 ? r.guests_count : 0,
     dietary: r.dietary,
@@ -79,6 +82,7 @@ export async function onRequestGet({ request, env }) {
     plan_extras: parseExtras(couple.plan_extras),
     tables: tables ?? [],
     ages_ready: await agesReady(env), // false = la migración 014 todavía no se corrió: el panel esconde niños y bebés
+    whatsapp_ready: await whatsappReady(env), // false = la migración 015 todavía no se corrió: lo enviado se guarda solo en el navegador
     households_ready: await householdReady(env), // false = la migración 013 todavía no se corrió: el panel esconde el tipo
     families_ready: families !== null,
     families: families ?? [],

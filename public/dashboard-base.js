@@ -52,6 +52,7 @@ let nombresPareja = "";
 let idBoda = "";
 let modoConfirmacion = "typed"; // cómo confirman los invitados de esta boda: typed, link o both
 let whatsappListo = false;
+let whatsappEnBase = false; // true = la migración 015 ya se corrió: lo enviado por WhatsApp se guarda en la base (y se ve desde cualquier aparato)
 let mesas = []; // las mesas de la boda: { id, name, capacity }
 let familias = []; // las familias de la boda: { id, name }
 let edadesListas = false; // false = la migración 014 todavía no se corrió: se esconden niños y bebés
