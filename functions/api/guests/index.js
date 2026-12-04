@@ -3,6 +3,8 @@
 // Los que están bien se guardan; de los demás se devuelve el motivo (con su "line"
 // para que la pantalla pueda decir cuál línea falló). Si traen una mesa que todavía no existe, se crea
 // (sin límite de lugares) y se devuelve en "tables_created"; con la familia pasa igual ("families_created").
+// Con "dry_run": true solo se revisa: no se guarda nada y se devuelve lo mismo, más "ok_lines" (las líneas que sí se
+// guardarían). Lo usa la subida de Excel para mostrar la vista previa antes de guardar.
 
 import { jsonResponse } from "../../../lib/session.js";
 import { resolveInvite } from "../../../lib/auth.js";
@@ -39,6 +41,7 @@ export async function onRequestPost({ request, env }) {
   const existing = await listGuests(env, couple.invite_id);
   const known = [...existing];
   const toInsert = [];
+  const okLines = [];
   const failed = [];
 
   // Las mesas de la boda (null = la migración 009 todavía no se corrió) y las que se crean en este envío.
@@ -135,7 +138,19 @@ export async function onRequestPost({ request, env }) {
 
     known.push({ id: null, name: guest.name });
     toInsert.push(guest);
+    okLines.push(line);
   });
+
+  if (data.dry_run === true) {
+    return jsonResponse({
+      dry_run: true,
+      added: 0,
+      ok_lines: okLines,
+      failed,
+      tables_created: newTableNames,
+      families_created: newFamilyNames,
+    });
+  }
 
   // Se crean las mesas nuevas y cada invitado recibe el id de la suya.
   if (newTableNames.length > 0) {

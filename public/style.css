@@ -287,6 +287,17 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.4); }
 dialog h2 { margin-top: 0; }
 .dialog-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 4px; }
 
+/* Agregar desde Excel: botones y vista previa (dashboard-importar.js) */
+.import-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
+dialog.import-dialog { max-width: 960px; }
+.import-new { margin: 8px 0 0; padding-left: 1.2rem; color: var(--gris); }
+.import-wrap { max-height: 55vh; overflow: auto; margin: 12px 0 0; }
+.import-table { font-size: 0.85rem; }
+.import-table th { position: sticky; top: 0; z-index: 1; background: var(--blanco); }
+.import-table td { padding: 6px 12px 6px 0; vertical-align: top; }
+.import-table .import-estado.ok { color: var(--verde); font-weight: 600; }
+.import-table .import-estado.bad { color: var(--rojo); min-width: 160px; }
+
 .banner { margin-bottom: 8px; }
 .banner a { color: var(--violeta); font-weight: 600; text-decoration: none; }
 

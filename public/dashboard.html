@@ -159,6 +159,18 @@
         <button id="bulk-add" type="button">Agregar todos</button>
         <div id="bulk-feedback" class="feedback" role="status"></div>
       </details>
+
+      <!-- Agregar desde Excel: plantilla, subir el archivo lleno y vista previa antes de guardar (dashboard-importar.js) -->
+      <details id="import-box">
+        <summary>Agregar desde Excel</summary>
+        <p class="muted">Descarga la plantilla, escribe un invitado por fila y súbela. Antes de guardar te mostramos qué se va a agregar y qué hay que corregir.</p>
+        <p class="import-buttons">
+          <button id="import-template" class="btn-ghost" type="button">Descargar plantilla</button>
+          <button id="import-pick" type="button">Subir Excel</button>
+          <input id="import-file" type="file" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" hidden>
+        </p>
+        <div id="import-feedback" class="feedback" role="status"></div>
+      </details>
     </section>
 
     <!-- Columna izquierda en computadora: WhatsApp y, debajo, ideas para la boda según los invitados -->
@@ -319,6 +331,24 @@
   </main>
 
   <!-- Editar un invitado -->
+  <!-- Vista previa de la subida de Excel -->
+  <dialog id="import-dialog" class="import-dialog" aria-labelledby="import-title">
+    <h2 id="import-title">Revisa antes de agregar</h2>
+    <p id="import-summary" class="dialog-msg"></p>
+    <ul id="import-new" class="import-new" hidden></ul>
+    <div class="import-wrap">
+      <table class="import-table">
+        <thead><tr id="import-head"></tr></thead>
+        <tbody id="import-rows"></tbody>
+      </table>
+    </div>
+    <p id="import-dialog-feedback" class="feedback bad" role="alert"></p>
+    <div class="dialog-actions">
+      <button id="import-cancel" class="btn-ghost" type="button">Cancelar</button>
+      <button id="import-save" type="button">Agregar</button>
+    </div>
+  </dialog>
+
   <dialog id="edit-dialog" aria-labelledby="edit-title">
     <form id="edit-form" class="stack">
       <h2 id="edit-title">Editar invitado</h2>
@@ -399,6 +429,7 @@
   <script src="dashboard-resumen.js"></script>
   <script src="dashboard-ideas.js"></script>
   <script src="dashboard-invitados.js"></script>
+  <script src="dashboard-importar.js"></script>
   <script src="dashboard-familias.js"></script>
   <script src="dashboard-mesas.js"></script>
   <script src="dashboard-plano.js"></script>

@@ -2,6 +2,8 @@
 // Un .xlsx es un ZIP con unos cuantos archivos XML adentro; aquí se escribe ese ZIP "sin comprimir".
 //
 // crearXlsx({ hoja: "Invitados", anchos: [28, 16, ...], filas: [[...], ...] }) -> Blob
+// leerXlsx(arrayBuffer) -> Promise<[{ fila, celdas: [texto, ...] }, ...]>: lee la primera hoja de un .xlsx
+// (de Excel, Google Sheets o Numbers). "fila" es el número de fila de la hoja, para poder decir dónde hay un error.
 // La primera fila es el encabezado (negrita, con color y fija al desplazarse). Un número se guarda
 // como número; cualquier otra cosa, como texto (los textos nunca se leen como fórmula).
 
@@ -197,5 +199,119 @@
     });
   }
 
+
+  // --- Leer un .xlsx -------------------------------------------------------
+
+  // Abre el ZIP: devuelve un Map nombre -> función que entrega el texto del archivo.
+  function abrirZip(buffer) {
+    const vista = new DataView(buffer);
+    let fin = -1;
+    for (let i = buffer.byteLength - 22; i >= Math.max(0, buffer.byteLength - 65557); i--) {
+      if (vista.getUint32(i, true) === 0x06054b50) {
+        fin = i;
+        break;
+      }
+    }
+    if (fin < 0) throw new Error("no_zip");
+    const total = vista.getUint16(fin + 10, true);
+    let p = vista.getUint32(fin + 16, true);
+    const decodificador = new TextDecoder();
+    const archivos = new Map();
+    for (let n = 0; n < total; n++) {
+      if (vista.getUint32(p, true) !== 0x02014b50) throw new Error("no_zip");
+      const metodo = vista.getUint16(p + 10, true);
+      const tamano = vista.getUint32(p + 20, true);
+      const largoNombre = vista.getUint16(p + 28, true);
+      const largoExtra = vista.getUint16(p + 30, true);
+      const largoComentario = vista.getUint16(p + 32, true);
+      const local = vista.getUint32(p + 42, true);
+      const nombre = decodificador.decode(new Uint8Array(buffer, p + 46, largoNombre));
+      archivos.set(nombre, async () => {
+        const inicio = local + 30 + vista.getUint16(local + 26, true) + vista.getUint16(local + 28, true);
+        const datos = new Uint8Array(buffer, inicio, tamano);
+        if (metodo === 0) return decodificador.decode(datos);
+        if (metodo !== 8) throw new Error("zip_method");
+        const flujo = new Blob([datos]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+        return await new Response(flujo).text();
+      });
+      p += 46 + largoNombre + largoExtra + largoComentario;
+    }
+    return archivos;
+  }
+
+  function xml(texto) {
+    return new DOMParser().parseFromString(texto, "application/xml");
+  }
+  function todos(nodo, etiqueta) {
+    return Array.from(nodo.getElementsByTagNameNS("*", etiqueta));
+  }
+  // El texto de un <si> o un <is>, juntando sus partes con formato y sin la guía de pronunciación (<rPh>).
+  function textoDe(nodo) {
+    return todos(nodo, "t")
+      .filter((t) => t.parentNode.localName !== "rPh")
+      .map((t) => t.textContent)
+      .join("");
+  }
+  function numeroDeColumna(ref) {
+    const letras = (ref.match(/^[A-Z]+/i) || [""])[0].toUpperCase();
+    let n = 0;
+    for (const l of letras) n = n * 26 + (l.charCodeAt(0) - 64);
+    return n - 1;
+  }
+  // 59171234567 puede venir como "5.9171234567E+10" y 2 como "2.0000000000000004": se deja el número limpio.
+  function numeroComoTexto(v) {
+    const n = Number(v);
+    if (!Number.isFinite(n)) return v;
+    if (Math.abs(n - Math.round(n)) < 1e-9 && Math.abs(n) < 1e15) return String(Math.round(n));
+    return String(n);
+  }
+
+  async function leerXlsx(buffer) {
+    const zip = abrirZip(buffer);
+    const leer = async (nombre) => (zip.has(nombre) ? await zip.get(nombre)() : null);
+
+    // La primera hoja según el libro (no siempre es sheet1.xml).
+    let rutaHoja = "xl/worksheets/sheet1.xml";
+    const libro = await leer("xl/workbook.xml");
+    const relaciones = await leer("xl/_rels/workbook.xml.rels");
+    if (libro && relaciones) {
+      const primera = todos(xml(libro), "sheet")[0];
+      const id = primera && (primera.getAttribute("r:id") || primera.getAttributeNS(NS_REL, "id"));
+      const rel = todos(xml(relaciones), "Relationship").find((r) => r.getAttribute("Id") === id);
+      if (rel) {
+        const destino = rel.getAttribute("Target");
+        rutaHoja = destino.startsWith("/") ? destino.slice(1) : "xl/" + destino.replace(/^\.\//, "");
+      }
+    }
+    const hojaXml = await leer(rutaHoja);
+    if (!hojaXml) throw new Error("no_sheet");
+
+    const compartidosXml = await leer("xl/sharedStrings.xml");
+    const compartidos = compartidosXml ? todos(xml(compartidosXml), "si").map(textoDe) : [];
+
+    const filas = [];
+    todos(xml(hojaXml), "row").forEach((row, i) => {
+      const celdas = [];
+      todos(row, "c").forEach((c, j) => {
+        const ref = c.getAttribute("r");
+        const col = ref ? numeroDeColumna(ref) : j;
+        const tipo = c.getAttribute("t");
+        const v = todos(c, "v")[0];
+        let valor = "";
+        if (tipo === "inlineStr") valor = todos(c, "is")[0] ? textoDe(todos(c, "is")[0]) : "";
+        else if (!v) valor = "";
+        else if (tipo === "s") valor = compartidos[Number(v.textContent)] ?? "";
+        else if (tipo === "b") valor = v.textContent === "1" ? "VERDADERO" : "FALSO";
+        else if (tipo === "str" || tipo === "e") valor = v.textContent;
+        else valor = numeroComoTexto(v.textContent);
+        celdas[col] = String(valor).trim();
+      });
+      for (let k = 0; k < celdas.length; k++) if (celdas[k] === undefined) celdas[k] = "";
+      filas.push({ fila: Number(row.getAttribute("r")) || i + 1, celdas });
+    });
+    return filas;
+  }
+
   window.crearXlsx = crearXlsx;
+  window.leerXlsx = leerXlsx;
 })();

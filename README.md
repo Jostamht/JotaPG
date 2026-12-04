@@ -36,7 +36,7 @@ public/                 Lo que se ve en el navegador
   theme.js              El botón de modo claro y oscuro
   year.js               Pone el año en el pie de la página principal
   favicon.svg / .ico    El ícono de la pestaña del navegador (y apple-touch-icon.png, el del celular)
-  xlsx.js               Arma el archivo de Excel de la lista de invitados
+  xlsx.js               Arma el archivo de Excel de la lista de invitados y lee el que sube la pareja
   pdf.js                Arma el PDF de la lista de invitados (hoja carta horizontal)
   _headers              Reglas de seguridad que el servidor manda con cada página
 functions/api/          La recepción (código que corre en Cloudflare)
@@ -143,6 +143,10 @@ Los agrega la pareja (o tú) desde el panel, sin tocar la base de datos:
 - **Agregar varios a la vez:** una línea por invitado (`Juan Pérez, 2, 71234567`). Se puede pegar directo
   desde Excel o Google Sheets. Los que tengan algún problema se quedan en el cuadro con la explicación,
   para corregirlos y volver a enviar.
+- **Agregar desde Excel:** «Descargar plantilla» baja un Excel con los títulos (nombre y apellido, invitados,
+  celular, mesa, familia, tipo, niños y bebés). Al subirlo lleno se ve una vista previa: qué filas están listas,
+  cuáles tienen algo que corregir (con el número de fila) y qué mesas y familias nuevas se van a crear. Solo se
+  guardan las filas que están bien. También acepta la lista descargada del panel o un `.csv`.
 - **Editar:** corrige el nombre, los pases o el celular. No deja bajar los pases por debajo de lo que ya
   confirmó.
 - **Eliminar:** borra al invitado y, si ya había respondido, también su respuesta.
