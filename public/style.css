@@ -789,6 +789,9 @@ html.theme-fade *::after {
 .plan-escenario { --ancho: 160px; --alto: 46px; width: calc(var(--ancho) * var(--esc-escenario, 1)); height: calc(var(--alto) * var(--esc-escenario, 1)); border: 2px solid var(--plano-borde); border-radius: 8px; background: var(--plano-cielo); }
 .plan-novios { --ancho: 150px; --alto: 50px; width: calc(var(--ancho) * var(--esc-novios, 1)); height: calc(var(--alto) * var(--esc-novios, 1)); border: 0; border-radius: 8px; background: var(--plano-oscuro); color: var(--plano-sobre-oscuro); }
 .plan-novios .plan-nombre { font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; }
+/* Pista de baile: un piso a cuadros suaves, debajo de todo lo demás */
+.plan-pista { --ancho: 150px; --alto: 110px; z-index: 0; width: calc(var(--ancho) * var(--esc-pista, 1)); height: calc(var(--alto) * var(--esc-pista, 1)); border: 2px dashed var(--plano-borde); border-radius: 6px; background-color: var(--plano-cielo); background-image: repeating-conic-gradient(color-mix(in srgb, var(--plano-borde) 12%, transparent) 0 25%, transparent 0 50%); background-size: 24px 24px; box-shadow: none; color: var(--plano-borde); }
+.plan-pista .plan-nombre { font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; white-space: normal; }
 .plan-novios .plan-cuenta { color: var(--plano-sobre-oscuro); opacity: 0.85; }
 /* Lo elegido: borde punteado, encima de lo demás, y su esquina para estirar */
 .plan-mesa.elegida, .plan-extra.elegida { z-index: 3; outline: 2px dashed var(--violeta); outline-offset: 5px; }
@@ -822,6 +825,7 @@ html.theme-fade *::after {
   .plan-mesa { --mesa: 64px; --silla: 9px; --silla-sep: 3px; }
   .plan-escenario { --ancho: 124px; --alto: 42px; }
   .plan-novios { --ancho: 120px; --alto: 44px; }
+  .plan-pista { --ancho: 110px; --alto: 84px; }
   .plan-entrada { width: 150px; height: 34px; }
   .plan-entrada[data-pared="izquierda"], .plan-entrada[data-pared="derecha"] { width: 34px; height: 150px; }
 }
@@ -849,6 +853,7 @@ html.theme-fade *::after {
   .plan-print .plan-extra .plan-nombre { max-width: none; }
   .plan-print .plan-escenario { --ancho: 130px; --alto: 40px; }
   .plan-print .plan-novios { --ancho: 130px; --alto: 42px; }
+  .plan-print .plan-pista { --ancho: 130px; --alto: 96px; }
   .plan-print .plan-leyenda { margin: 8pt 0 0; font-size: 9pt; }
 }
 .mesa-leyenda { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.85rem; color: var(--gris); }
