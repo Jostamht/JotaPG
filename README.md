@@ -207,6 +207,7 @@ npx wrangler d1 execute jotapg-db --remote --file=migrations/011-plano.sql
 npx wrangler d1 execute jotapg-db --remote --file=migrations/012-plano-escenario.sql
 npx wrangler d1 execute jotapg-db --remote --file=migrations/013-tipo-de-invitado.sql
 npx wrangler d1 execute jotapg-db --remote --file=migrations/014-edades.sql
+npx wrangler d1 execute jotapg-db --remote --file=migrations/015-whatsapp-enviados.sql
 ```
 
 - La `001` crea la lista de invitados y carga dos de la muestra (`muestra-3`, la boda de la invitación de ejemplo).
@@ -224,6 +225,7 @@ npx wrangler d1 execute jotapg-db --remote --file=migrations/014-edades.sql
 - La `012` agrega dónde están el escenario, la mesa de los novios y la entrada en el plano, y el tamaño de cada cosa (`couples.plan_extras`). Mientras no se corra, el plano funciona igual pero sin esas cosas.
 - La `013` agrega el tipo de cada invitado, si es familia, pareja o soltero (`guests.household`). Es opcional. Mientras no se corra, el sitio sigue funcionando igual y el panel esconde el tipo.
 - La `014` agrega, de los pases de cada invitado, cuántos son niños y cuántos bebés (`guests.children` y `guests.infants`; el resto son adultos). Es opcional. Mientras no se corra, el sitio sigue funcionando igual y el panel esconde esos campos.
+- La `015` guarda en la base a quién ya se le mandó la invitación y el recordatorio por WhatsApp (`guests.invite_sent_at` y `guests.reminder_sent_at`), así se ve igual desde cualquier aparato. Mientras no se corra, eso se guarda solo en el navegador, como antes.
 
 También se pueden pegar en la consola de `jotapg-db` en Cloudflare, una por una.
 
