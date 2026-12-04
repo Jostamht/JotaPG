@@ -195,7 +195,7 @@ function dibujarHogares() {
   const nota = document.getElementById("hogares-sin");
   nota.hidden = invitados.length === 0 || sin === 0;
   nota.textContent = marcados === 0
-    ? "Marca a cada invitado como Familia, Pareja o Soltero para verlos aquí (es opcional)."
+    ? "Marca a cada invitado como Familia, Pareja o Soltero."
     : plural(sin, "invitado sin tipo", "invitados sin tipo");
 }
 
@@ -226,11 +226,8 @@ function dibujarEdades() {
       ? `${plural(adultos, "adulto", "adultos")}, ${plural(ninos, "niño", "niños")}, ${plural(bebes, "bebé", "bebés")}`
       : "Todavía no hay invitados"
   );
-  document.getElementById("edades-nota").textContent = !pases
-    ? ""
-    : ninos + bebes === 0
-      ? "Todos cuentan como adultos. Marca los niños y bebés al agregar o editar un invitado (es opcional)."
-      : "Suma de todos los invitados, hayan respondido o no.";
+  document.getElementById("edades-nota").textContent =
+    pases && ninos + bebes === 0 ? "Marca niños y bebés al agregar o editar un invitado." : "";
 }
 
 async function cargar() {
@@ -288,6 +285,7 @@ async function cargar() {
   dibujarInvitaciones();
   dibujarHogares();
   dibujarEdades();
+  dibujarIdeas();
 
   // Invitados de la lista
   document.getElementById("empty").hidden = guests.length !== 0;

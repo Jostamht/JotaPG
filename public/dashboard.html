@@ -37,7 +37,6 @@
     <div class="top-row">
       <section class="hero small">
         <h1><span id="hello" class="hello">Bienvenidos</span><span id="title">Tu panel</span></h1>
-        <p>Aquí ves quién ya confirmó, quién falta, y manejas tu lista de invitados.</p>
       </section>
       <!-- Cuenta regresiva: solo aparece si en /admin se puso la fecha de la boda -->
       <section id="countdown" class="countdown" aria-label="Cuenta regresiva para la boda" hidden>
@@ -57,6 +56,22 @@
 
     <!-- Resumen: tres tarjetas con gráfica circular. En el celular se corren de lado. -->
     <section class="stats" aria-label="Resumen">
+      <!-- Invitaciones (una por invitado de la lista): por enviar, confirmaron, esperando respuesta y no vienen.
+           «Por enviar» y «Esperando» salen de los WhatsApp enviados desde este navegador (no se guardan en la base). -->
+      <article id="invitaciones" class="stat-card" aria-labelledby="invitaciones-title">
+        <h2 id="invitaciones-title" class="sr-only">Invitaciones</h2>
+        <div class="donut-wrap">
+          <svg id="invitaciones-donut" viewBox="0 0 120 120" role="img" aria-label="Todavía no hay invitados"></svg>
+          <div class="donut-center"><span>Invitaciones</span><strong id="inv-total">0</strong></div>
+        </div>
+        <ul class="stat-cifras cuatro">
+          <li><b id="inv-por-enviar">0</b><span><i class="punto-por-enviar"></i>Por enviar</span></li>
+          <li><b id="inv-si">0</b><span><i class="punto-si"></i>Confirmaron</span></li>
+          <li><b id="inv-esperando">0</b><span><i class="punto-espera"></i>Esperando</span></li>
+          <li><b id="inv-no">0</b><span><i class="punto-no"></i>No vienen</span></li>
+        </ul>
+        <p class="stat-nota">Según los WhatsApp enviados desde este aparato.</p>
+      </article>
       <!-- Respuestas, en personas: al centro las que vienen; el anillo reparte a todos los invitados entre los que vienen, los que faltan responder y los que no vienen. -->
       <article class="stat-card" aria-labelledby="respuestas-title">
         <h2 id="respuestas-title" class="sr-only">Respuestas</h2>
@@ -98,22 +113,6 @@
         </ul>
         <p id="hogares-sin" class="stat-nota" hidden></p>
       </article>
-      <!-- Invitaciones (una por invitado de la lista): por enviar, confirmaron, esperando respuesta y no vienen.
-           «Por enviar» y «Esperando» salen de los WhatsApp enviados desde este navegador (no se guardan en la base). -->
-      <article id="invitaciones" class="stat-card" aria-labelledby="invitaciones-title">
-        <h2 id="invitaciones-title" class="sr-only">Invitaciones</h2>
-        <div class="donut-wrap">
-          <svg id="invitaciones-donut" viewBox="0 0 120 120" role="img" aria-label="Todavía no hay invitados"></svg>
-          <div class="donut-center"><span>Invitaciones</span><strong id="inv-total">0</strong></div>
-        </div>
-        <ul class="stat-cifras cuatro">
-          <li><b id="inv-por-enviar">0</b><span><i class="punto-por-enviar"></i>Por enviar</span></li>
-          <li><b id="inv-si">0</b><span><i class="punto-si"></i>Confirmaron</span></li>
-          <li><b id="inv-esperando">0</b><span><i class="punto-espera"></i>Esperando</span></li>
-          <li><b id="inv-no">0</b><span><i class="punto-no"></i>No vienen</span></li>
-        </ul>
-        <p class="stat-nota">«Por enviar» y «Esperando» cuentan los WhatsApp enviados desde este aparato.</p>
-      </article>
     </section>
 
     <div id="panel-invitados" class="tab-panel" role="tabpanel" aria-labelledby="tab-invitados" data-panel="invitados" hidden>
@@ -153,35 +152,42 @@
 
       <details>
         <summary>Agregar varios a la vez</summary>
-        <p class="muted">Una línea por invitado: nombre y apellido, cuántos invitados son y celular completo, separados por coma. Si quieres, agrega al final la mesa, la familia, el tipo (Familia, Pareja o Soltero) y cuántos de sus invitados son niños y cuántos bebés; si no existen la mesa o la familia, se crean, y para saltarte una deja el espacio entre comas. También puedes pegar directo desde Excel o Google Sheets.</p>
+        <p class="muted">Una línea por invitado, separado por comas: nombre, invitados, celular. Opcional: mesa, familia, tipo, niños, bebés. Puedes pegar desde Excel.</p>
         <textarea id="bulk-text" spellcheck="false" placeholder="Juan Pérez, 2, 71234567, Mesa 1, Familia Pérez, Pareja&#10;Ruth Gómez, 3, 75678901, Mesa 1, Familia Pérez, Familia&#10;Mario Ríos, 1, 76543210"></textarea>
         <button id="bulk-add" type="button">Agregar todos</button>
         <div id="bulk-feedback" class="feedback" role="status"></div>
       </details>
     </section>
 
+    <!-- Columna izquierda en computadora: WhatsApp y, debajo, ideas para la boda según los invitados -->
+    <div class="side-col">
     <!-- Enviar las invitaciones por WhatsApp -->
     <section class="panel" aria-labelledby="wa-title">
       <h2 id="wa-title">Enviar invitaciones por WhatsApp</h2>
-      <p class="muted">En la lista de abajo, cada invitado tiene un botón verde de WhatsApp. Al tocarlo se abre WhatsApp con el mensaje listo; solo falta presionar enviar. Después, a quien todavía no responde le aparece un botón «Recordar» para escribirle otra vez.</p>
-      <p id="wa-link-note" class="muted" hidden>En esta boda cada invitado tiene su link personal: el botón de cada uno manda SU link, que ya lo identifica y le muestra cuántos invitados tiene. No tiene que escribir su nombre ni su celular.</p>
+      <p class="muted">Toca el botón verde de cada invitado en la lista: WhatsApp se abre con el mensaje listo.</p>
+      <p id="wa-link-note" class="muted" hidden>Cada uno recibe su link personal, así no tiene que escribir nada para confirmar.</p>
       <details>
         <summary>Cambiar el mensaje</summary>
+        <p class="muted">Usa <span class="ph">{nombre}</span>, <span class="ph">{enlace}</span> y <span class="ph">{pareja}</span>: se cambian solos por el nombre del invitado, el link y sus nombres.</p>
         <label>Mensaje de la invitación
           <textarea id="wa-message" rows="6"></textarea>
         </label>
         <label>Mensaje del recordatorio
           <textarea id="wa-reminder-message" rows="5"></textarea>
         </label>
-        <p class="muted">El recordatorio solo le aparece a quien ya recibió la invitación por aquí y todavía no responde. Se escribe igual: <b>{nombre}</b>, <b>{enlace}</b> y <b>{pareja}</b>.</p>
-        <p class="muted">Escribe <b>{nombre}</b> donde quieras el nombre del invitado, <b>{enlace}</b> donde quieras el enlace de la invitación y <b>{pareja}</b> para los nombres de ustedes.</p>
-        <label>Código de país de los celulares
+        <label>Código de país
           <input id="wa-country" type="text" inputmode="numeric" maxlength="4" autocomplete="off">
         </label>
-        <p class="muted">Solo se agrega a los números que no lo traen. Bolivia es 591.</p>
-        <button id="wa-reset" class="btn-ghost" type="button">Volver a los mensajes originales</button>
+        <p><button id="wa-reset" class="btn-ghost" type="button">Volver a los mensajes originales</button></p>
       </details>
     </section>
+
+    <!-- Ideas para la boda según la mezcla de invitados (solteros, parejas, familias, niños, bebés). Las arma dashboard-ideas.js. -->
+    <section id="ideas" class="panel ideas" aria-labelledby="ideas-title">
+      <h2 id="ideas-title">Ideas para tu boda</h2>
+      <ul id="ideas-list" class="ideas-list"></ul>
+    </section>
+    </div>
       </aside>
 
       <div class="content">
@@ -199,7 +205,6 @@
       <p id="download-box" class="download-box" hidden>
         <button id="download-xlsx" class="btn-ghost" type="button">Descargar la lista (Excel)</button>
         <button id="download-pdf" class="btn-ghost" type="button">Descargar la lista (PDF)</button>
-        <span class="muted">El Excel se abre en Google Sheets o Numbers; el PDF está listo para imprimir en hoja carta.</span>
       </p>
       <div class="filters">
         <input id="filter" class="search" type="search" placeholder="Buscar invitado" aria-label="Buscar invitado" hidden>
@@ -219,7 +224,7 @@
     <!-- Respuestas que no están en la lista de invitados -->
     <section id="others-section" class="caja" hidden>
       <h2>Otras respuestas</h2>
-      <p class="muted">Respuestas que no corresponden a ningún invitado de la lista.</p>
+      <p class="muted">De personas que no están en tu lista.</p>
       <div class="table-wrap">
         <table>
           <thead>
@@ -296,7 +301,7 @@
     <!-- Familias: solo para organizarse; la pareja las ve, los invitados no. Aparece cuando la migración 010 ya se corrió. -->
     <section id="families-section" class="tables-section caja" aria-labelledby="families-title" hidden>
       <h2 id="families-title">Familias</h2>
-      <p class="muted">Junta a los invitados de una misma familia. Cada uno sigue con sus propios invitados y su propia respuesta; la familia sirve para encontrarlos juntos y sentarlos juntos. Los invitados no ven esto.</p>
+      <p class="muted">Junta a los invitados de una familia para encontrarlos y sentarlos juntos.</p>
       <form id="family-form" class="table-form">
         <label>Nombre de la familia
           <input id="family-name" type="text" maxlength="60" placeholder="Familia Pérez" autocomplete="off" required>
@@ -390,6 +395,7 @@
   <script src="dashboard-excel.js"></script>
   <script src="dashboard-pdf.js"></script>
   <script src="dashboard-resumen.js"></script>
+  <script src="dashboard-ideas.js"></script>
   <script src="dashboard-invitados.js"></script>
   <script src="dashboard-familias.js"></script>
   <script src="dashboard-mesas.js"></script>

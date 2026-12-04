@@ -438,6 +438,25 @@ a.btn-wa.sent:hover { background: var(--verde-hover); }
 @media (min-width: 1200px) {
   .pc.dashboard .cols { display: block; }
 }
+/* WhatsApp e ideas forman una columna; en computadora va a la izquierda y "Agregar invitado" a la derecha.
+   En el celular "Agregar invitado" sigue primero. */
+.side-col { display: flex; flex-direction: column; gap: 24px; margin-bottom: 32px; }
+.side-col .panel { margin-bottom: 0; }
+@media (min-width: 1100px) {
+  .pc.dashboard .side-col { order: -1; margin-bottom: 0; }
+}
+
+/* Palabras que se reemplazan en el mensaje de WhatsApp: {nombre}, {enlace}, {pareja} */
+.ph { display: inline-block; padding: 0 6px; border-radius: 6px; background: var(--violeta-claro); color: var(--violeta); font-weight: 700; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9em; }
+
+/* Ideas para tu boda */
+.ideas h2 { margin-top: 0; }
+.ideas-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.ideas-list li + li { border-top: 1px solid var(--linea); padding-top: 14px; }
+.idea-cabeza { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 10px; margin: 0 0 4px; }
+.idea-por { font-size: 0.78rem; font-weight: 600; color: var(--violeta); background: var(--violeta-claro); border-radius: 999px; padding: 2px 10px; }
+.idea-texto { margin: 0; color: var(--gris); font-size: 0.92rem; line-height: 1.45; }
+.idea-pista { font-size: 0.88rem; }
 
 /* ---------- Panel de la pareja: todo el ancho de la pantalla, tarjetas blancas sobre fondo gris violáceo ----------
    Computadora (1280 px o más): a la izquierda una columna con las pestañas (se queda a la vista); a la derecha, arriba al centro
