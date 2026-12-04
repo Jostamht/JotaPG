@@ -100,6 +100,7 @@ botonGrafica.addEventListener("click", () => {
   botonGrafica.textContent = abrir ? "Ocultar gráfica" : "Ver gráfica";
   document.getElementById("resumen-detalle").classList.toggle("abierta", abrir);
   document.getElementById("hogares").classList.toggle("abierta", abrir);
+  document.getElementById("edades").classList.toggle("abierta", abrir);
 });
 
 // Arranque: se muestra ya la pestaña recordada, para que no salte a otra cuando lleguen los datos.

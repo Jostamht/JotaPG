@@ -174,6 +174,47 @@ function dibujarHogares() {
     : plural(sin, "invitado sin tipo", "invitados sin tipo");
 }
 
+// Personas por edad: se cuentan todos los pases (los de quienes ya respondieron y los que no); lo que no se marca como niño o bebé es adulto.
+function dibujarEdades() {
+  const caja = document.getElementById("edades");
+  caja.hidden = !edadesListas;
+  if (!edadesListas) return;
+
+  let ninos = 0;
+  let bebes = 0;
+  let pases = 0;
+  for (const g of invitados) {
+    pases += g.passes;
+    ninos += g.children || 0;
+    bebes += g.infants || 0;
+  }
+  const adultos = Math.max(0, pases - ninos - bebes);
+  document.getElementById("edad-adulto").textContent = adultos;
+  document.getElementById("edad-nino").textContent = ninos;
+  document.getElementById("edad-bebe").textContent = bebes;
+
+  const barra = document.getElementById("edades-barra");
+  barra.replaceChildren();
+  for (const [cantidad, clase] of [[adultos, "adulto"], [ninos, "nino"], [bebes, "bebe"]]) {
+    if (!cantidad) continue;
+    const trozo = document.createElement("span");
+    trozo.className = "hogar-seg edad-" + clase;
+    trozo.style.width = (cantidad / pases) * 100 + "%";
+    barra.appendChild(trozo);
+  }
+  barra.setAttribute(
+    "aria-label",
+    pases
+      ? `${plural(adultos, "adulto", "adultos")}, ${plural(ninos, "niño", "niños")}, ${plural(bebes, "bebé", "bebés")}`
+      : "Todavía no hay invitados"
+  );
+  document.getElementById("edades-nota").textContent = !pases
+    ? ""
+    : ninos + bebes === 0
+      ? `${plural(pases, "pase", "pases")}, todos como adultos. Marca los niños y bebés al agregar o editar un invitado (es opcional).`
+      : `Suma de los ${plural(pases, "pase", "pases")}, hayan respondido o no.`;
+}
+
 async function cargar() {
   const { ok, status, datos } = await pedir("/api/rsvps");
   if (status === 401) return;
@@ -197,6 +238,7 @@ async function cargar() {
   mesasListas = datos.seating_ready === true;
   mesas = datos.tables || [];
   hogaresListos = datos.households_ready === true;
+  edadesListas = datos.ages_ready === true;
   planoListo = datos.layout_ready === true;
   planoExtrasListos = datos.extras_ready === true;
   planoExtras = datos.plan_extras || null;
@@ -238,6 +280,7 @@ async function cargar() {
 
   dibujarResumen(guests, others);
   dibujarHogares();
+  dibujarEdades();
 
   // Invitados de la lista
   document.getElementById("empty").hidden = guests.length !== 0;
@@ -246,6 +289,7 @@ async function cargar() {
   document.getElementById("th-mesa").hidden = !mesasListas;
   document.getElementById("th-tipo").hidden = !hogaresListos;
   prepararTipoDeInvitado();
+  prepararEdadesDeInvitado();
   document.getElementById("th-familia").hidden = !familiasListas;
   llenarFiltroDeFamilia();
   dibujarTabla();

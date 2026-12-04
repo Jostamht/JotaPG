@@ -57,6 +57,8 @@ CREATE TABLE IF NOT EXISTS guests (
   table_id    INTEGER REFERENCES seating_tables(id) ON DELETE SET NULL,  -- su mesa (opcional)
   family_id   INTEGER REFERENCES families(id) ON DELETE SET NULL,        -- su familia (opcional)
   household   TEXT CHECK (household IN ('family', 'couple', 'single')),  -- tipo: familia, pareja o soltero (opcional)
+  children    INTEGER NOT NULL DEFAULT 0 CHECK (children >= 0),          -- de sus pases, cuántos son niños (opcional)
+  infants     INTEGER NOT NULL DEFAULT 0 CHECK (infants >= 0),           -- de sus pases, cuántos son bebés (opcional)
   created_at  TEXT NOT NULL DEFAULT (datetime('now')),
   UNIQUE (invite_id, name)
 );

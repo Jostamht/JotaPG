@@ -4,6 +4,14 @@ function normalizar(texto) {
   return texto.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 }
 
+// Los pases, y si se marcaron niños o bebés, cuántos son: «3 (1 niño, 1 bebé)».
+function textoDePases(g) {
+  const partes = [];
+  if (edadesListas && g.children) partes.push(plural(g.children, "niño", "niños"));
+  if (edadesListas && g.infants) partes.push(plural(g.infants, "bebé", "bebés"));
+  return partes.length ? `${g.passes} (${partes.join(", ")})` : g.passes;
+}
+
 function dibujarTabla() {
   const busqueda = normalizar(document.getElementById("filter").value.trim());
   const filtro = familiasListas ? document.getElementById("family-filter").value : "";
@@ -23,7 +31,7 @@ function dibujarTabla() {
     const fila = document.createElement("tr");
     fila.appendChild(celda(g.name));
     fila.appendChild(celda(g.phone || "—", "Celular")).classList.add("phone");
-    fila.appendChild(celda(g.passes, "Pases"));
+    fila.appendChild(celda(textoDePases(g), "Pases"));
 
     const estado = document.createElement("td");
     const pastilla = document.createElement("span");

@@ -88,6 +88,17 @@
           </ul>
           <p id="hogares-sin" class="muted" hidden></p>
         </section>
+        <!-- Personas por edad (adultos, niños y bebés, de todos los pases): aparece cuando la migración 014 ya se corrió -->
+        <section id="edades" class="panel hogares" aria-labelledby="edades-title" hidden>
+          <h2 id="edades-title">Personas por edad</h2>
+          <div id="edades-barra" class="hogares-barra" role="img" aria-label="Todavía no hay invitados"></div>
+          <ul class="hogares-cifras">
+            <li><i class="edad-adulto"></i><b id="edad-adulto">0</b><span>Adultos</span></li>
+            <li><i class="edad-nino"></i><b id="edad-nino">0</b><span>Niños</span></li>
+            <li><i class="edad-bebe"></i><b id="edad-bebe">0</b><span>Bebés</span></li>
+          </ul>
+          <p id="edades-nota" class="muted"></p>
+        </section>
       </div>
     </aside>
 
@@ -114,6 +125,12 @@
         <label id="add-family-label" hidden>Familia (opcional)
           <select id="add-family"></select>
         </label>
+        <label id="add-children-label" hidden>Niños (opcional)
+          <input id="add-children" type="number" min="0" max="9" step="1" inputmode="numeric" value="0">
+        </label>
+        <label id="add-infants-label" hidden>Bebés (opcional)
+          <input id="add-infants" type="number" min="0" max="9" step="1" inputmode="numeric" value="0">
+        </label>
         <label id="add-household-label" hidden>Tipo (opcional)
           <select id="add-household"></select>
         </label>
@@ -123,7 +140,7 @@
 
       <details>
         <summary>Agregar varios a la vez</summary>
-        <p class="muted">Una línea por invitado: nombre y apellido, pases y celular completo, separados por coma. Si quieres, agrega al final la mesa, la familia y el tipo (Familia, Pareja o Soltero); si no existen la mesa o la familia, se crean, y para saltarte una deja el espacio entre comas. También puedes pegar directo desde Excel o Google Sheets.</p>
+        <p class="muted">Una línea por invitado: nombre y apellido, pases y celular completo, separados por coma. Si quieres, agrega al final la mesa, la familia, el tipo (Familia, Pareja o Soltero) y cuántos de sus pases son niños y cuántos bebés; si no existen la mesa o la familia, se crean, y para saltarte una deja el espacio entre comas. También puedes pegar directo desde Excel o Google Sheets.</p>
         <textarea id="bulk-text" spellcheck="false" placeholder="Juan Pérez, 2, 71234567, Mesa 1, Familia Pérez, Pareja&#10;Ruth Gómez, 3, 75678901, Mesa 1, Familia Pérez, Familia&#10;Mario Ríos, 1, 76543210"></textarea>
         <button id="bulk-add" type="button">Agregar todos</button>
         <div id="bulk-feedback" class="feedback" role="status"></div>
@@ -296,6 +313,12 @@
       </label>
       <label id="edit-household-label" hidden>Tipo
         <select id="edit-household"></select>
+      </label>
+      <label id="edit-children-label" hidden>Niños (de sus pases)
+        <input id="edit-children" type="number" min="0" max="9" step="1" inputmode="numeric" value="0">
+      </label>
+      <label id="edit-infants-label" hidden>Bebés (de sus pases)
+        <input id="edit-infants" type="number" min="0" max="9" step="1" inputmode="numeric" value="0">
       </label>
       <p id="edit-feedback" class="feedback bad" role="alert"></p>
       <div class="dialog-actions">

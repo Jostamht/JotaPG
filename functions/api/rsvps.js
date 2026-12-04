@@ -7,7 +7,7 @@ import { jsonResponse } from "../../lib/session.js";
 import { resolveInvite } from "../../lib/auth.js";
 import { listTables, layoutReady, parseExtras } from "../../lib/tables.js";
 import { listFamilies } from "../../lib/families.js";
-import { householdReady } from "../../lib/guests.js";
+import { agesReady, householdReady } from "../../lib/guests.js";
 
 export async function onRequestGet({ request, env }) {
   const { error, auth, couple } = await resolveInvite(request, env);
@@ -40,6 +40,9 @@ export async function onRequestGet({ request, env }) {
     family_id: r.family_id ?? null,
     // Su tipo: family, couple o single (null si no lo marcaron o si la migración 013 todavía no se corrió).
     household: r.household ?? null,
+    // De sus pases, cuántos son niños y bebés (0 si no los marcaron o si la migración 014 todavía no se corrió).
+    children: r.children ?? 0,
+    infants: r.infants ?? 0,
     status: r.attending === null ? "pending" : r.attending === 1 ? "confirmed" : "declined",
     guests_count: r.attending === 1 ? r.guests_count : 0,
     dietary: r.dietary,
@@ -75,6 +78,7 @@ export async function onRequestGet({ request, env }) {
     extras_ready: "plan_extras" in couple, // false = la migración 012 todavía no se corrió: el plano no muestra escenario ni novios
     plan_extras: parseExtras(couple.plan_extras),
     tables: tables ?? [],
+    ages_ready: await agesReady(env), // false = la migración 014 todavía no se corrió: el panel esconde niños y bebés
     households_ready: await householdReady(env), // false = la migración 013 todavía no se corrió: el panel esconde el tipo
     families_ready: families !== null,
     families: families ?? [],

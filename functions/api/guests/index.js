@@ -1,5 +1,5 @@
 // POST /api/guests — agrega uno o varios invitados a la boda.
-// Cuerpo: { guests: [ { line, name, passes, phone, table, family, household }, ... ] }   (table, family y household son opcionales: el nombre de la mesa y de la familia, y el tipo: familia, pareja o soltero)
+// Cuerpo: { guests: [ { line, name, passes, phone, table, family, household, children, infants }, ... ] }   (table, family, household, children e infants son opcionales: el nombre de la mesa y de la familia, el tipo: familia, pareja o soltero, y cuántos de sus pases son niños y bebés)
 // Los que están bien se guardan; de los demás se devuelve el motivo (con su "line"
 // para que la pantalla pueda decir cuál línea falló). Si traen una mesa que todavía no existe, se crea
 // (sin límite de lugares) y se devuelve en "tables_created"; con la familia pasa igual ("families_created").
@@ -9,6 +9,7 @@ import { resolveInvite } from "../../../lib/auth.js";
 import {
   cleanGuest,
   findDuplicate,
+  agesReady,
   householdReady,
   insertGuests,
   listGuests,
@@ -54,6 +55,10 @@ export async function onRequestPost({ request, env }) {
   const wantsHousehold = incoming.some((raw) => String(raw?.household ?? "").trim() !== "");
   const householdsReady = wantsHousehold ? await householdReady(env) : true;
 
+  // Niños y bebés (la migración 014 puede faltar); solo se revisa si alguien trae alguno.
+  const wantsAges = incoming.some((raw) => Number(raw?.children) > 0 || Number(raw?.infants) > 0);
+  const agesAreReady = wantsAges ? await agesReady(env) : true;
+
   incoming.forEach((raw, index) => {
     const line = Number.isInteger(raw?.line) ? raw.line : index + 1;
     const { guest, error: reason } = cleanGuest(raw);
@@ -63,6 +68,10 @@ export async function onRequestPost({ request, env }) {
     }
     if (guest.household && !householdsReady) {
       failed.push({ line, name: guest.name, error: "household_migration_needed" });
+      return;
+    }
+    if ((guest.children || guest.infants) && !agesAreReady) {
+      failed.push({ line, name: guest.name, error: "ages_migration_needed" });
       return;
     }
     if (findDuplicate(known, guest.name)) {
