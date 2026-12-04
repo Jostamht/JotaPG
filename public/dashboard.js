@@ -3,7 +3,6 @@
 // --- Resto -----------------------------------------------------------------
 
 document.getElementById("filter").addEventListener("input", dibujarTabla);
-document.getElementById("family-filter").addEventListener("change", dibujarTabla);
 for (const chip of document.querySelectorAll("#status-filter .chip")) {
   chip.addEventListener("click", () => {
     filtroEstado = chip.dataset.estado;

@@ -1,9 +1,9 @@
-// Panel: la lista de invitados (búsqueda, filtros por respuesta, familia, mesa y tipo, y el orden).
+// Panel: la lista de invitados (búsqueda, filtro por respuesta y el orden).
 
 // Filtro por respuesta: "" = todos, o confirmed / declined / pending (los botones arriba de la lista).
 let filtroEstado = "";
 
-// --- Filtros de mesa y de tipo, y el orden de la lista -----------------------------
+// --- El orden de la lista ---------------------------------------------------------
 // El orden elegido se recuerda en este navegador.
 
 const ORDENES = [
@@ -39,23 +39,8 @@ function ordenar(lista, orden) {
   return reglas[orden] ? [...lista].sort(reglas[orden]) : lista;
 }
 
-// Se llama en cada carga: muestra los filtros que sirven y conserva lo elegido.
+// Se llama en cada carga: muestra «Ordenar por» y lo llena una vez con lo que sirve.
 function llenarFiltrosDeLista() {
-  const mesaFiltro = document.getElementById("table-filter");
-  const elegidaMesa = mesaFiltro.value;
-  mesaFiltro.hidden = !mesasListas || mesas.length === 0;
-  mesaFiltro.replaceChildren(new Option("Todas las mesas", ""), new Option("Sin mesa", "none"));
-  for (const mesa of mesas) mesaFiltro.appendChild(new Option(mesa.name, String(mesa.id)));
-  mesaFiltro.value = [...mesaFiltro.options].some((o) => o.value === elegidaMesa) ? elegidaMesa : "";
-
-  const tipoFiltro = document.getElementById("type-filter");
-  const elegidoTipo = tipoFiltro.value;
-  tipoFiltro.hidden = !hogaresListos || invitados.length === 0;
-  tipoFiltro.replaceChildren(new Option("Todos los tipos", ""));
-  for (const [valor, texto] of Object.entries(TIPOS)) tipoFiltro.appendChild(new Option(texto, valor));
-  tipoFiltro.appendChild(new Option("Sin tipo", "none"));
-  tipoFiltro.value = elegidoTipo;
-
   const orden = document.getElementById("sort-by");
   document.getElementById("sort-label").hidden = invitados.length < 2;
   if (orden.options.length === 0) {
@@ -69,8 +54,6 @@ function llenarFiltrosDeLista() {
   }
 }
 
-document.getElementById("table-filter").addEventListener("change", dibujarTabla);
-document.getElementById("type-filter").addEventListener("change", dibujarTabla);
 document.getElementById("sort-by").addEventListener("change", (e) => {
   guardar("jp-orden", e.target.value);
   dibujarTabla();
@@ -90,9 +73,6 @@ function textoDePases(g) {
 
 function dibujarTabla() {
   const busqueda = normalizar(document.getElementById("filter").value.trim());
-  const filtro = familiasListas ? document.getElementById("family-filter").value : "";
-  const filtroMesa = mesasListas ? document.getElementById("table-filter").value : "";
-  const filtroTipo = hogaresListos ? document.getElementById("type-filter").value : "";
   // Botones del filtro por respuesta: cuántos hay en cada una y cuál está elegido.
   const cuentas = { "": invitados.length, confirmed: 0, declined: 0, pending: 0 };
   for (const g of invitados) cuentas[g.status]++;
@@ -106,10 +86,7 @@ function dibujarTabla() {
     invitados.filter(
       (g) =>
         (!filtroEstado || g.status === filtroEstado) &&
-        (!busqueda || normalizar(g.name).includes(busqueda)) &&
-        (filtro === "" || (filtro === "none" ? g.family_id === null : String(g.family_id) === filtro)) &&
-        (filtroMesa === "" || (filtroMesa === "none" ? !g.table_id : String(g.table_id) === filtroMesa)) &&
-        (filtroTipo === "" || (filtroTipo === "none" ? !g.household : g.household === filtroTipo))
+        (!busqueda || normalizar(g.name).includes(busqueda))
     ),
     document.getElementById("sort-by").value
   );
@@ -158,7 +135,7 @@ function dibujarTabla() {
 
   document.getElementById("table").hidden = visibles.length === 0;
   const nadie = document.getElementById("no-match");
-  const conFiltro = busqueda || filtro || filtroMesa || filtroTipo;
+  const conFiltro = busqueda;
   nadie.hidden = !((conFiltro || filtroEstado) && invitados.length > 0 && visibles.length === 0);
   nadie.textContent = conFiltro ? "Nadie coincide con esa búsqueda." : "Por ahora no hay nadie aquí.";
 }

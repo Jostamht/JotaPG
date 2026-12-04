@@ -28,16 +28,6 @@ function llenarSelectoresDeFamilia() {
   llenarSelectorDeFamilia(agregar, "Sin familia", elegida);
 }
 
-// El filtro de la lista: todos, una familia, o los que no tienen familia. Conserva lo que estaba elegido.
-function llenarFiltroDeFamilia() {
-  const filtro = document.getElementById("family-filter");
-  const elegido = filtro.value;
-  filtro.hidden = !familiasListas || familias.length === 0;
-  filtro.replaceChildren(new Option("Todas las familias", ""), new Option("Sin familia", "none"));
-  for (const familia of familias) filtro.appendChild(new Option(familia.name, String(familia.id)));
-  filtro.value = [...filtro.options].some((o) => o.value === elegido) ? elegido : "";
-}
-
 // Mete (familia) o saca (null) a un invitado de una familia.
 async function ponerEnFamilia(g, idFamilia) {
   const { ok, datos } = await pedir("/api/family-members", "PUT", { guest_ids: [g.id], family_id: idFamilia });

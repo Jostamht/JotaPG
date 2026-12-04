@@ -296,7 +296,6 @@ async function cargar() {
   prepararTipoDeInvitado();
   prepararEdadesDeInvitado();
   document.getElementById("th-familia").hidden = !familiasListas;
-  llenarFiltroDeFamilia();
   llenarFiltrosDeLista();
   dibujarTabla();
   dibujarFamilias();
