@@ -111,7 +111,7 @@ function filaDeAsiento(g, mesaActual) {
       ? "no viene"
       : g.status === "confirmed"
         ? plural(g.guests_count, "persona", "personas")
-        : plural(g.passes, "pase", "pases") + " · sin responder";
+        : plural(g.passes, "invitado", "invitados") + " · sin responder";
   if (familiasListas && g.family_id !== null) lugares.textContent += " · " + nombreDeFamilia(g.family_id);
   nombre.appendChild(lugares);
   li.appendChild(nombre);

@@ -10,7 +10,7 @@ function descargarLista() {
     [
       "Invitado",
       "Celular",
-      "Pases",
+      "Invitados",
       "Estado",
       "Personas que vienen",
       ...(familiasListas ? ["Familia"] : []),

@@ -1,4 +1,4 @@
-// Panel: cuenta regresiva, las tres tarjetas del resumen (con su gráfica circular), y cargar() (pide todo al servidor y redibuja).
+// Panel: cuenta regresiva, las cuatro tarjetas del resumen (con su gráfica circular), y cargar() (pide todo al servidor y redibuja).
 
 // --- Cuenta regresiva ----------------------------------------------------------
 
@@ -109,31 +109,61 @@ function dibujarAnillo(svg, partes, etiqueta) {
   svg.setAttribute("aria-label", etiqueta);
 }
 
-// Respuestas: al centro las personas que vienen. El anillo reparte los pases: los que vienen, los de quien no responde
-// y los que no se usarán (de quien no viene, o de quien confirmó con menos personas que sus pases).
+// Respuestas, en personas: al centro las que vienen «de N invitados». El anillo y las tres cifras reparten a todos los invitados:
+// los que vienen, los de quien todavía no responde y los que no vienen (de quien dijo que no, o de quien confirmó con menos personas).
 function dibujarResumen(guests, others) {
-  const pases = guests.reduce((suma, g) => suma + g.passes, 0);
-  const vienen =
-    guests.filter((g) => g.status === "confirmed").reduce((suma, g) => suma + g.guests_count, 0) +
-    others.filter((r) => r.attending === 1).reduce((suma, r) => suma + r.guests_count, 0);
-  const esperan = guests.filter((g) => g.status === "pending").reduce((suma, g) => suma + g.passes, 0);
+  const total = guests.reduce((suma, g) => suma + g.passes, 0);
   const sueltas = others.filter((r) => r.attending === 1).reduce((suma, r) => suma + r.guests_count, 0);
-  const noUsados = Math.max(0, pases + sueltas - vienen - esperan);
+  const vienen =
+    guests.filter((g) => g.status === "confirmed").reduce((suma, g) => suma + g.guests_count, 0) + sueltas;
+  const esperan = guests.filter((g) => g.status === "pending").reduce((suma, g) => suma + g.passes, 0);
+  const noVienen = Math.max(0, total + sueltas - vienen - esperan);
 
   document.getElementById("count-people").textContent = vienen;
-  document.getElementById("bar-text").textContent = pases
-    ? `de ${plural(pases, "pase", "pases")}`
-    : vienen === 1 ? "persona" : "personas";
+  document.getElementById("bar-text").textContent = total ? `de ${plural(total, "invitado", "invitados")}` : "invitados";
+  document.getElementById("count-yes").textContent = vienen;
+  document.getElementById("count-pending").textContent = esperan;
+  document.getElementById("count-no").textContent = noVienen;
   dibujarAnillo(
     document.getElementById("donut"),
-    [[vienen, "var(--verde-grafica)"], [esperan, "var(--gris-grafica)"], [noUsados, "var(--rojo-grafica)"]],
-    pases || vienen
-      ? `${plural(vienen, "persona viene", "personas vienen")}, ${plural(esperan, "pase sin responder", "pases sin responder")}, ${plural(noUsados, "pase que no se usará", "pases que no se usarán")}`
+    [[vienen, "var(--verde-grafica)"], [esperan, "var(--ambar-grafica)"], [noVienen, "var(--rojo-grafica)"]],
+    total || vienen
+      ? `${plural(vienen, "invitado viene", "invitados vienen")}, ${plural(esperan, "sin responder", "sin responder")}, ${plural(noVienen, "no viene", "no vienen")}`
       : "Todavía no hay invitados"
   );
 }
 
-// Invitados por tipo (Familia, Pareja, Soltero): se cuentan los invitados de la lista (cada uno es una invitación). Solo si la migración 013 ya se corrió.
+// Invitaciones (una por invitado de la lista): confirmaron, no vienen, y de las que no tienen respuesta, las que ya se mandaron por
+// WhatsApp desde este navegador (esperando) y las que no (por enviar). Se vuelve a dibujar al tocar un botón de WhatsApp.
+function dibujarInvitaciones() {
+  const mandadas = enviados();
+  const cuenta = { porEnviar: 0, si: 0, esperando: 0, no: 0 };
+  for (const g of invitados) {
+    if (g.status === "confirmed") cuenta.si++;
+    else if (g.status === "declined") cuenta.no++;
+    else if (mandadas.has(g.id)) cuenta.esperando++;
+    else cuenta.porEnviar++;
+  }
+  document.getElementById("inv-total").textContent = invitados.length;
+  document.getElementById("inv-por-enviar").textContent = cuenta.porEnviar;
+  document.getElementById("inv-si").textContent = cuenta.si;
+  document.getElementById("inv-esperando").textContent = cuenta.esperando;
+  document.getElementById("inv-no").textContent = cuenta.no;
+  dibujarAnillo(
+    document.getElementById("invitaciones-donut"),
+    [
+      [cuenta.porEnviar, "var(--gris-grafica)"],
+      [cuenta.si, "var(--verde-grafica)"],
+      [cuenta.esperando, "var(--ambar-grafica)"],
+      [cuenta.no, "var(--rojo-grafica)"],
+    ],
+    invitados.length
+      ? `${cuenta.porEnviar} por enviar, ${plural(cuenta.si, "confirmó", "confirmaron")}, ${cuenta.esperando} esperando respuesta, ${plural(cuenta.no, "no viene", "no vienen")}`
+      : "Todavía no hay invitados"
+  );
+}
+
+// Tipos de invitados (Familia, Pareja, Soltero): se cuentan los invitados de la lista (cada uno es una invitación). Solo si la migración 013 ya se corrió.
 const CLASE_TIPO = { family: "familia", couple: "pareja", single: "soltero" };
 
 function dibujarHogares() {
@@ -169,7 +199,7 @@ function dibujarHogares() {
     : plural(sin, "invitado sin tipo", "invitados sin tipo");
 }
 
-// Personas por edad: se cuentan todos los pases (los de quienes ya respondieron y los que no); lo que no se marca como niño o bebé es adulto.
+// Personas por edad: se cuentan todos los invitados (los de quienes ya respondieron y los que no); lo que no se marca como niño o bebé es adulto.
 function dibujarEdades() {
   const caja = document.getElementById("edades");
   caja.hidden = !edadesListas;
@@ -200,7 +230,7 @@ function dibujarEdades() {
     ? ""
     : ninos + bebes === 0
       ? "Todos cuentan como adultos. Marca los niños y bebés al agregar o editar un invitado (es opcional)."
-      : "Suma de todos los pases, hayan respondido o no.";
+      : "Suma de todos los invitados, hayan respondido o no.";
 }
 
 async function cargar() {
@@ -253,17 +283,9 @@ async function cargar() {
     aviso.replaceChildren(volver, document.createTextNode(" · Estás administrando esta boda."));
   }
 
-  // Resumen
-  const confirmaron = guests.filter((g) => g.status === "confirmed");
-  const sueltasQueVienen = others.filter((r) => r.attending === 1);
-  document.getElementById("count-yes").textContent = confirmaron.length + sueltasQueVienen.length;
-  document.getElementById("count-no").textContent =
-    guests.filter((g) => g.status === "declined").length +
-    others.filter((r) => r.attending !== 1).length;
-  document.getElementById("count-pending").textContent =
-    guests.filter((g) => g.status === "pending").length;
-
+  // Resumen: las cuatro tarjetas
   dibujarResumen(guests, others);
+  dibujarInvitaciones();
   dibujarHogares();
   dibujarEdades();
 

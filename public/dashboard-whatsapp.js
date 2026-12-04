@@ -111,6 +111,7 @@ function botonWhatsApp(g) {
     lista.add(g.id);
     guardar("jp-wa-enviados-" + idBoda, JSON.stringify([...lista]));
     marcarEnviado();
+    dibujarInvitaciones(); // pasa de «Por enviar» a «Esperando» en la tarjeta de Invitaciones
   });
   return a;
 }

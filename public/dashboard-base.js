@@ -17,7 +17,7 @@ const TIPOS = { family: "Familia", couple: "Pareja", single: "Soltero" };
 const MENSAJES = {
   invalid_name: "Falta el nombre.",
   name_needs_surname: "Escribe nombre y apellido, así lo encuentran en la invitación.",
-  invalid_passes: "Los pases deben ser un número del 1 al 10.",
+  invalid_passes: "El número de invitados debe ser del 1 al 10.",
   invalid_phone: "Escribe el número de celular completo (de 7 a 15 dígitos). Es lo que el invitado usa para confirmar.",
   duplicate_name: "Ya hay un invitado con ese nombre. Agrega un apellido o una inicial para distinguirlos.",
   guest_limit: "Se llegó al máximo de 1000 invitados por boda.",
@@ -34,7 +34,7 @@ const MENSAJES = {
   family_limit: "Se llegó al máximo de 300 familias por boda.",
   family_not_found: "Esa familia ya no existe.",
   invalid_ages: "Niños y bebés deben ser números enteros (0 o más).",
-  ages_exceed_passes: "Niños y bebés no pueden ser todos los pases: al menos una persona va como adulto.",
+  ages_exceed_passes: "Niños y bebés no pueden ser todos sus invitados: al menos uno va como adulto.",
   ages_migration_needed: "Para marcar niños y bebés falta un paso en la base de datos (la migración 014). Avisa a quien administra JotaPG.",
   invalid_household: "El tipo debe ser Familia, Pareja o Soltero (o déjalo vacío).",
   household_migration_needed: "Para marcar si es familia, pareja o soltero falta un paso en la base de datos (la migración 013). Avisa a quien administra JotaPG.",
@@ -87,7 +87,7 @@ async function pedir(ruta, metodo = "GET", cuerpo) {
 function mensajeDe(datos) {
   if (datos.error === "network") return "No pudimos conectarnos. Revisa tu internet.";
   if (datos.error === "passes_below_confirmed") {
-    return `Ya confirmó ${datos.confirmed} personas, no puedes dejarle menos pases.`;
+    return `Ya confirmó ${datos.confirmed} personas, no puedes dejarle menos invitados.`;
   }
   return MENSAJES[datos.error] || GENERICO;
 }

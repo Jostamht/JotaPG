@@ -1,10 +1,13 @@
-// Panel: la lista de invitados (búsqueda y filtro de familia incluidos).
+// Panel: la lista de invitados (búsqueda, filtro por respuesta y filtro de familia incluidos).
+
+// Filtro por respuesta: "" = todos, o confirmed / declined / pending (los botones arriba de la lista).
+let filtroEstado = "";
 
 function normalizar(texto) {
   return texto.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 }
 
-// Los pases, y si se marcaron niños o bebés, cuántos son: «3 (1 niño, 1 bebé)».
+// Cuántos invitados tiene, y si se marcaron niños o bebés, cuántos son: «3 (1 niño, 1 bebé)».
 function textoDePases(g) {
   const partes = [];
   if (edadesListas && g.children) partes.push(plural(g.children, "niño", "niños"));
@@ -15,8 +18,18 @@ function textoDePases(g) {
 function dibujarTabla() {
   const busqueda = normalizar(document.getElementById("filter").value.trim());
   const filtro = familiasListas ? document.getElementById("family-filter").value : "";
+  // Botones del filtro por respuesta: cuántos hay en cada una y cuál está elegido.
+  const cuentas = { "": invitados.length, confirmed: 0, declined: 0, pending: 0 };
+  for (const g of invitados) cuentas[g.status]++;
+  document.getElementById("status-filter").hidden = invitados.length === 0;
+  for (const chip of document.querySelectorAll("#status-filter .chip")) {
+    chip.setAttribute("aria-pressed", String(chip.dataset.estado === filtroEstado));
+    chip.querySelector("span").textContent = `(${cuentas[chip.dataset.estado]})`;
+  }
+
   const visibles = invitados.filter(
     (g) =>
+      (!filtroEstado || g.status === filtroEstado) &&
       (!busqueda || normalizar(g.name).includes(busqueda)) &&
       (filtro === "" || (filtro === "none" ? g.family_id === null : String(g.family_id) === filtro))
   );
@@ -31,7 +44,7 @@ function dibujarTabla() {
     const fila = document.createElement("tr");
     fila.appendChild(celda(g.name));
     fila.appendChild(celda(g.phone || "—", "Celular")).classList.add("phone");
-    fila.appendChild(celda(textoDePases(g), "Pases"));
+    fila.appendChild(celda(textoDePases(g), "Invitados"));
 
     const estado = document.createElement("td");
     const pastilla = document.createElement("span");
@@ -64,5 +77,7 @@ function dibujarTabla() {
   }
 
   document.getElementById("table").hidden = visibles.length === 0;
-  document.getElementById("no-match").hidden = !((busqueda || filtro) && invitados.length > 0 && visibles.length === 0);
+  const nadie = document.getElementById("no-match");
+  nadie.hidden = !((busqueda || filtro || filtroEstado) && invitados.length > 0 && visibles.length === 0);
+  nadie.textContent = busqueda || filtro ? "Nadie coincide con esa búsqueda." : "Por ahora no hay nadie aquí.";
 }

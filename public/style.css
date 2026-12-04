@@ -37,6 +37,7 @@
   --violeta-fondo: #f8f6fb;
   --fondo-panel: #f4f2f7;    /* fondo gris violáceo del panel, detrás de las tarjetas blancas */
   --sombra-tarjeta: 0 1px 2px rgba(45, 35, 70, 0.05), 0 4px 16px rgba(45, 35, 70, 0.05);
+  --cd-fondo: #5e4b86; --cd-texto: #ffffff; --cd-suave: #e2daf0; --cd-caja: rgba(255, 255, 255, 0.13); /* cuenta regresiva del panel */
   --verde: #0a7a3c;
   --verde-fondo: #e6f6ec;
   --verde-hover: #d3efdd;
@@ -82,6 +83,7 @@
   --violeta-fondo: #1c1926;
   --fondo-panel: #0e0d12;
   --sombra-tarjeta: none;
+  --cd-fondo: #3d3357; --cd-texto: #ffffff; --cd-suave: #d8cdee; --cd-caja: rgba(255, 255, 255, 0.08);
   --verde: #4fd68a;
   --verde-fondo: #12301f;
   --verde-hover: #1a4029;
@@ -438,55 +440,122 @@ a.btn-wa.sent:hover { background: var(--verde-hover); }
 }
 
 /* ---------- Panel de la pareja: todo el ancho de la pantalla, tarjetas blancas sobre fondo gris violáceo ----------
-   Arriba los nombres y la cuenta regresiva, luego tres tarjetas con gráfica circular, y la barra de pestañas
-   (se queda arriba al bajar la página). Las tarjetas del resumen se corren de lado en el celular. */
+   Computadora (1280 px o más): a la izquierda una columna con las pestañas (se queda a la vista); a la derecha, arriba al centro
+   los nombres y la cuenta regresiva, luego cuatro tarjetas con gráfica circular y el contenido de la pestaña.
+   Pantallas chicas: nombres, cuenta regresiva, tarjetas (se corren de lado) y la barra de pestañas, que se queda arriba al bajar. */
 body.dashboard { background: var(--fondo-panel); }
 .pc.dashboard .header, .pc.dashboard main { max-width: none; padding-left: 32px; padding-right: 32px; }
 @media (max-width: 600px) { .pc.dashboard .header, .pc.dashboard main { padding-left: 16px; padding-right: 16px; } }
 .pc.dashboard .header { padding-top: 20px; }
-.dashboard .panel, .dashboard .caja, .stat-card, .dashboard .countdown {
+.dashboard .panel, .dashboard .caja, .stat-card, .sidebar {
   background: var(--blanco); border: 1px solid var(--linea); border-radius: 16px; box-shadow: var(--sombra-tarjeta);
 }
 .dashboard .caja { padding: 20px 24px; margin-bottom: 24px; }
 .dashboard .caja > h2:first-child { margin-top: 0; }
 .dashboard .caja .table-wrap { margin-bottom: 0; }
 @media (max-width: 600px) { .dashboard .caja { padding: 16px; } }
+@media (min-width: 601px) and (max-width: 1279.98px) { .dashboard .caja { padding: 20px; } }
 
-/* Nombres a la izquierda y cuenta regresiva a la derecha; sin fecha, los nombres ocupan todo */
-.top-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 32px; padding: 20px 0 24px; }
-.top-row .hero.small, .pc.dashboard .top-row .hero.small { padding: 0; flex: 1 1 320px; }
-.top-row .hero.small h1 { margin-bottom: 8px; }
-.top-row .countdown { flex: 0 1 640px; margin: 0; padding: 16px 20px; gap: 12px 24px; }
-.dashboard .cd-grid div { background: var(--violeta-fondo); border-color: transparent; }
-.dashboard .cd-grid strong { font-size: clamp(1.6rem, 3vw, 2.4rem); }
-@media (max-width: 600px) {
-  .top-row { padding: 12px 0 16px; }
-  .top-row .countdown { flex-basis: 100%; padding: 14px; }
+/* Columna de pestañas y contenido. En pantallas chicas .stage no arma caja: así la barra de pestañas puede ir entre las tarjetas y el contenido. */
+.shell { display: flex; flex-direction: column; }
+.stage { display: contents; }
+.stage > .top-row { order: 0; }
+.stage > .stats { order: 1; }
+.sidebar { order: 2; }
+.stage > .tab-panel { order: 3; }
+.sidebar {
+  position: sticky; top: 0; z-index: 10; margin: 0 -16px 20px; padding: 0 8px;
+  border-width: 0 0 1px; border-radius: 0;
+}
+.tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; margin: 0; }
+.tabs::-webkit-scrollbar { display: none; }
+.tab {
+  flex: none; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap;
+  padding: 14px 16px 11px; border-radius: 0; border-bottom: 3px solid transparent;
+  background: none; color: var(--gris); font-size: 1.05rem;
+}
+.tab:hover { background: var(--violeta-claro); color: var(--negro); }
+.tab[aria-selected="true"] { color: var(--violeta); border-bottom-color: var(--violeta); }
+.tab:focus-visible { outline-offset: -3px; }
+.tab-count { padding: 0 8px; border-radius: 999px; background: var(--suave); color: var(--gris); font-size: 0.8rem; font-weight: 600; line-height: 1.5; }
+.tab[aria-selected="true"] .tab-count { background: var(--violeta-claro); color: var(--violeta); }
+@media (min-width: 1280px) {
+  .shell { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 28px; align-items: start; }
+  /* Cada una en su columna (el "order" de las pantallas chicas también movería las columnas). */
+  .sidebar { grid-column: 1; grid-row: 1; }
+  .stage { grid-column: 2; grid-row: 1; display: block; min-width: 0; }
+  .sidebar { position: sticky; top: 20px; margin: 20px 0 0; padding: 10px; border-width: 1px; border-radius: 16px; }
+  .sidebar .tabs { flex-direction: column; overflow: visible; }
+  .sidebar .tab {
+    width: 100%; justify-content: space-between; padding: 12px 14px; border: 0; border-radius: 10px;
+    color: var(--negro); font-weight: 600;
+  }
+  .sidebar .tab[aria-selected="true"] { background: var(--violeta); color: var(--blanco); }
+  .sidebar .tab[aria-selected="true"] .tab-count { background: var(--blanco); color: var(--violeta); }
+  .sidebar .tab:focus-visible { outline-offset: 2px; }
 }
 
-/* Tres tarjetas con gráfica circular: al centro la cifra principal y abajo sus tres partes */
-.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; margin: 0 0 28px; }
+/* Laptops (1280 a 1439 px): columna un poco más angosta y el nombre del invitado puede bajar a dos líneas, así la lista no necesita correrse de lado. */
+@media (min-width: 1280px) and (max-width: 1439.98px) {
+  .pc.dashboard .header, .pc.dashboard main { padding-left: 24px; padding-right: 24px; }
+  .shell { grid-template-columns: 196px minmax(0, 1fr); gap: 24px; }
+  .pc.dashboard .guests td:first-child { min-width: 13ch; }
+  .dashboard .caja { padding: 20px; }
+}
+
+/* Arriba, al centro: los nombres y la cuenta regresiva en una franja violeta */
+.top-row { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 16px 0 28px; text-align: center; }
+.top-row .hero.small, .pc.dashboard .top-row .hero.small { padding: 0; }
+.top-row .hero.small h1 { margin-bottom: 8px; }
+.top-row .hero.small p { margin: 0 auto; }
+.dashboard .countdown {
+  width: 100%; max-width: 680px; margin: 0; padding: 20px 24px;
+  display: flex; flex-direction: column; align-items: center; gap: 14px;
+  background: var(--cd-fondo); color: var(--cd-texto); border: 0; border-radius: 20px; box-shadow: var(--sombra-tarjeta);
+}
+.dashboard .countdown[hidden] { display: none; }
+.dashboard .cd-kicker { color: var(--cd-suave); }
+.dashboard .cd-date { margin: 2px 0 0; }
+.dashboard .cd-grid { width: 100%; max-width: 560px; min-width: 0; flex: none; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.dashboard .cd-grid[hidden] { display: none; }
+.dashboard .cd-grid div { padding: 12px 4px; background: var(--cd-caja); border: 0; }
+.dashboard .cd-grid strong { font-size: clamp(1.8rem, 4vw, 2.8rem); }
+.dashboard .cd-grid span { color: var(--cd-suave); }
+.dashboard .cd-message { flex: none; text-align: center; }
+@media (max-width: 600px) {
+  .top-row { padding: 8px 0 20px; gap: 14px; }
+  .dashboard .countdown { padding: 16px 12px; gap: 10px; }
+  .dashboard .cd-grid { gap: 8px; }
+}
+
+/* Cuatro tarjetas con gráfica circular: al centro la cifra principal y abajo sus partes.
+   Una fila de cuatro en pantallas anchas, dos por fila en medianas, y de lado en el celular. */
+.stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin: 0 0 28px; }
+@media (min-width: 1300px) { .stats { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); } }
 /* position: relative mantiene sus títulos ocultos (.sr-only) dentro de la tarjeta; si no, en el celular ensanchan la página. */
-.stat-card { position: relative; display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 24px 20px 20px; }
-.stat-card .donut-wrap { width: 200px; height: 200px; }
-.stat-card .donut-center span { color: var(--gris); font-size: 0.9rem; }
-.stat-card .donut-center strong { font-size: 2.6rem; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.stat-card { position: relative; display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 24px 16px 20px; }
+.stat-card .donut-wrap { width: 180px; height: 180px; }
+.stat-card .donut-center { padding: 0 28px; }
+.stat-card .donut-center span { color: var(--gris); font-size: 0.85rem; line-height: 1.25; }
+.stat-card .donut-center strong { font-size: 2.5rem; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .stat-card .donut-center small { color: var(--gris); font-size: 0.8rem; }
 .stat-cifras { list-style: none; margin: 0; padding: 0; width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; text-align: center; }
+.stat-cifras.cuatro { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 8px; } /* cuatro cifras: dos por fila, así las palabras no se juntan */
 .stat-cifras li { display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .stat-cifras b { font-size: 1.5rem; font-weight: 600; line-height: 1.15; font-variant-numeric: tabular-nums; }
-.stat-cifras span { color: var(--gris); font-size: 0.85rem; line-height: 1.3; }
-.stat-cifras i { display: inline-block; width: 9px; height: 9px; margin-right: 6px; border-radius: 50%; vertical-align: 0.05em; }
+.stat-cifras span { color: var(--gris); font-size: 0.82rem; line-height: 1.3; }
+.stat-cifras i { display: inline-block; width: 9px; height: 9px; margin-right: 5px; border-radius: 50%; vertical-align: 0.05em; }
 .punto-si { background: var(--verde-grafica); }
-.punto-espera { background: var(--gris-grafica); }
+.punto-espera { background: var(--ambar-grafica); }
 .punto-no { background: var(--rojo-grafica); }
+.punto-por-enviar { background: var(--gris-grafica); }
 .hogar-familia { background: var(--hogar-familia); }
 .hogar-pareja { background: var(--hogar-pareja); }
 .hogar-soltero { background: var(--hogar-soltero); }
 .edad-adulto { background: var(--edad-adulto); }
 .edad-nino { background: var(--edad-nino); }
 .edad-bebe { background: var(--edad-bebe); }
-.stat-nota { margin: -8px 0 0; color: var(--gris); font-size: 0.8rem; text-align: center; }
+.stat-nota { margin: -8px 0 0; color: var(--gris); font-size: 0.78rem; line-height: 1.4; text-align: center; }
 .stat-nota:empty { display: none; }
 @media (max-width: 700px) {
   .stats {
@@ -494,31 +563,23 @@ body.dashboard { background: var(--fondo-panel); }
     margin: 0 -16px 20px; padding: 2px 16px 6px;
   }
   .stats::-webkit-scrollbar { display: none; }
-  .stat-card { flex: 1 0 82%; scroll-snap-align: center; gap: 12px; padding: 18px 14px 16px; }
+  .stat-card { flex: 1 0 82%; scroll-snap-align: center; gap: 12px; padding: 18px 12px 16px; }
   .stat-card .donut-wrap { width: 150px; height: 150px; }
   .stat-card .donut-center strong { font-size: 2rem; }
   .stat-cifras b { font-size: 1.25rem; }
-  .stat-cifras span { font-size: 0.78rem; }
+  .stat-cifras span { font-size: 0.76rem; }
   .stat-cifras i { margin-right: 4px; }
 }
 
-/* Barra de pestañas: horizontal, se queda arriba al bajar la página y se corre de lado si no cabe */
-.tabs {
-  position: sticky; top: 0; z-index: 10;
-  display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none;
-  margin: 0 0 24px; background: var(--fondo-panel); border-bottom: 1px solid var(--linea);
+/* Filtro por respuesta arriba de la lista: Todos, Confirmaron, No vienen, Sin responder (con cuántos hay) */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
+.chip {
+  padding: 6px 14px; border: 1px solid var(--linea); border-radius: 999px;
+  background: var(--blanco); color: var(--gris); font-size: 0.9rem; font-weight: 600;
 }
-.tabs::-webkit-scrollbar { display: none; }
-.tab {
-  flex: none; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap;
-  padding: 14px 18px 11px; border-radius: 0; border-bottom: 3px solid transparent;
-  background: none; color: var(--gris); font-size: 1.05rem;
-}
-.tab:hover { background: var(--violeta-claro); color: var(--negro); }
-.tab[aria-selected="true"] { color: var(--negro); border-bottom-color: var(--violeta); }
-.tab:focus-visible { outline-offset: -3px; }
-.tab-count { padding: 0 8px; border-radius: 999px; background: var(--linea); color: var(--gris); font-size: 0.8rem; font-weight: 600; line-height: 1.5; }
-.tab[aria-selected="true"] .tab-count { background: var(--violeta-claro); color: var(--violeta); }
+.chip:hover { background: var(--violeta-claro); color: var(--negro); }
+.chip[aria-pressed="true"] { background: var(--violeta-claro); border-color: var(--violeta); color: var(--violeta); }
+.chip span { font-weight: 400; }
 
 /* Mesas: arriba la lista para sentar a cada uno, abajo el plano a todo el ancho */
 .mesas-cols .plan-box { margin-top: 0; }

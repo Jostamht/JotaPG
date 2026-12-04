@@ -1,10 +1,13 @@
 // Panel: pestañas (Invitados, Familias y Mesas). Mesas muestra juntas la lista de mesas y el plano.
 // Familias y Mesas aparecen solo cuando lo que muestran está listo (su migración ya se corrió).
 // La última pestaña se recuerda en este equipo. Usa guardado() y guardar() de dashboard-whatsapp.js.
-// La cuenta regresiva y las tarjetas del resumen van arriba, fuera de las pestañas, así se ven en todas. La barra de pestañas se queda arriba al bajar la página.
+// La cuenta regresiva y las tarjetas del resumen van arriba, fuera de las pestañas, así se ven en todas.
+// En computadora las pestañas son una columna a la izquierda; en pantallas chicas, una barra que se queda arriba al bajar la página.
 
 const PESTANAS = ["invitados", "familias", "mesas"];
 const CLAVE_PESTANA = "jp-pestana";
+// Mismo ancho que usa style.css para pasar las pestañas a la columna de la izquierda (mantener los dos iguales).
+const PESTANAS_A_UN_LADO = window.matchMedia("(min-width: 1280px)");
 
 // Lo guardado por versiones anteriores: "resumen" ya no es pestaña (se ve siempre) y "plano" ahora se ve dentro de Mesas.
 let pestanaGuardada = guardado(CLAVE_PESTANA, "");
@@ -66,9 +69,9 @@ function elegirPestana(nombre) {
   guardar(CLAVE_PESTANA, nombre);
   mostrarPestana(nombre);
   centrarPestana(document.getElementById("tab-" + nombre));
-  // Si la página estaba bajada, la pestaña nueva empieza arriba, justo debajo de la barra de pestañas.
+  // Si la página estaba bajada, la pestaña nueva empieza arriba: al borde de la pantalla, o debajo de la barra de pestañas en pantallas chicas.
   const arriba = document.getElementById("panel-" + nombre).getBoundingClientRect().top;
-  const barra = document.querySelector(".tabs").offsetHeight;
+  const barra = PESTANAS_A_UN_LADO.matches ? 0 : document.querySelector(".tabs").offsetHeight;
   if (arriba < barra) window.scrollTo(0, Math.max(0, window.scrollY + arriba - barra - 8));
 }
 

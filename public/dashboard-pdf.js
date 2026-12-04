@@ -6,7 +6,7 @@ function descargarListaPdf() {
   const columnas = [
     { texto: "Invitado", peso: 24 },
     { texto: "Celular", peso: 14 },
-    { texto: "Pases", peso: 6 },
+    { texto: "Invitados", peso: 6 },
     { texto: "Estado", peso: 11 },
     { texto: "Personas que vienen", peso: 11 },
     ...(familiasListas ? [{ texto: "Familia", peso: 15 }] : []),
