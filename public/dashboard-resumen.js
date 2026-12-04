@@ -1,4 +1,4 @@
-// Panel: cuenta regresiva, gráfica y números del resumen, y cargar() (pide todo al servidor y redibuja).
+// Panel: cuenta regresiva, las tres tarjetas del resumen (con su gráfica circular), y cargar() (pide todo al servidor y redibuja).
 
 // --- Cuenta regresiva ----------------------------------------------------------
 
@@ -61,10 +61,11 @@ function prepararCuentaRegresiva(texto) {
   reloj = setInterval(actualizar, 1000);
 }
 
-// --- Gráfica circular y barra de personas ---------------------------------
+// --- Tarjetas del resumen: tres gráficas circulares --------------------------
 
 const NS = "http://www.w3.org/2000/svg";
-const RADIO = 48;
+const RADIO = 52;
+const GROSOR = 9;
 const VUELTA = 2 * Math.PI * RADIO;
 
 function anillo(color, largo, inicio) {
@@ -74,7 +75,7 @@ function anillo(color, largo, inicio) {
   c.setAttribute("r", String(RADIO));
   c.setAttribute("fill", "none");
   c.style.stroke = color;
-  c.setAttribute("stroke-width", "14");
+  c.setAttribute("stroke-width", String(GROSOR));
   c.setAttribute("transform", "rotate(-90 60 60)");
   c.setAttribute("stroke-dashoffset", String(-inicio));
   c.setAttribute("stroke-dasharray", `0 ${VUELTA}`);
@@ -86,15 +87,8 @@ function anillo(color, largo, inicio) {
   return c;
 }
 
-function dibujarResumen(guests, others) {
-  const si = guests.filter((g) => g.status === "confirmed").length + others.filter((r) => r.attending === 1).length;
-  const no = guests.filter((g) => g.status === "declined").length + others.filter((r) => r.attending !== 1).length;
-  const faltan = guests.filter((g) => g.status === "pending").length;
-  const total = si + no + faltan;
-
-  document.getElementById("donut-pct").textContent = total ? Math.round(((si + no) / total) * 100) + "%" : "—";
-
-  const svg = document.getElementById("donut");
+// Dibuja un anillo con sus partes ([cantidad, color]) sobre un círculo gris de fondo.
+function dibujarAnillo(svg, partes, etiqueta) {
   svg.replaceChildren();
   const fondo = document.createElementNS(NS, "circle");
   fondo.setAttribute("cx", "60");
@@ -102,38 +96,40 @@ function dibujarResumen(guests, others) {
   fondo.setAttribute("r", String(RADIO));
   fondo.setAttribute("fill", "none");
   fondo.style.stroke = "var(--suave)";
-  fondo.setAttribute("stroke-width", "14");
+  fondo.setAttribute("stroke-width", String(GROSOR));
   svg.appendChild(fondo);
-
+  const total = partes.reduce((suma, [cantidad]) => suma + cantidad, 0);
   let inicio = 0;
-  for (const [cantidad, color] of [[si, "var(--verde-grafica)"], [no, "var(--rojo-grafica)"], [faltan, "var(--gris-grafica)"]]) {
+  for (const [cantidad, color] of partes) {
     if (!cantidad) continue;
     const largo = (cantidad / total) * VUELTA;
     svg.appendChild(anillo(color, largo, inicio));
     inicio += largo;
   }
-  svg.setAttribute(
-    "aria-label",
-    total
-      ? `${si} confirmaron, ${no} no vienen, ${faltan} sin responder`
-      : "Todavía no hay invitados"
-  );
+  svg.setAttribute("aria-label", etiqueta);
+}
 
-  // Barra: personas confirmadas de los pases repartidos a la lista.
+// Respuestas: al centro las personas que vienen. El anillo reparte los pases: los que vienen, los de quien no responde
+// y los que no se usarán (de quien no viene, o de quien confirmó con menos personas que sus pases).
+function dibujarResumen(guests, others) {
   const pases = guests.reduce((suma, g) => suma + g.passes, 0);
-  const personas = guests
-    .filter((g) => g.status === "confirmed")
-    .reduce((suma, g) => suma + g.guests_count, 0);
-  document.getElementById("bar-people").textContent = personas;
+  const vienen =
+    guests.filter((g) => g.status === "confirmed").reduce((suma, g) => suma + g.guests_count, 0) +
+    others.filter((r) => r.attending === 1).reduce((suma, r) => suma + r.guests_count, 0);
+  const esperan = guests.filter((g) => g.status === "pending").reduce((suma, g) => suma + g.passes, 0);
+  const sueltas = others.filter((r) => r.attending === 1).reduce((suma, r) => suma + r.guests_count, 0);
+  const noUsados = Math.max(0, pases + sueltas - vienen - esperan);
+
+  document.getElementById("count-people").textContent = vienen;
   document.getElementById("bar-text").textContent = pases
-    ? `de ${pases} pases confirmados`
-    : "personas confirmadas";
-  const relleno = document.getElementById("bar-fill");
-  relleno.style.width = "0%";
-  requestAnimationFrame(() =>
-    requestAnimationFrame(() => {
-      relleno.style.width = pases ? Math.min(100, (personas / pases) * 100) + "%" : "0%";
-    })
+    ? `de ${plural(pases, "pase", "pases")}`
+    : vienen === 1 ? "persona" : "personas";
+  dibujarAnillo(
+    document.getElementById("donut"),
+    [[vienen, "var(--verde-grafica)"], [esperan, "var(--gris-grafica)"], [noUsados, "var(--rojo-grafica)"]],
+    pases || vienen
+      ? `${plural(vienen, "persona viene", "personas vienen")}, ${plural(esperan, "pase sin responder", "pases sin responder")}, ${plural(noUsados, "pase que no se usará", "pases que no se usarán")}`
+      : "Todavía no hay invitados"
   );
 }
 
@@ -149,24 +145,23 @@ function dibujarHogares() {
   for (const g of invitados) if (g.household in cuenta) cuenta[g.household]++;
   const marcados = cuenta.family + cuenta.couple + cuenta.single;
   for (const tipo of Object.keys(cuenta)) document.getElementById("hogar-" + CLASE_TIPO[tipo]).textContent = cuenta[tipo];
+  document.getElementById("hogares-total").textContent = invitados.length;
 
-  const barra = document.getElementById("hogares-barra");
-  barra.replaceChildren();
-  for (const tipo of Object.keys(cuenta)) {
-    if (!cuenta[tipo]) continue;
-    const trozo = document.createElement("span");
-    trozo.className = "hogar-seg hogar-" + CLASE_TIPO[tipo];
-    trozo.style.width = (cuenta[tipo] / marcados) * 100 + "%";
-    barra.appendChild(trozo);
-  }
-  barra.setAttribute(
-    "aria-label",
+  const sin = invitados.length - marcados;
+  // Los que no tienen tipo quedan como el fondo gris del anillo.
+  dibujarAnillo(
+    document.getElementById("hogares-donut"),
+    [
+      [cuenta.family, "var(--hogar-familia)"],
+      [cuenta.couple, "var(--hogar-pareja)"],
+      [cuenta.single, "var(--hogar-soltero)"],
+      [sin, "var(--suave)"],
+    ],
     marcados
       ? `${plural(cuenta.family, "familia", "familias")}, ${plural(cuenta.couple, "pareja", "parejas")}, ${plural(cuenta.single, "soltero", "solteros")}`
       : "Todavía no hay invitados con tipo"
   );
 
-  const sin = invitados.length - marcados;
   const nota = document.getElementById("hogares-sin");
   nota.hidden = invitados.length === 0 || sin === 0;
   nota.textContent = marcados === 0
@@ -192,18 +187,11 @@ function dibujarEdades() {
   document.getElementById("edad-adulto").textContent = adultos;
   document.getElementById("edad-nino").textContent = ninos;
   document.getElementById("edad-bebe").textContent = bebes;
+  document.getElementById("edades-total").textContent = pases;
 
-  const barra = document.getElementById("edades-barra");
-  barra.replaceChildren();
-  for (const [cantidad, clase] of [[adultos, "adulto"], [ninos, "nino"], [bebes, "bebe"]]) {
-    if (!cantidad) continue;
-    const trozo = document.createElement("span");
-    trozo.className = "hogar-seg edad-" + clase;
-    trozo.style.width = (cantidad / pases) * 100 + "%";
-    barra.appendChild(trozo);
-  }
-  barra.setAttribute(
-    "aria-label",
+  dibujarAnillo(
+    document.getElementById("edades-donut"),
+    [[adultos, "var(--edad-adulto)"], [ninos, "var(--edad-nino)"], [bebes, "var(--edad-bebe)"]],
     pases
       ? `${plural(adultos, "adulto", "adultos")}, ${plural(ninos, "niño", "niños")}, ${plural(bebes, "bebé", "bebés")}`
       : "Todavía no hay invitados"
@@ -211,8 +199,8 @@ function dibujarEdades() {
   document.getElementById("edades-nota").textContent = !pases
     ? ""
     : ninos + bebes === 0
-      ? `${plural(pases, "pase", "pases")}, todos como adultos. Marca los niños y bebés al agregar o editar un invitado (es opcional).`
-      : `Suma de los ${plural(pases, "pase", "pases")}, hayan respondido o no.`;
+      ? "Todos cuentan como adultos. Marca los niños y bebés al agregar o editar un invitado (es opcional)."
+      : "Suma de todos los pases, hayan respondido o no.";
 }
 
 async function cargar() {
@@ -274,9 +262,6 @@ async function cargar() {
     others.filter((r) => r.attending !== 1).length;
   document.getElementById("count-pending").textContent =
     guests.filter((g) => g.status === "pending").length;
-  document.getElementById("count-people").textContent =
-    confirmaron.reduce((suma, g) => suma + g.guests_count, 0) +
-    sueltasQueVienen.reduce((suma, r) => suma + r.guests_count, 0);
 
   dibujarResumen(guests, others);
   dibujarHogares();
