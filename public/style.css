@@ -49,6 +49,7 @@
   --ambar-fondo: #fff4dd;
   --ambar-borde: #efd29a;
   --ambar-grafica: #d9a957;
+  --ambar-hecho: #f7e2b3; --ambar-hecho-borde: #e3bf73; --ambar-hecho-hover: #f1d496; /* «✓ Recordado»: el ámbar de «Recordar», un poco más oscuro */
   /* Colores de las mesas: apagados, pero distintos entre sí */
   --mesa-0: #5b7fbf; --mesa-1: #cf8650; --mesa-2: #6aa57b; --mesa-3: #c27497; --mesa-4: #8a74b8;
   --mesa-5: #bf9f48; --mesa-6: #5a9fac; --mesa-7: #c76a6a; --mesa-8: #9a7458; --mesa-9: #7a8696;
@@ -95,6 +96,7 @@
   --ambar-fondo: #33260f;
   --ambar-borde: #6b4d1c;
   --ambar-grafica: #d4a85a;
+  --ambar-hecho: #4a3714; --ambar-hecho-borde: #8a6528; --ambar-hecho-hover: #5a431a;
   --mesa-0: #8aa6dc; --mesa-1: #e3a77a; --mesa-2: #8fc29d; --mesa-3: #dc9bb8; --mesa-4: #b09ce0;
   --mesa-5: #d9bd6e; --mesa-6: #82c1cc; --mesa-7: #e08e8e; --mesa-8: #c09a7c; --mesa-9: #a3adbb;
   --plano-fondo: #17161b; --plano-borde: #b3a1d6; --plano-cielo: #2c263b; --plano-oscuro: #5d4c85; --plano-sobre-oscuro: #ffffff;
@@ -642,8 +644,8 @@ body.dashboard { background: var(--fondo-panel); }
 /* Botón "Recordar" de WhatsApp: ámbar, para distinguirlo del verde de la invitación */
 a.btn-recordar { background: var(--ambar-fondo); color: var(--ambar); box-shadow: inset 0 0 0 1px var(--ambar-borde); }
 a.btn-recordar:hover { background: var(--ambar-borde); }
-a.btn-recordar.sent { background: var(--verde-fondo); color: var(--verde); box-shadow: inset 0 0 0 1px var(--verde-borde); }
-a.btn-recordar.sent:hover { background: var(--verde-hover); }
+a.btn-recordar.sent { background: var(--ambar-hecho); color: var(--ambar); box-shadow: inset 0 0 0 1px var(--ambar-hecho-borde); }
+a.btn-recordar.sent:hover { background: var(--ambar-hecho-hover); }
 .actions .btn-recordar { margin-right: 6px; }
 @media (max-width: 600px) {
   .guests td.actions .btn-recordar { margin: 0 8px 0 0; }
