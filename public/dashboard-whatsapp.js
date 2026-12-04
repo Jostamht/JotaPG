@@ -89,59 +89,52 @@ function mensajePara(g, recordatorio = false) {
     .replaceAll("{pareja}", nombresPareja);
 }
 
+// Un solo botón por invitado que cambia según lo que ya pasó (lo enviado y recordado se guarda en este navegador):
+//   sin enviar → «WhatsApp» (verde, manda la invitación)
+//   enviada y sin responder → «Recordar» (ámbar, manda el recordatorio); ya recordado → «✓ Recordado» (lo manda otra vez)
+//   enviada y ya respondió (vienen o no vienen) → «✓ Enviado» (manda la invitación otra vez)
 function botonWhatsApp(g) {
   const numero = numeroWhatsApp(g.phone);
   if (!numero) return null;
   const a = document.createElement("a");
-  a.className = "btn-small btn-wa";
-  a.href = `https://wa.me/${numero}?text=${encodeURIComponent(mensajePara(g))}`;
   a.target = "_blank";
   a.rel = "noopener";
-  a.setAttribute("aria-label", "Enviar invitación por WhatsApp a " + g.name);
-  const yaSeEnvio = enviados().has(g.id);
-  const marcarEnviado = () => {
-    a.textContent = "✓ Enviado";
-    a.classList.add("sent");
-    a.title = "Ya se abrió el mensaje para esta persona. Toca para enviarlo otra vez.";
+
+  const pintar = () => {
+    const enviado = enviados().has(g.id);
+    const recordar = enviado && g.status === "pending";
+    a.href = `https://wa.me/${numero}?text=${encodeURIComponent(mensajePara(g, recordar))}`;
+    a.dataset.paso = recordar ? "recordar" : "invitar";
+    if (recordar) {
+      const yaRecordado = recordados().has(g.id);
+      a.className = "btn-small btn-recordar" + (yaRecordado ? " sent" : "");
+      a.textContent = yaRecordado ? "✓ Recordado" : "Recordar";
+      a.title = yaRecordado ? "Ya se abrió el recordatorio. Toca para enviarlo otra vez." : "";
+      a.setAttribute("aria-label", "Enviar recordatorio por WhatsApp a " + g.name);
+    } else {
+      a.className = "btn-small btn-wa" + (enviado ? " sent" : "");
+      a.textContent = enviado ? "✓ Enviado" : "WhatsApp";
+      a.title = enviado ? "Ya se abrió el mensaje para esta persona. Toca para enviarlo otra vez." : "";
+      a.setAttribute("aria-label", "Enviar invitación por WhatsApp a " + g.name);
+    }
   };
-  if (yaSeEnvio) marcarEnviado();
-  else a.textContent = "WhatsApp";
+  pintar();
+
   a.addEventListener("click", () => {
-    const lista = enviados();
+    // El link ya se abrió con el mensaje de este paso; después se anota y el botón pasa al siguiente.
+    const clave = a.dataset.paso === "recordar" ? "jp-wa-recordados-" : "jp-wa-enviados-";
+    const lista = a.dataset.paso === "recordar" ? recordados() : enviados();
     lista.add(g.id);
-    guardar("jp-wa-enviados-" + idBoda, JSON.stringify([...lista]));
-    marcarEnviado();
+    guardar(clave + idBoda, JSON.stringify([...lista]));
+    setTimeout(pintar, 0);
     dibujarInvitaciones(); // pasa de «Por enviar» a «Esperando» en la tarjeta de Invitaciones
   });
   return a;
 }
 
-// Botón "Recordar": aparece junto al de WhatsApp cuando esa persona ya recibió la invitación por aquí y todavía no responde.
-// Al tocar el de WhatsApp aparece al instante, sin volver a dibujar la lista.
-function botonRecordatorio(g, botonInvitacion) {
-  if (g.status !== "pending") return null;
-  const a = document.createElement("a");
-  a.className = "btn-small btn-recordar";
-  a.href = `https://wa.me/${numeroWhatsApp(g.phone)}?text=${encodeURIComponent(mensajePara(g, true))}`;
-  a.target = "_blank";
-  a.rel = "noopener";
-  a.setAttribute("aria-label", "Enviar recordatorio por WhatsApp a " + g.name);
-  a.hidden = !enviados().has(g.id);
-  const marcarRecordado = () => {
-    a.textContent = "✓ Recordado";
-    a.classList.add("sent");
-    a.title = "Ya se abrió el recordatorio para esta persona. Toca para enviarlo otra vez.";
-  };
-  if (recordados().has(g.id)) marcarRecordado();
-  else a.textContent = "Recordar";
-  a.addEventListener("click", () => {
-    const lista = recordados();
-    lista.add(g.id);
-    guardar("jp-wa-recordados-" + idBoda, JSON.stringify([...lista]));
-    marcarRecordado();
-  });
-  botonInvitacion.addEventListener("click", () => { a.hidden = false; });
-  return a;
+// Antes era un botón aparte; ahora «Recordar» es el mismo botón de WhatsApp. Se deja para no cambiar nombres.
+function botonRecordatorio() {
+  return null;
 }
 
 // Botón "Copiar link": copia el link personal de ese invitado (solo en bodas con link personal).
