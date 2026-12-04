@@ -1,7 +1,9 @@
 // PUT /api/table-layout — guarda dónde está cada mesa en el plano del salón (borrador).
-// Cuerpo: { positions: [ { id, x, y }, ... ], extras: { stage: {x, y}, head: {x, y}, door: {x, y}, scale: {...} } }   x e y son porcentajes de 0 a 100 del ancho y del alto del plano.
-// extras (opcional) = el escenario de la música y la banda, la mesa de los novios, la entrada del salón (door) y el tamaño
-// de cada cosa (scale: tables, stage, head; de 0.7 a 1.8) y si el escenario y los novios están girados (turn: 0 o 90). Ver cleanExtras en lib/tables.js.
+// Cuerpo: { positions: [ { id, x, y }, ... ], extras: { stage: {x, y}, head: {x, y}, door: {x, y}, scale: {...}, turn: {...}, tables: {...} } }
+// x e y son porcentajes de 0 a 100 del ancho y del alto del plano.
+// extras (opcional) = el escenario de la música y la banda, la mesa de los novios, la entrada del salón (door), el tamaño
+// de cada cosa (scale, de 0.5 a 2.5), el giro del escenario y los novios (turn: 0, 45, 90 o 135) y el tamaño, giro y forma
+// de cada mesa (tables, por id). Ver cleanExtras en lib/tables.js.
 // Solo se tocan mesas de la boda de quien pide. Sin la migración 011 no guarda nada (responde 500 layout_migration_needed);
 // con extras y sin la 012, tampoco (500 layout_extras_migration_needed).
 
@@ -33,6 +35,10 @@ export async function onRequestPut({ request, env }) {
   if (tables === null) return jsonResponse({ error: "tables_migration_needed" }, 500);
   if (!(await layoutReady(env))) return jsonResponse({ error: "layout_migration_needed" }, 500);
   if (extras && !("plan_extras" in couple)) return jsonResponse({ error: "layout_extras_migration_needed" }, 500);
+  // Lo de mesas que no son de esta boda (o que ya se borraron) no se guarda.
+  if (extras && extras.tables) {
+    for (const id of Object.keys(extras.tables)) if (!tables.some((t) => t.id === Number(id))) delete extras.tables[id];
+  }
 
   // Se revisa todo antes de guardar algo: si una posición no sirve, no se guarda ninguna.
   const wanted = new Map();

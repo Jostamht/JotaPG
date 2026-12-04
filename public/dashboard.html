@@ -269,15 +269,14 @@
 
       <!-- Plano del salón: un borrador para ubicar las mesas. Aparece cuando la migración 011 ya se corrió. -->
       <div id="plan-box" class="plan-box caja" hidden>
-        <h2 id="plan-title">Plano del salón</h2>
-        <p class="muted">Un borrador para ubicar las mesas, el escenario de la música y la banda, la mesa de los novios y la entrada (su flecha apunta hacia adentro del salón). Arrastra cada cosa donde quieras (con el teclado, usa las flechas) y se guarda solo. Toca una mesa para ver quién está sentado.</p>
-        <div id="plan-tamanos" class="plan-tamanos" hidden>
-          <label>Tamaño de las mesas <input id="plan-size-tables" type="range" min="0.7" max="1.8" step="0.1" value="1" /></label>
-          <label>Tamaño del escenario <input id="plan-size-stage" type="range" min="0.7" max="1.8" step="0.1" value="1" /></label>
-          <label>Tamaño de la mesa de los novios <input id="plan-size-head" type="range" min="0.7" max="1.8" step="0.1" value="1" /></label>
-          <div class="plan-giros">
-            <button id="plan-turn-stage" class="btn-ghost" type="button">Girar el escenario</button>
-            <button id="plan-turn-head" class="btn-ghost" type="button">Girar la mesa de los novios</button>
+        <div class="plan-cabeza">
+          <div>
+            <h2 id="plan-title">Plano del salón</h2>
+            <p class="muted">Arrastra para mover. Toca una mesa, el escenario o los novios para girarlos o cambiar su tamaño.</p>
+          </div>
+          <div class="plan-acciones">
+            <button id="plan-print-btn" class="btn-ghost btn-small" type="button">Imprimir (carta)</button>
+            <button id="plan-reset" class="btn-ghost btn-small" type="button">Acomodar en filas</button>
           </div>
         </div>
         <div id="plan-floor" class="plan-floor" role="group" aria-label="Plano del salón"></div>
@@ -289,10 +288,6 @@
         </ul>
         <p id="plan-feedback" class="feedback" role="status"></p>
         <div id="plan-detail" class="plan-detail" hidden></div>
-        <div class="plan-acciones">
-          <button id="plan-print-btn" class="btn-ghost" type="button">Imprimir o guardar PDF (carta)</button>
-          <button id="plan-reset" class="btn-ghost" type="button">Acomodar en filas</button>
-        </div>
       </div>
     </div>
     </div>

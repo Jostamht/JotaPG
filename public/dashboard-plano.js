@@ -2,14 +2,18 @@
 // (música y banda), la mesa de los novios (rectangular) y la entrada, que se pega a la pared más cercana, sigue su dirección y
 // lleva una flecha hacia adentro. Alrededor de cada mesa hay un círculo por persona (verde = confirmó, gris = sin responder,
 // rojo = no viene, vacío = lugar libre).
-// Tres controles cambian el tamaño de las mesas, del escenario y de la mesa de los novios. Todo se guarda en el servidor.
-// Son porcentajes del plano (0 a 100), así se ve parecido en el celular, en la computadora y en la hoja impresa.
+// Al tocar una mesa, el escenario o los novios aparece un menú chico encima (más grande, más chico, girar, forma de la mesa)
+// y una esquina para estirar; con dos dedos (o pellizcando el trackpad) también cambia de tamaño. Todo se guarda en el servidor.
+// Las posiciones son porcentajes del plano (0 a 100), así se ve parecido en el celular, en la computadora y en la hoja impresa.
 
-let planoElegida = null; // id de la mesa que se tocó (abajo se ve quién está sentado)
+let planoElegida = null; // lo que se tocó: id de una mesa, "stage" o "head" (de una mesa, abajo se ve quién está sentado)
 let planoPosiciones = {}; // id de mesa (y "stage", "head", "door") -> { x, y } tal como se ve ahora
-let planoGiro = { stage: 0, head: 0 }; // 0 = acostado, 90 = parado (escenario y mesa de los novios)
-let planoEscala = { tables: 1, stage: 1, head: 1 }; // tamaño de las mesas, del escenario y de los novios (1 = normal)
+let planoGiro = { stage: 0, head: 0 }; // grados (0, 45, 90 o 135) del escenario y de la mesa de los novios
+let planoEscala = { tables: 1, stage: 1, head: 1 }; // tamaño del escenario y de los novios, y de las mesas sin tamaño propio (1 = normal)
+let planoMesas = {}; // id de mesa -> { scale, turn, shape } propio de esa mesa (todo opcional; shape "long" = mesa larga)
 let planoTemporizador = null;
+let planoPellizco = null; // dos dedos sobre el plano: { distancia, escala } al empezar
+const planoToques = new Map(); // dedos (o el mouse) apoyados sobre el plano
 let planoReglaCarta = null; // la regla @page que se agrega solo mientras se imprime
 
 // Dónde quedan de fábrica el escenario ("stage") y la mesa de los novios ("head"), arriba del plano.
@@ -19,6 +23,9 @@ const PLANO_PUERTA_DE_FABRICA = { x: 50, y: 100 };
 const PLANO_PUERTAS_ALTERNATIVAS = [[50, 100], [50, 0], [0, 50], [100, 50]];
 const PLANO_ESCALA_NORMAL = { tables: 1, stage: 1, head: 1 };
 const PLANO_GIRO_NORMAL = { stage: 0, head: 0 };
+const PLANO_ESCALA_MIN = 0.5;
+const PLANO_ESCALA_MAX = 2.5;
+const PLANO_GIROS = [0, 45, 90, 135];
 const PLANO_EXTRAS_ALTERNATIVAS = {
   stage: [[50, 9], [18, 9], [82, 9], [50, 91], [18, 91], [82, 91]],
   head: [[50, 26], [50, 50], [22, 50], [78, 50], [50, 74], [22, 74], [78, 74]],
@@ -138,12 +145,128 @@ function colocarEnPlano(elemento, p) {
   elemento.style.top = p.y + "%";
 }
 
-// El tamaño se pasa al plano como variables de CSS (--esc-mesas, --esc-escenario, --esc-novios).
+
+// --- Tamaño, giro y forma ------------------------------------------------------------------------
+
+const PLANO_VARIABLE_DE_ESCALA = { stage: "--esc-escenario", head: "--esc-novios" };
+
+function esMesa(clave) {
+  return typeof clave === "number";
+}
+
+function tamanoDe(clave) {
+  if (esMesa(clave)) return (planoMesas[clave] && planoMesas[clave].scale) || planoEscala.tables;
+  return planoEscala[clave];
+}
+
+function giroDe(clave) {
+  if (esMesa(clave)) return formaDe(clave) === "long" ? (planoMesas[clave] && planoMesas[clave].turn) || 0 : 0;
+  return planoGiro[clave] || 0;
+}
+
+function formaDe(id) {
+  return (planoMesas[id] && planoMesas[id].shape) || "round";
+}
+
+function ajustesDeMesa(id) {
+  if (!planoMesas[id]) planoMesas[id] = {};
+  return planoMesas[id];
+}
+
+function elementoDelPlano(clave) {
+  const suelo = document.getElementById("plan-floor");
+  return esMesa(clave) ? suelo.querySelector('.plan-mesa[data-id="' + clave + '"]') : suelo.querySelector('.plan-extra[data-extra="' + clave + '"]');
+}
+
+// Pone en el elemento su tamaño (variable de CSS), su giro y, si es mesa, su forma.
+function aplicarFormaAlElemento(elemento, clave) {
+  elemento.style.setProperty(esMesa(clave) ? "--esc-mesas" : PLANO_VARIABLE_DE_ESCALA[clave], String(tamanoDe(clave)));
+  elemento.style.setProperty("--giro", giroDe(clave) + "deg");
+  if (esMesa(clave)) elemento.classList.toggle("larga", formaDe(clave) === "long");
+}
+
+// El tamaño general se pasa al plano como variables de CSS (--esc-mesas, --esc-escenario, --esc-novios).
 function aplicarEscalaAlPlano(suelo) {
   suelo.style.setProperty("--esc-mesas", String(planoEscala.tables));
   suelo.style.setProperty("--esc-escenario", String(planoEscala.stage));
   suelo.style.setProperty("--esc-novios", String(planoEscala.head));
 }
+
+// Cuánto del plano (en %) ocupa la mitad de un elemento, ya girado; las mesas suman sus sillas.
+function margenesDe(elemento, caja) {
+  const sillas = elemento.classList.contains("plan-mesa") ? 34 : 0;
+  const w = elemento.offsetWidth + sillas;
+  const h = elemento.offsetHeight + sillas;
+  const angulo = ((parseFloat(elemento.style.getPropertyValue("--giro")) || 0) * Math.PI) / 180;
+  const ancho = Math.abs(w * Math.cos(angulo)) + Math.abs(h * Math.sin(angulo));
+  const alto = Math.abs(w * Math.sin(angulo)) + Math.abs(h * Math.cos(angulo));
+  return { x: Math.min(50, (ancho / 2 / caja.width) * 100 + 1), y: Math.min(50, (alto / 2 / caja.height) * 100 + 1) };
+}
+
+// Si al crecer o girar algo se sale del plano, se acomoda adentro.
+function acomodarAdentro(clave) {
+  const elemento = elementoDelPlano(clave);
+  const caja = document.getElementById("plan-floor").getBoundingClientRect();
+  if (!elemento || !caja.width) return;
+  const m = margenesDe(elemento, caja);
+  const p = planoPosiciones[clave];
+  planoPosiciones[clave] = { x: limitar(p.x, m.x, 100 - m.x), y: limitar(p.y, m.y, 100 - m.y) };
+  colocarEnPlano(elemento, planoPosiciones[clave]);
+}
+
+function cambiarTamanoDe(clave, valor) {
+  const tamano = Math.round(limitar(valor, PLANO_ESCALA_MIN, PLANO_ESCALA_MAX) * 100) / 100;
+  if (esMesa(clave)) ajustesDeMesa(clave).scale = tamano;
+  else planoEscala[clave] = tamano;
+  const elemento = elementoDelPlano(clave);
+  if (elemento) aplicarFormaAlElemento(elemento, clave);
+  colocarMenu();
+}
+
+function girar(clave) {
+  const siguiente = PLANO_GIROS[(PLANO_GIROS.indexOf(giroDe(clave)) + 1) % PLANO_GIROS.length];
+  if (esMesa(clave)) ajustesDeMesa(clave).turn = siguiente;
+  else planoGiro[clave] = siguiente;
+  terminarCambio(clave);
+}
+
+function cambiarForma(id) {
+  const ajustes = ajustesDeMesa(id);
+  ajustes.shape = formaDe(id) === "long" ? "round" : "long";
+  if (ajustes.shape === "round") delete ajustes.turn;
+  terminarCambio(id);
+  dibujarMenu(); // el botón cambia (y Girar aparece o se va)
+}
+
+// La mesa elegida le pasa su tamaño, forma y giro a todas las demás.
+function igualEnTodas(id) {
+  const modelo = { ...ajustesDeMesa(id) };
+  for (const mesa of mesas) planoMesas[mesa.id] = { ...modelo };
+  for (const mesa of mesas) {
+    const elemento = elementoDelPlano(mesa.id);
+    if (elemento) aplicarFormaAlElemento(elemento, mesa.id);
+  }
+  for (const mesa of mesas) acomodarAdentro(mesa.id);
+  colocarMenu();
+  guardarLuego();
+  mostrar(document.getElementById("plan-feedback"), "Todas las mesas quedaron igual.", "ok");
+}
+
+// Después de girar, cambiar de forma o de tamaño: se redibuja ese elemento, se acomoda adentro y se guarda.
+function terminarCambio(clave) {
+  const elemento = elementoDelPlano(clave);
+  if (elemento) aplicarFormaAlElemento(elemento, clave);
+  if (esMesa(clave) && elemento) {
+    for (const silla of elemento.querySelectorAll(".plan-silla")) silla.remove();
+    const mesa = mesas.find((m) => m.id === clave);
+    for (const silla of sillasDeLaMesa(mesa)) elemento.appendChild(silla);
+  }
+  acomodarAdentro(clave);
+  colocarMenu();
+  guardarLuego();
+}
+
+// --- Guardar --------------------------------------------------------------------------------------
 
 function recordarPosicion(id, p) {
   planoPosiciones[id] = p;
@@ -156,7 +279,12 @@ function recordarPosicion(id, p) {
 
 function extrasParaGuardar() {
   const redondo = (p) => ({ x: Math.round(p.x * 10) / 10, y: Math.round(p.y * 10) / 10 });
-  return { stage: redondo(planoPosiciones.stage), head: redondo(planoPosiciones.head), door: redondo(planoPosiciones.door), scale: { ...planoEscala }, turn: { ...planoGiro } };
+  const propias = {};
+  for (const mesa of mesas) {
+    const a = planoMesas[mesa.id];
+    if (a && (a.scale !== undefined || a.turn !== undefined || a.shape !== undefined)) propias[mesa.id] = { ...a };
+  }
+  return { stage: redondo(planoPosiciones.stage), head: redondo(planoPosiciones.head), door: redondo(planoPosiciones.door), scale: { ...planoEscala }, turn: { ...planoGiro }, tables: propias };
 }
 
 async function guardarPlano() {
@@ -173,20 +301,201 @@ async function guardarPlano() {
   // Lo que se guardó queda también en memoria, para que un redibujo no mueva nada.
   for (const m of mesas) recordarPosicion(m.id, planoPosiciones[m.id]);
   if (planoExtrasListos) planoExtras = extrasParaGuardar();
-  mostrar(aviso, "Plano guardado.", "ok");
+  mostrar(aviso, "", "ok");
 }
 
-function elegirMesaDelPlano(id) {
-  planoElegida = planoElegida === id ? null : id;
-  for (const el of document.querySelectorAll("#plan-floor .plan-mesa")) {
-    el.classList.toggle("elegida", Number(el.dataset.id) === planoElegida);
+// Varios cambios seguidos se guardan juntos. Lo nuevo queda en memoria desde ya, por si algo redibuja el plano antes.
+function guardarLuego() {
+  for (const m of mesas) if (planoPosiciones[m.id]) recordarPosicion(m.id, planoPosiciones[m.id]);
+  if (planoExtrasListos && planoPosiciones.stage) planoExtras = extrasParaGuardar();
+  clearTimeout(planoTemporizador);
+  planoTemporizador = setTimeout(guardarPlano, 500);
+}
+
+// --- Elegir y el menú chico -----------------------------------------------------------------------
+
+function elegirEnElPlano(clave) {
+  planoElegida = planoElegida === clave ? null : clave;
+  marcarElegida();
+}
+
+function marcarElegida() {
+  const suelo = document.getElementById("plan-floor");
+  for (const el of suelo.querySelectorAll(".plan-mesa, .plan-extra")) {
+    const clave = el.dataset.id ? Number(el.dataset.id) : el.dataset.extra;
+    el.classList.toggle("elegida", clave === planoElegida);
   }
+  suelo.classList.toggle("con-eleccion", planoElegida !== null);
+  dibujarMenu();
   dibujarDetalleDelPlano();
 }
 
+function botonDelMenu(texto, etiqueta, alHacer) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.textContent = texto;
+  b.title = etiqueta;
+  b.setAttribute("aria-label", etiqueta);
+  b.addEventListener("pointerdown", (e) => e.stopPropagation());
+  b.addEventListener("click", (e) => {
+    e.stopPropagation();
+    alHacer();
+  });
+  return b;
+}
+
+// El menú chico va encima de lo elegido (o debajo si no hay lugar). Sin la migración 012 no hay nada que cambiar: no aparece.
+function dibujarMenu() {
+  const suelo = document.getElementById("plan-floor");
+  let menu = document.getElementById("plan-menu");
+  if (planoElegida === null || !planoExtrasListos) {
+    if (menu) menu.remove();
+    return;
+  }
+  if (!menu) {
+    menu = document.createElement("div");
+    menu.id = "plan-menu";
+    menu.className = "plan-menu";
+    menu.setAttribute("role", "toolbar");
+    menu.addEventListener("pointerdown", (e) => e.stopPropagation());
+    suelo.appendChild(menu);
+  }
+  const clave = planoElegida;
+  const mesa = esMesa(clave) ? mesas.find((m) => m.id === clave) : null;
+  const nombre = mesa ? mesa.name : clave === "stage" ? "Escenario" : "Novios";
+  menu.setAttribute("aria-label", "Opciones de " + nombre);
+  menu.replaceChildren();
+  menu.append(
+    botonDelMenu("−", "Más chico", () => {
+      cambiarTamanoDe(clave, tamanoDe(clave) - 0.1);
+      terminarCambio(clave);
+    }),
+    botonDelMenu("+", "Más grande", () => {
+      cambiarTamanoDe(clave, tamanoDe(clave) + 0.1);
+      terminarCambio(clave);
+    })
+  );
+  if (mesa) {
+    const larga = formaDe(clave) === "long";
+    menu.appendChild(botonDelMenu(larga ? "◯ Redonda" : "▭ Larga", larga ? "Hacerla redonda" : "Hacerla larga", () => cambiarForma(clave)));
+  }
+  if (!mesa || formaDe(clave) === "long") menu.appendChild(botonDelMenu("↻ Girar", "Girar", () => girar(clave)));
+  if (mesa && mesas.length > 1) menu.appendChild(botonDelMenu("Igual en todas", "Que todas las mesas tengan este tamaño y forma", () => igualEnTodas(clave)));
+  menu.appendChild(
+    botonDelMenu("✕", "Cerrar", () => {
+      planoElegida = null;
+      marcarElegida();
+    })
+  );
+  colocarMenu();
+}
+
+function colocarMenu() {
+  const menu = document.getElementById("plan-menu");
+  const elemento = planoElegida === null ? null : elementoDelPlano(planoElegida);
+  if (!menu || !elemento) return;
+  const suelo = document.getElementById("plan-floor");
+  const caja = suelo.getBoundingClientRect();
+  const r = elemento.getBoundingClientRect();
+  const sillas = esMesa(planoElegida) ? 18 : 6;
+  const ancho = menu.offsetWidth;
+  const alto = menu.offsetHeight;
+  const izquierda = limitar(r.left + r.width / 2 - caja.left - ancho / 2, 6, Math.max(6, caja.width - ancho - 6));
+  let arriba = r.top - caja.top - sillas - alto - 6;
+  if (arriba < 6) arriba = Math.min(r.bottom - caja.top + sillas + 6, caja.height - alto - 6);
+  menu.style.left = izquierda + "px";
+  menu.style.top = arriba + "px";
+}
+
+// La esquina para estirar: agranda o achica según cuánto se aleja del centro.
+function crearAsa(elemento, clave) {
+  const asa = document.createElement("span");
+  asa.className = "plan-asa";
+  asa.setAttribute("aria-hidden", "true");
+  let inicio = null;
+  const distanciaAlCentro = (e) => {
+    const r = elemento.getBoundingClientRect();
+    return Math.max(8, Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2)));
+  };
+  asa.addEventListener("pointerdown", (e) => {
+    e.stopPropagation();
+    e.preventDefault();
+    inicio = { distancia: distanciaAlCentro(e), escala: tamanoDe(clave) };
+    asa.setPointerCapture(e.pointerId);
+  });
+  asa.addEventListener("pointermove", (e) => {
+    if (!inicio) return;
+    e.stopPropagation();
+    cambiarTamanoDe(clave, inicio.escala * (distanciaAlCentro(e) / inicio.distancia));
+  });
+  const soltar = (e) => {
+    if (!inicio) return;
+    e.stopPropagation();
+    inicio = null;
+    terminarCambio(clave);
+  };
+  asa.addEventListener("pointerup", soltar);
+  asa.addEventListener("pointercancel", soltar);
+  elemento.appendChild(asa);
+}
+
+// Con dos dedos sobre el plano (o pellizcando el trackpad) cambia el tamaño de lo elegido.
+// Un toque en el piso vacío (sin arrastrar) quita la elección.
+function activarPlanoVacio() {
+  const suelo = document.getElementById("plan-floor");
+  const distancia = () => {
+    const [a, b] = [...planoToques.values()];
+    return Math.max(8, Math.hypot(a.x - b.x, a.y - b.y));
+  };
+  suelo.addEventListener("pointerdown", (e) => {
+    planoToques.set(e.pointerId, { x: e.clientX, y: e.clientY, inicioX: e.clientX, inicioY: e.clientY, enPiso: e.target === suelo });
+    if (planoToques.size === 2 && planoElegida !== null && planoExtrasListos) {
+      planoPellizco = { distancia: distancia(), escala: tamanoDe(planoElegida) };
+    }
+  });
+  suelo.addEventListener("pointermove", (e) => {
+    const t = planoToques.get(e.pointerId);
+    if (!t) return;
+    t.x = e.clientX;
+    t.y = e.clientY;
+    if (planoPellizco && planoToques.size >= 2 && planoElegida !== null) cambiarTamanoDe(planoElegida, planoPellizco.escala * (distancia() / planoPellizco.distancia));
+  });
+  const soltar = (e) => {
+    const t = planoToques.get(e.pointerId);
+    planoToques.delete(e.pointerId);
+    if (planoPellizco) {
+      if (planoToques.size === 0) {
+        planoPellizco = null;
+        if (planoElegida !== null) terminarCambio(planoElegida);
+      }
+      return;
+    }
+    if (e.type === "pointerup" && t && t.enPiso && planoElegida !== null && Math.hypot(e.clientX - t.inicioX, e.clientY - t.inicioY) < 6) {
+      planoElegida = null;
+      marcarElegida();
+    }
+  };
+  // En la ventana entera: el dedo o el mouse se puede soltar afuera del plano.
+  window.addEventListener("pointerup", soltar);
+  window.addEventListener("pointercancel", soltar);
+  suelo.addEventListener(
+    "wheel",
+    (e) => {
+      if (!e.ctrlKey || planoElegida === null || !planoExtrasListos) return;
+      e.preventDefault();
+      cambiarTamanoDe(planoElegida, tamanoDe(planoElegida) * Math.exp(-e.deltaY * 0.01));
+      clearTimeout(planoTemporizador);
+      planoTemporizador = setTimeout(() => terminarCambio(planoElegida), 250);
+    },
+    { passive: false }
+  );
+}
+
+activarPlanoVacio();
+
 function dibujarDetalleDelPlano() {
   const caja = document.getElementById("plan-detail");
-  const mesa = mesas.find((m) => m.id === planoElegida);
+  const mesa = esMesa(planoElegida) ? mesas.find((m) => m.id === planoElegida) : null;
   caja.hidden = !mesa;
   if (!mesa) return;
 
@@ -227,33 +536,30 @@ function dibujarDetalleDelPlano() {
   caja.appendChild(lista);
 }
 
-// Arrastrar con el dedo o el mouse; las flechas del teclado lo mueven de a poco (con Mayús, más).
-// clave: el id de la mesa, o "stage" / "head". alTocar: qué hacer si solo se toca (sin arrastrar).
+// --- Mover ----------------------------------------------------------------------------------------
+
+// Arrastrar con el dedo o el mouse; las flechas del teclado lo mueven de a poco (con Mayús, más); + y − cambian el tamaño, R gira.
+// clave: el id de la mesa, o "stage" / "head" / "door". alTocar: qué hacer si solo se toca (sin arrastrar).
 function activarMovimiento(elemento, clave, alTocar) {
   const suelo = document.getElementById("plan-floor");
   let agarre = null;
-
-  // El centro no llega al borde: se deja la mitad del tamaño del elemento (en % del plano); las mesas, un poco más por las sillas.
-  const holgura = elemento.classList.contains("plan-mesa") ? 1.3 : 1;
-  function margenes(caja) {
-    return { x: ((elemento.offsetWidth * holgura) / 2 / caja.width) * 100 + 1, y: ((elemento.offsetHeight * holgura) / 2 / caja.height) * 100 + 1 };
-  }
 
   // Deja el punto donde puede estar: dentro del plano, y la entrada pegada a la pared más cercana.
   function fijar(p, caja) {
     if (clave === "door") {
       const pared = paredDe(p);
       elemento.dataset.pared = pared; // cambia su forma (larga a lo largo de la pared) antes de medir
-      const m = margenes(caja);
+      const m = margenesDe(elemento, caja);
       const pegada = entradaEnLaPared(p, pared);
       return PLANO_PARED_ES_HORIZONTAL[pared] ? { x: limitar(pegada.x, m.x, 100 - m.x), y: pegada.y } : { x: pegada.x, y: limitar(pegada.y, m.y, 100 - m.y) };
     }
-    const m = margenes(caja);
+    const m = margenesDe(elemento, caja);
     return { x: limitar(p.x, m.x, 100 - m.x), y: limitar(p.y, m.y, 100 - m.y) };
   }
 
   elemento.addEventListener("pointerdown", (e) => {
     if (e.button !== undefined && e.button !== 0) return;
+    if (planoToques.size > 0) return; // ya hay otro dedo: es un pellizco, no un arrastre
     const caja = suelo.getBoundingClientRect();
     const p = planoPosiciones[clave];
     agarre = {
@@ -263,12 +569,14 @@ function activarMovimiento(elemento, clave, alTocar) {
       dx: e.clientX - (caja.left + (p.x / 100) * caja.width),
       dy: e.clientY - (caja.top + (p.y / 100) * caja.height),
       moviendo: false,
+      id: e.pointerId,
     };
     elemento.setPointerCapture(e.pointerId);
   });
 
   elemento.addEventListener("pointermove", (e) => {
-    if (!agarre) return;
+    if (!agarre || e.pointerId !== agarre.id) return;
+    if (planoPellizco) return;
     if (!agarre.moviendo && Math.hypot(e.clientX - agarre.x, e.clientY - agarre.y) < 5) return;
     agarre.moviendo = true;
     elemento.classList.add("arrastrando");
@@ -279,15 +587,17 @@ function activarMovimiento(elemento, clave, alTocar) {
     );
     planoPosiciones[clave] = p;
     colocarEnPlano(elemento, p);
+    if (clave === planoElegida) colocarMenu();
   });
 
-  elemento.addEventListener("pointerup", () => {
-    if (!agarre) return;
+  elemento.addEventListener("pointerup", (e) => {
+    if (!agarre || e.pointerId !== agarre.id) return;
     const movio = agarre.moviendo;
+    const pellizco = planoPellizco !== null;
     agarre = null;
     elemento.classList.remove("arrastrando");
-    if (movio) guardarPlano();
-    else if (alTocar) alTocar();
+    if (movio) guardarLuego();
+    else if (alTocar && !pellizco) alTocar();
   });
 
   elemento.addEventListener("pointercancel", () => {
@@ -301,6 +611,21 @@ function activarMovimiento(elemento, clave, alTocar) {
       e.preventDefault();
       return alTocar();
     }
+    if (e.key === "Escape" && planoElegida !== null) {
+      planoElegida = null;
+      return marcarElegida();
+    }
+    if (clave !== "door" && planoExtrasListos) {
+      if (e.key === "+" || e.key === "=" || e.key === "-") {
+        e.preventDefault();
+        cambiarTamanoDe(clave, tamanoDe(clave) + (e.key === "-" ? -0.1 : 0.1));
+        return terminarCambio(clave);
+      }
+      if ((e.key === "r" || e.key === "R") && (!esMesa(clave) || formaDe(clave) === "long")) {
+        e.preventDefault();
+        return girar(clave);
+      }
+    }
     const paso = e.shiftKey ? 8 : 2;
     const mueve = { ArrowLeft: [-paso, 0], ArrowRight: [paso, 0], ArrowUp: [0, -paso], ArrowDown: [0, paso] }[e.key];
     if (!mueve) return;
@@ -310,7 +635,7 @@ function activarMovimiento(elemento, clave, alTocar) {
     let nueva;
     if (clave === "door") {
       // La entrada camina por su pared; al llegar a una esquina y seguir empujando, pasa a la pared de al lado.
-      const m = margenes(caja);
+      const m = margenesDe(elemento, caja);
       const pared = elemento.dataset.pared;
       const horizontal = PLANO_PARED_ES_HORIZONTAL[pared];
       const avance = horizontal ? mueve[0] : mueve[1];
@@ -328,13 +653,15 @@ function activarMovimiento(elemento, clave, alTocar) {
     nueva = fijar(nueva, caja);
     planoPosiciones[clave] = nueva;
     colocarEnPlano(elemento, nueva);
-    // Varias flechas seguidas se guardan juntas.
-    clearTimeout(planoTemporizador);
-    planoTemporizador = setTimeout(guardarPlano, 500);
+    if (clave === planoElegida) colocarMenu();
+    guardarLuego();
   });
 }
 
+// --- Dibujar --------------------------------------------------------------------------------------
+
 // Un círculo por persona alrededor de la mesa, del color de su respuesta; los lugares libres quedan vacíos.
+// En una mesa larga van en sus dos lados largos.
 function sillasDeLaMesa(mesa) {
   const sentados = invitados.filter((g) => g.table_id === mesa.id);
   const estados = [];
@@ -346,13 +673,23 @@ function sillasDeLaMesa(mesa) {
   for (const g of sentados) if (g.status === "declined") estados.push("declined");
 
   const total = Math.min(estados.length, 24);
+  const larga = formaDe(mesa.id) === "long";
+  const deUnLado = Math.ceil(total / 2);
   return estados.slice(0, total).map((estado, i) => {
-    const angulo = -Math.PI / 2 + (i * 2 * Math.PI) / total;
     const silla = document.createElement("i");
     silla.className = "plan-silla " + estado;
     silla.setAttribute("aria-hidden", "true");
-    silla.style.left = `calc(50% + (50% + var(--silla-sep)) * ${Math.cos(angulo).toFixed(3)})`;
-    silla.style.top = `calc(50% + (50% + var(--silla-sep)) * ${Math.sin(angulo).toFixed(3)})`;
+    if (larga) {
+      const arriba = i < deUnLado;
+      const enEseLado = arriba ? deUnLado : total - deUnLado;
+      const n = arriba ? i : i - deUnLado;
+      silla.style.left = ((n + 0.5) * 100) / enEseLado + "%";
+      silla.style.top = arriba ? "calc(0% - var(--silla-sep) - var(--silla) / 2)" : "calc(100% + var(--silla-sep) + var(--silla) / 2)";
+    } else {
+      const angulo = -Math.PI / 2 + (i * 2 * Math.PI) / total;
+      silla.style.left = `calc(50% + (50% + var(--silla-sep) + var(--silla) / 2) * ${Math.cos(angulo).toFixed(3)})`;
+      silla.style.top = `calc(50% + (50% + var(--silla-sep) + var(--silla) / 2) * ${Math.sin(angulo).toFixed(3)})`;
+    }
     return silla;
   });
 }
@@ -365,6 +702,7 @@ function crearMesaDelPlano(mesa, interactiva) {
   const elemento = document.createElement("div");
   elemento.className = "plan-mesa " + claseDeColorMesa(mesa.id) + (sePasa ? " over" : "") + (interactiva && mesa.id === planoElegida ? " elegida" : "");
   elemento.dataset.id = String(mesa.id);
+  aplicarFormaAlElemento(elemento, mesa.id);
 
   const nombre = document.createElement("span");
   nombre.className = "plan-nombre";
@@ -380,8 +718,9 @@ function crearMesaDelPlano(mesa, interactiva) {
     elemento.tabIndex = 0;
     elemento.setAttribute("role", "button");
     elemento.title = `${mesa.name}: ${cuenta}`;
-    elemento.setAttribute("aria-label", `${mesa.name}, ${cuenta}${sePasa ? ", se pasa de sus lugares" : ""}. Arrástrala o usa las flechas para moverla; Enter para ver quién está sentado.`);
-    activarMovimiento(elemento, mesa.id, () => elegirMesaDelPlano(mesa.id));
+    elemento.setAttribute("aria-label", `${mesa.name}, ${cuenta}${sePasa ? ", se pasa de sus lugares" : ""}. Arrástrala o usa las flechas para moverla; Enter para ver quién está sentado y sus opciones.`);
+    activarMovimiento(elemento, mesa.id, () => elegirEnElPlano(mesa.id));
+    if (planoExtrasListos) crearAsa(elemento, mesa.id);
   }
   return elemento;
 }
@@ -391,9 +730,9 @@ function crearExtraDelPlano(clave, interactivo) {
   if (clave === "door") return crearEntradaDelPlano(interactivo);
   const escenario = clave === "stage";
   const elemento = document.createElement("div");
-  elemento.className = "plan-extra " + (escenario ? "plan-escenario" : "plan-novios");
+  elemento.className = "plan-extra " + (escenario ? "plan-escenario" : "plan-novios") + (interactivo && clave === planoElegida ? " elegida" : "");
   elemento.dataset.extra = clave;
-  elemento.dataset.giro = String(planoGiro[clave]);
+  aplicarFormaAlElemento(elemento, clave);
 
   const nombre = document.createElement("span");
   nombre.className = "plan-nombre";
@@ -407,11 +746,9 @@ function crearExtraDelPlano(clave, interactivo) {
   if (interactivo) {
     elemento.tabIndex = 0;
     elemento.setAttribute("role", "button");
-    elemento.setAttribute(
-      "aria-label",
-      (escenario ? "Escenario de la música y la banda" : "Mesa de los novios, " + nombresPareja) + ". Arrástralo o usa las flechas para moverlo; el botón Girar lo acuesta o lo para."
-    );
-    activarMovimiento(elemento, clave, null);
+    elemento.setAttribute("aria-label", (escenario ? "Escenario de la música y la banda" : "Mesa de los novios, " + nombresPareja) + ". Arrástralo o usa las flechas para moverlo; Enter para girarlo o cambiar su tamaño.");
+    activarMovimiento(elemento, clave, () => elegirEnElPlano(clave));
+    crearAsa(elemento, clave);
   }
   return elemento;
 }
@@ -451,44 +788,6 @@ function rellenarPlano(suelo, interactivo) {
   for (const mesa of mesas) suelo.appendChild(crearMesaDelPlano(mesa, interactivo));
 }
 
-// Los tres controles de tamaño (solo si la migración 012 ya se corrió).
-function dibujarControlesDeTamano() {
-  document.getElementById("plan-tamanos").hidden = !planoExtrasListos;
-  for (const clave of ["tables", "stage", "head"]) document.getElementById("plan-size-" + clave).value = String(planoEscala[clave]);
-}
-
-function cambiarTamano(clave, valor) {
-  planoEscala[clave] = Math.round(limitar(Number(valor), 0.7, 1.8) * 100) / 100;
-  aplicarEscalaAlPlano(document.getElementById("plan-floor"));
-  // Varios cambios seguidos se guardan juntos.
-  clearTimeout(planoTemporizador);
-  planoTemporizador = setTimeout(guardarPlano, 500);
-}
-
-for (const clave of ["tables", "stage", "head"]) {
-  document.getElementById("plan-size-" + clave).addEventListener("input", (e) => cambiarTamano(clave, e.target.value));
-}
-
-// Girar: el escenario o la mesa de los novios pasan de acostados a parados (y al revés). Si al girar se salen del plano, se acomodan adentro.
-function girarExtra(clave) {
-  planoGiro[clave] = planoGiro[clave] === 0 ? 90 : 0;
-  const elemento = document.querySelector('#plan-floor .plan-extra[data-extra="' + clave + '"]');
-  if (!elemento) return;
-  elemento.dataset.giro = String(planoGiro[clave]);
-  const caja = document.getElementById("plan-floor").getBoundingClientRect();
-  const mx = (elemento.offsetWidth / 2 / caja.width) * 100 + 1;
-  const my = (elemento.offsetHeight / 2 / caja.height) * 100 + 1;
-  const p = planoPosiciones[clave];
-  planoPosiciones[clave] = { x: limitar(p.x, mx, 100 - mx), y: limitar(p.y, my, 100 - my) };
-  colocarEnPlano(elemento, planoPosiciones[clave]);
-  clearTimeout(planoTemporizador);
-  planoTemporizador = setTimeout(guardarPlano, 500);
-}
-
-for (const clave of ["stage", "head"]) {
-  document.getElementById("plan-turn-" + clave).addEventListener("click", () => girarExtra(clave));
-}
-
 function dibujarPlano() {
   const caja = document.getElementById("plan-box");
   caja.hidden = !(mesasListas && planoListo && mesas.length > 0);
@@ -497,23 +796,18 @@ function dibujarPlano() {
   planoPosiciones = posicionesDelPlano();
   planoEscala = { ...PLANO_ESCALA_NORMAL, ...(planoExtras && planoExtras.scale ? planoExtras.scale : {}) };
   planoGiro = { ...PLANO_GIRO_NORMAL, ...(planoExtras && planoExtras.turn ? planoExtras.turn : {}) };
-  dibujarControlesDeTamano();
-  if (!mesas.some((m) => m.id === planoElegida)) planoElegida = null;
+  planoMesas = {};
+  if (planoExtras && planoExtras.tables) for (const [id, a] of Object.entries(planoExtras.tables)) planoMesas[Number(id)] = { ...a };
+  if (esMesa(planoElegida) && !mesas.some((m) => m.id === planoElegida)) planoElegida = null;
+  if (!esMesa(planoElegida) && !planoExtrasListos) planoElegida = null;
 
   const sueloPlano = document.getElementById("plan-floor");
   rellenarPlano(sueloPlano, true);
-  // En una pantalla más chica el escenario o los novios (sobre todo parados) pueden quedar medio afuera: se acomodan adentro (sin guardar).
-  const cajaPlano = sueloPlano.getBoundingClientRect();
-  for (const clave of ["stage", "head"]) {
-    const elemento = sueloPlano.querySelector('.plan-extra[data-extra="' + clave + '"]');
-    if (!elemento || !cajaPlano.width) continue;
-    const mx = (elemento.offsetWidth / 2 / cajaPlano.width) * 100 + 1;
-    const my = (elemento.offsetHeight / 2 / cajaPlano.height) * 100 + 1;
-    const p = planoPosiciones[clave];
-    planoPosiciones[clave] = { x: limitar(p.x, mx, 100 - mx), y: limitar(p.y, my, 100 - my) };
-    colocarEnPlano(elemento, planoPosiciones[clave]);
+  // En una pantalla más chica algo grande o girado puede quedar medio afuera: se acomoda adentro (sin guardar).
+  if (sueloPlano.getBoundingClientRect().width) {
+    if (planoExtrasListos) for (const clave of ["stage", "head"]) acomodarAdentro(clave);
   }
-  dibujarDetalleDelPlano();
+  marcarElegida();
 }
 
 // --- Imprimir o guardar como PDF (hoja carta, horizontal) ---------------------------------------
@@ -569,17 +863,19 @@ function imprimirPlano() {
 document.getElementById("plan-print-btn").addEventListener("click", imprimirPlano);
 
 document.getElementById("plan-reset").addEventListener("click", async () => {
+  clearTimeout(planoTemporizador);
   const yaUbicadas = mesas.some((m) => typeof m.pos_x === "number") || planoExtras !== null;
   if (yaUbicadas) {
     const seguro = await confirmar({
       titulo: "Acomodar en filas",
-      mensaje: "Las mesas vuelven a quedar en filas ordenadas, y el escenario, la mesa de los novios y la entrada vuelven a su lugar, con su tamaño normal y sin girar. Se pierde el orden que armaste en el plano.",
+      mensaje: "Todo vuelve a su lugar y a su tamaño normal, sin girar. Se pierde lo que armaste en el plano.",
       confirmar: "Acomodar",
     });
     if (!seguro) return;
   }
   for (const [id, p] of Object.entries(posicionesEnFilas())) recordarPosicion(Number(id), p);
-  if (planoExtrasListos) planoExtras = { stage: { ...PLANO_EXTRAS_DE_FABRICA.stage }, head: { ...PLANO_EXTRAS_DE_FABRICA.head }, door: { ...PLANO_PUERTA_DE_FABRICA }, scale: { ...PLANO_ESCALA_NORMAL }, turn: { ...PLANO_GIRO_NORMAL } };
+  if (planoExtrasListos) planoExtras = { stage: { ...PLANO_EXTRAS_DE_FABRICA.stage }, head: { ...PLANO_EXTRAS_DE_FABRICA.head }, door: { ...PLANO_PUERTA_DE_FABRICA }, scale: { ...PLANO_ESCALA_NORMAL }, turn: { ...PLANO_GIRO_NORMAL }, tables: {} };
+  planoElegida = null;
   dibujarPlano();
   guardarPlano();
 });
