@@ -35,6 +35,40 @@ function prepararEdadesDeInvitado() {
   document.getElementById("add-infants-label").hidden = !edadesListas;
 }
 
+// --- Mesa o familia nueva desde el formulario de agregar ----------------------
+// Al final de cada selector va «+ Nueva mesa…» / «+ Nueva familia…»: al elegirla aparece un campo para el nombre.
+// El servidor la crea junto con el invitado (la mesa nueva queda sin límite de lugares).
+const NUEVA = "__nueva__";
+
+function agregarOpcionNueva(idSelect, idCampo, idLabel, listo, texto) {
+  const select = document.getElementById(idSelect);
+  document.getElementById(idLabel).hidden = !listo;
+  if (!listo) return;
+  if (![...select.options].some((o) => o.value === NUEVA)) select.appendChild(new Option(texto, NUEVA));
+  document.getElementById(idCampo).hidden = select.value !== NUEVA;
+}
+
+// Se llama en cada carga, después de llenar los selectores de mesa y de familia.
+function prepararMesaYFamiliaNuevas() {
+  agregarOpcionNueva("add-table", "add-table-new", "add-table-label", mesasListas, "+ Nueva mesa…");
+  agregarOpcionNueva("add-family", "add-family-new", "add-family-label", familiasListas, "+ Nueva familia…");
+}
+
+for (const [idSelect, idCampo] of [["add-table", "add-table-new"], ["add-family", "add-family-new"]]) {
+  document.getElementById(idSelect).addEventListener("change", (e) => {
+    const campo = document.getElementById(idCampo);
+    campo.hidden = e.target.value !== NUEVA;
+    if (!campo.hidden) campo.focus();
+  });
+}
+
+// Lo que se manda: el nombre elegido, o el escrito si es nueva. null = falta escribir el nombre de la nueva.
+function elegidoONuevo(idSelect, idCampo) {
+  const valor = document.getElementById(idSelect).value;
+  if (valor !== NUEVA) return valor;
+  return document.getElementById(idCampo).value.trim() || null;
+}
+
 // --- Agregar uno -----------------------------------------------------------
 
 function mostrar(elemento, texto, tipo) {
@@ -56,6 +90,11 @@ document.getElementById("add-form").addEventListener("submit", async (event) => 
   const celular = document.getElementById("add-phone");
   const enviar = event.target.querySelector("button[type=submit]");
 
+  const mesa = mesasListas ? elegidoONuevo("add-table", "add-table-new") : "";
+  const familia = familiasListas ? elegidoONuevo("add-family", "add-family-new") : "";
+  if (mesa === null) return mostrar(aviso, "Escribe el nombre de la mesa nueva.", "bad");
+  if (familia === null) return mostrar(aviso, "Escribe el nombre de la familia nueva.", "bad");
+
   enviar.disabled = true;
   mostrar(aviso, "Agregando…");
   const { ok, datos } = await pedir("/api/guests", "POST", {
@@ -65,8 +104,8 @@ document.getElementById("add-form").addEventListener("submit", async (event) => 
         name: nombre.value,
         passes: pases.value,
         phone: celular.value,
-        table: document.getElementById("add-table").value,
-        family: familiasListas ? document.getElementById("add-family").value : "",
+        table: mesa,
+        family: familia,
         household: hogaresListos ? document.getElementById("add-household").value : "",
         children: edadesListas ? document.getElementById("add-children").value : "",
         infants: edadesListas ? document.getElementById("add-infants").value : "",
@@ -87,6 +126,15 @@ document.getElementById("add-form").addEventListener("submit", async (event) => 
   if (hogaresListos) document.getElementById("add-household").value = "";
   document.getElementById("add-children").value = "0";
   document.getElementById("add-infants").value = "0";
+  // Si se creó una mesa o familia, queda elegida para el siguiente invitado.
+  for (const [idSelect, idCampo, valor] of [["add-table", "add-table-new", mesa], ["add-family", "add-family-new", familia]]) {
+    const select = document.getElementById(idSelect);
+    if (select.value !== NUEVA) continue;
+    select.appendChild(new Option(valor, valor));
+    select.value = valor;
+    document.getElementById(idCampo).value = "";
+    document.getElementById(idCampo).hidden = true;
+  }
   nombre.focus();
   cargar();
 });

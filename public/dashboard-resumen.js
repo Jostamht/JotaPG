@@ -297,12 +297,14 @@ async function cargar() {
   prepararEdadesDeInvitado();
   document.getElementById("th-familia").hidden = !familiasListas;
   llenarFiltroDeFamilia();
+  llenarFiltrosDeLista();
   dibujarTabla();
   dibujarFamilias();
   dibujarMesas();
   dibujarPlano();
   llenarSelectoresDeMesa();
   llenarSelectoresDeFamilia();
+  prepararMesaYFamiliaNuevas();
   actualizarPestanas();
 
   // Respuestas sueltas (no están en la lista)

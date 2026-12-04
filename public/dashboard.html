@@ -133,9 +133,11 @@
         </label>
         <label id="add-table-label" hidden>Mesa (opcional)
           <select id="add-table"></select>
+          <input id="add-table-new" class="nuevo-nombre" type="text" maxlength="40" placeholder="Nombre de la mesa nueva" autocomplete="off" aria-label="Nombre de la mesa nueva" hidden>
         </label>
         <label id="add-family-label" hidden>Familia (opcional)
           <select id="add-family"></select>
+          <input id="add-family-new" class="nuevo-nombre" type="text" maxlength="60" placeholder="Nombre de la familia nueva" autocomplete="off" aria-label="Nombre de la familia nueva" hidden>
         </label>
         <label id="add-children-label" hidden>Niños (opcional)
           <input id="add-children" type="number" min="0" max="9" step="1" inputmode="numeric" value="0">
@@ -209,6 +211,11 @@
       <div class="filters">
         <input id="filter" class="search" type="search" placeholder="Buscar invitado" aria-label="Buscar invitado" hidden>
         <select id="family-filter" class="family-filter" aria-label="Filtrar por familia" hidden></select>
+        <select id="table-filter" class="family-filter" aria-label="Filtrar por mesa" hidden></select>
+        <select id="type-filter" class="family-filter" aria-label="Filtrar por tipo" hidden></select>
+        <label id="sort-label" class="orden" hidden>Ordenar por
+          <select id="sort-by"></select>
+        </label>
       </div>
       <div class="table-wrap lista-scroll">
         <table id="table" class="guests" hidden>
