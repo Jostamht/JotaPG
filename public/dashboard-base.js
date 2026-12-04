@@ -23,6 +23,7 @@ const MENSAJES = {
   guest_limit: "Se llegó al máximo de 1000 invitados por boda.",
   too_many: "Son demasiados a la vez. Agrégalos en grupos de 500.",
   guest_not_found: "Ese invitado ya no está en la lista.",
+  invalid_seats: "No se pudo sentar a todos a la vez. Recarga la página e inténtalo otra vez.",
   forbidden: "No tienes permiso para hacer eso.",
   invalid_table_name: "Escribe el nombre de la mesa (hasta 40 letras).",
   table_name_taken: "Ya hay una mesa con ese nombre.",

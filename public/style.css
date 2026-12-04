@@ -913,6 +913,15 @@ html.theme-fade *::after {
 
 .family-select { max-width: 100%; width: 100%; }
 .table-card.unseated { margin-top: 16px; border-style: dashed; }
+.autoseat-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 4px 0 14px; padding: 10px 14px; border-radius: 12px; background: var(--violeta-claro); }
+.autoseat-bar[hidden] { display: none; }
+.autoseat-bar > span { flex: 1 1 180px; font-weight: 600; }
+dialog.autoseat-dialog { max-width: 640px; }
+.autoseat-plan { display: grid; gap: 10px; max-height: 55vh; overflow-y: auto; }
+.autoseat-mesa { padding: 10px 14px; border: 1px solid var(--linea); border-left: 6px solid var(--c); border-radius: 10px; }
+.autoseat-mesa h3 { margin: 0 0 4px; font-size: 0.95rem; }
+.autoseat-mesa ul { margin: 0; padding-left: 1.1rem; font-size: 0.9rem; }
+.autoseat-mesa.sin-lugar { border-left-color: var(--rojo-grafica); border-style: dashed; }
 .table-card.unseated h3 { font-size: 1rem; }
 @media (min-width: 700px) { .table-card.unseated .seat-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 24px; } }
 

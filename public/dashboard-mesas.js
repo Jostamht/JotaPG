@@ -222,6 +222,7 @@ function dibujarMesas() {
   const lista = document.getElementById("unseated-list");
   lista.replaceChildren();
   for (const g of sinMesa) lista.appendChild(filaDeAsiento(g, null));
+  dibujarBarraAutoSentar();
 }
 
 // Crear una mesa
@@ -298,3 +299,170 @@ async function eliminarMesa(mesa) {
   }
   cargar();
 }
+
+// --- Sentar automáticamente ---------------------------------------------------
+// Sienta a quienes no tienen mesa (menos los que no vienen). A quien ya tiene mesa no se lo mueve.
+// Las familias van juntas (a la mesa donde ya hay alguien de su familia, si cabe); primero los grupos con gente que
+// confirmó y los más grandes. Se prefiere una mesa con gente del mismo tipo (Familia, Pareja, Soltero) y la que
+// quede más llena (así no se reparten unos pocos en muchas mesas). Las mesas sin límite se usan al final.
+// Antes de guardar se muestra la propuesta; después queda un botón para deshacerla.
+
+let ultimoAutoSentado = null; // [{ guest_id, table_id }] de la última vez, para «Deshacer»
+
+function propuestaDeAsientos() {
+  const libres = new Map(mesas.map((m) => [m.id, m.capacity === null ? Infinity : m.capacity - ocupacionDe(m)]));
+  const ocupantes = new Map(mesas.map((m) => [m.id, invitados.filter((g) => g.table_id === m.id)]));
+
+  const grupos = [];
+  const porFamilia = new Map();
+  for (const g of invitados) {
+    if (g.table_id !== null || g.status === "declined" || lugaresQueOcupa(g) === 0) continue;
+    const familia = familiasListas && g.family_id !== null ? g.family_id : null;
+    if (familia === null) grupos.push({ familia: null, miembros: [g] });
+    else {
+      if (!porFamilia.has(familia)) {
+        porFamilia.set(familia, { familia, miembros: [] });
+        grupos.push(porFamilia.get(familia));
+      }
+      porFamilia.get(familia).miembros.push(g);
+    }
+  }
+  const lugaresDe = (miembros) => miembros.reduce((suma, g) => suma + lugaresQueOcupa(g), 0);
+  const confirmadosDe = (miembros) => miembros.filter((g) => g.status === "confirmed").reduce((suma, g) => suma + g.guests_count, 0);
+  grupos.sort((a, b) => (confirmadosDe(b.miembros) > 0) - (confirmadosDe(a.miembros) > 0) || lugaresDe(b.miembros) - lugaresDe(a.miembros));
+
+  function elegirMesa(miembros) {
+    const n = lugaresDe(miembros);
+    const familia = familiasListas ? miembros[0].family_id : null;
+    const tipo = (miembros.find((g) => g.household) || {}).household || null;
+    let mejor = null;
+    let mejorPuntaje = Infinity;
+    for (const mesa of mesas) {
+      const quedan = libres.get(mesa.id);
+      if (quedan < n) continue;
+      const gente = ocupantes.get(mesa.id);
+      let puntaje = quedan === Infinity ? 100000 + gente.length : quedan - n; // la que quede más llena
+      if (familia !== null && gente.some((g) => g.family_id === familia)) puntaje -= 10000;
+      if (tipo && gente.some((g) => g.household === tipo)) puntaje -= 1000;
+      if (puntaje < mejorPuntaje) {
+        mejor = mesa;
+        mejorPuntaje = puntaje;
+      }
+    }
+    return mejor;
+  }
+
+  function sentarEn(mesa, miembros) {
+    for (const g of miembros) {
+      asignaciones.push({ g, mesa });
+      ocupantes.get(mesa.id).push(g);
+    }
+    libres.set(mesa.id, libres.get(mesa.id) - lugaresDe(miembros));
+  }
+
+  const asignaciones = [];
+  const sinLugar = [];
+  for (const grupo of grupos) {
+    const mesa = elegirMesa(grupo.miembros);
+    if (mesa) {
+      sentarEn(mesa, grupo.miembros);
+      continue;
+    }
+    // La familia entera no cabe en ninguna mesa: se reparte de a uno.
+    for (const g of grupo.miembros) {
+      const sola = elegirMesa([g]);
+      if (sola) sentarEn(sola, [g]);
+      else sinLugar.push(g);
+    }
+  }
+  return { asignaciones, sinLugar, libres };
+}
+
+function personasSinMesa() {
+  return invitados.filter((g) => g.table_id === null && g.status !== "declined").reduce((suma, g) => suma + lugaresQueOcupa(g), 0);
+}
+
+function dibujarBarraAutoSentar() {
+  const barra = document.getElementById("autoseat-bar");
+  const sinMesa = personasSinMesa();
+  const deshacer = document.getElementById("autoseat-undo");
+  deshacer.hidden = !ultimoAutoSentado;
+  document.getElementById("autoseat-btn").hidden = sinMesa === 0;
+  barra.hidden = mesas.length === 0 || (sinMesa === 0 && !ultimoAutoSentado);
+  document.getElementById("autoseat-count").textContent =
+    sinMesa === 0 ? "Todos tienen mesa." : plural(sinMesa, "persona", "personas") + " sin mesa";
+}
+
+function lineaDePropuesta(g) {
+  const li = document.createElement("li");
+  li.textContent = g.name + " · " + plural(lugaresQueOcupa(g), "lugar", "lugares") + (g.status === "confirmed" ? "" : " (sin responder)");
+  return li;
+}
+
+function abrirAutoSentar() {
+  const { asignaciones, sinLugar, libres } = propuestaDeAsientos();
+  if (asignaciones.length === 0) {
+    avisar("No hay lugar", "Las mesas ya están llenas. Crea otra mesa o agrega lugares a una.");
+    return;
+  }
+  const plan = document.getElementById("autoseat-plan");
+  plan.replaceChildren();
+  for (const mesa of mesas) {
+    const aqui = asignaciones.filter((a) => a.mesa.id === mesa.id).map((a) => a.g);
+    if (aqui.length === 0) continue;
+    const caja = document.createElement("section");
+    caja.className = "autoseat-mesa " + claseDeColorMesa(mesa.id);
+    const titulo = document.createElement("h3");
+    const quedan = libres.get(mesa.id);
+    titulo.textContent = mesa.name + (quedan === Infinity ? "" : quedan === 0 ? " · queda llena" : " · quedan " + quedan);
+    const lista = document.createElement("ul");
+    for (const g of aqui) lista.appendChild(lineaDePropuesta(g));
+    caja.append(titulo, lista);
+    plan.appendChild(caja);
+  }
+  if (sinLugar.length) {
+    const caja = document.createElement("section");
+    caja.className = "autoseat-mesa sin-lugar";
+    const titulo = document.createElement("h3");
+    titulo.textContent = "No alcanzan los lugares · quedan sin mesa";
+    const lista = document.createElement("ul");
+    for (const g of sinLugar) lista.appendChild(lineaDePropuesta(g));
+    caja.append(titulo, lista);
+    plan.appendChild(caja);
+  }
+  propuestaAbierta = asignaciones.map((a) => ({ guest_id: a.g.id, table_id: a.mesa.id }));
+  document.getElementById("autoseat-ok").textContent = "Sentar a " + plural(asignaciones.length, "invitado", "invitados");
+  document.getElementById("autoseat-dialog").showModal();
+}
+
+let propuestaAbierta = null;
+
+document.getElementById("autoseat-btn").addEventListener("click", abrirAutoSentar);
+document.getElementById("autoseat-cancel").addEventListener("click", () => document.getElementById("autoseat-dialog").close());
+
+document.getElementById("autoseat-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (!propuestaAbierta) return;
+  const boton = document.getElementById("autoseat-ok");
+  boton.disabled = true;
+  const { ok, datos } = await pedir("/api/seat", "PUT", { seats: propuestaAbierta });
+  boton.disabled = false;
+  document.getElementById("autoseat-dialog").close();
+  if (!ok) return avisar("No se pudo sentar", mensajeDe(datos));
+  ultimoAutoSentado = propuestaAbierta;
+  propuestaAbierta = null;
+  cargar();
+});
+
+// Deshacer: vuelven a «Sin mesa» los que se sentaron solos y siguen en esa mesa (si alguien ya se movió a mano, se respeta).
+document.getElementById("autoseat-undo").addEventListener("click", async () => {
+  const seats = (ultimoAutoSentado || [])
+    .filter((s) => invitados.some((g) => g.id === s.guest_id && g.table_id === s.table_id))
+    .map((s) => ({ guest_id: s.guest_id, table_id: null }));
+  ultimoAutoSentado = null;
+  if (seats.length) {
+    const { ok, datos } = await pedir("/api/seat", "PUT", { seats });
+    if (!ok) await avisar("No se pudo deshacer", mensajeDe(datos));
+  }
+  cargar();
+});

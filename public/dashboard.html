@@ -281,6 +281,11 @@
         <button type="submit">Crear mesa</button>
       </form>
       <p id="table-feedback" class="feedback" role="status"></p>
+      <div id="autoseat-bar" class="autoseat-bar" hidden>
+        <span id="autoseat-count"></span>
+        <button id="autoseat-btn" class="btn-small" type="button">Sentar automáticamente</button>
+        <button id="autoseat-undo" class="btn-ghost btn-small" type="button" hidden>Deshacer</button>
+      </div>
       <div id="tables-grid" class="tables-grid"></div>
       <div id="unseated" class="table-card unseated" hidden>
         <h3>Sin mesa <span id="unseated-count" class="muted"></span></h3>
@@ -400,6 +405,19 @@
       <div class="dialog-actions">
         <button id="table-edit-cancel" class="btn-ghost" type="button">Cancelar</button>
         <button type="submit">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Sentar automáticamente: muestra la propuesta antes de guardar -->
+  <dialog id="autoseat-dialog" class="autoseat-dialog" aria-labelledby="autoseat-title">
+    <form id="autoseat-form" class="stack">
+      <h2 id="autoseat-title">Sentar automáticamente</h2>
+      <p class="muted">Las familias van juntas. A quien ya tiene mesa no se lo mueve.</p>
+      <div id="autoseat-plan" class="autoseat-plan"></div>
+      <div class="dialog-actions">
+        <button id="autoseat-cancel" class="btn-ghost" type="button">Cancelar</button>
+        <button id="autoseat-ok" type="submit">Sentarlos</button>
       </div>
     </form>
   </dialog>
