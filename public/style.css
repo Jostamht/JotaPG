@@ -48,17 +48,17 @@
   --ambar: #8a5200;
   --ambar-fondo: #fff4dd;
   --ambar-borde: #efd29a;
-  --ambar-grafica: #d9a957;
+  --ambar-grafica: #eaa63a;
   --ambar-hecho: #f7e2b3; --ambar-hecho-borde: #e3bf73; --ambar-hecho-hover: #f1d496; /* «✓ Recordado»: el ámbar de «Recordar», un poco más oscuro */
   /* Colores de las mesas: apagados, pero distintos entre sí */
   --mesa-0: #5b7fbf; --mesa-1: #cf8650; --mesa-2: #6aa57b; --mesa-3: #c27497; --mesa-4: #8a74b8;
   --mesa-5: #bf9f48; --mesa-6: #5a9fac; --mesa-7: #c76a6a; --mesa-8: #9a7458; --mesa-9: #7a8696;
   --plano-fondo: #ffffff; --plano-borde: #6a5793; --plano-cielo: #ece7f4; --plano-oscuro: #5a4a7e; --plano-sobre-oscuro: #ffffff; /* plano del salón: violeta apagado */
-  --verde-grafica: #6fa98a;   /* gráficas: verde salvia, rosa viejo y gris violáceo */
-  --rojo-grafica: #d08592;
-  --gris-grafica: #d6d0e0;
-  --hogar-familia: #5e4b86; --hogar-pareja: #9883c0; --hogar-soltero: #cfc3e6; /* invitados por tipo: tres tonos de violeta */
-  --edad-adulto: #4f6a96; --edad-nino: #8aa0c4; --edad-bebe: #c5d1e6; /* personas por edad: tres tonos de azul grisáceo */
+  --verde-grafica: #3fae74;   /* gráficas: verde, rosa y gris violáceo (más vivos desde 2026-12-05) */
+  --rojo-grafica: #e5677e;
+  --gris-grafica: #cdc3e2;
+  --hogar-familia: #6a45b8; --hogar-pareja: #9c7ae0; --hogar-soltero: #cdb9f3; /* invitados por tipo: tres tonos de violeta */
+  --edad-adulto: #3f6fc4; --edad-nino: #72a0e8; --edad-bebe: #b6cff5; /* personas por edad: tres tonos de azul grisáceo */
   --codigo-fondo: #0a0a0a;
   --codigo-texto: #f4f0ff;   /* letras del cuadro negro de código */
   --rojo-solido: #b00020;    /* botón rojo de borrar (igual en claro y oscuro) */
@@ -95,16 +95,16 @@
   --ambar: #ffc266;
   --ambar-fondo: #33260f;
   --ambar-borde: #6b4d1c;
-  --ambar-grafica: #d4a85a;
+  --ambar-grafica: #f0b44a;
   --ambar-hecho: #4a3714; --ambar-hecho-borde: #8a6528; --ambar-hecho-hover: #5a431a;
   --mesa-0: #8aa6dc; --mesa-1: #e3a77a; --mesa-2: #8fc29d; --mesa-3: #dc9bb8; --mesa-4: #b09ce0;
   --mesa-5: #d9bd6e; --mesa-6: #82c1cc; --mesa-7: #e08e8e; --mesa-8: #c09a7c; --mesa-9: #a3adbb;
   --plano-fondo: #17161b; --plano-borde: #b3a1d6; --plano-cielo: #2c263b; --plano-oscuro: #5d4c85; --plano-sobre-oscuro: #ffffff;
-  --verde-grafica: #7cbf9a;
-  --rojo-grafica: #d58a97;
-  --gris-grafica: #4a4555;
-  --hogar-familia: #8f78c7; --hogar-pareja: #b6a5dc; --hogar-soltero: #ddd4ef;
-  --edad-adulto: #7591c2; --edad-nino: #9fb3d8; --edad-bebe: #cdd8ec;
+  --verde-grafica: #4cc785;
+  --rojo-grafica: #ef7c91;
+  --gris-grafica: #554b6b;
+  --hogar-familia: #9a76f0; --hogar-pareja: #bba3f6; --hogar-soltero: #e0d3fb;
+  --edad-adulto: #5f8fe6; --edad-nino: #8fb4f2; --edad-bebe: #c6d9fa;
   --codigo-fondo: #0d0d10;
   --sombra-dialogo: 0 20px 60px rgba(0, 0, 0, 0.6), 0 0 0 1px var(--linea);
   color-scheme: dark;
@@ -882,7 +882,7 @@ html.theme-fade *::after {
     --mesa-0: #5b7fbf; --mesa-1: #cf8650; --mesa-2: #6aa57b; --mesa-3: #c27497; --mesa-4: #8a74b8;
     --mesa-5: #bf9f48; --mesa-6: #5a9fac; --mesa-7: #c76a6a; --mesa-8: #9a7458; --mesa-9: #7a8696;
     --plano-fondo: #ffffff; --plano-borde: #6a5793; --plano-cielo: #ece7f4; --plano-oscuro: #5a4a7e; --plano-sobre-oscuro: #ffffff;
-    --verde-grafica: #6fa98a; --rojo-grafica: #d08592; --gris-grafica: #d6d0e0;
+    --verde-grafica: #3fae74; --rojo-grafica: #e5677e; --gris-grafica: #cdc3e2;
   }
   .plan-print h1 { margin: 0; font-size: 18pt; line-height: 1.3; }
   .plan-print p { margin: 0 0 8pt; color: var(--gris); font-size: 10pt; line-height: 1.4; }
