@@ -886,13 +886,12 @@ html.theme-fade *::after {
   }
   .plan-print h1 { margin: 0; font-size: 18pt; line-height: 1.3; }
   .plan-print p { margin: 0 0 8pt; color: var(--gris); font-size: 10pt; line-height: 1.4; }
-  .plan-print .plan-floor { width: 100%; max-width: none; margin: 0; border: 2px solid var(--plano-borde); border-radius: 0; background-image: none; }
-  .plan-print .plan-mesa { --mesa: 60px; --silla: 9px; --silla-sep: 4px; box-shadow: none; }
+  /* El plano lleva el ancho, el alto y los tamaños de la pantalla (JS los copia) y se escala entero para entrar en la hoja. */
+  .plan-print-marco { margin: 0 auto; overflow: hidden; }
+  .plan-print .plan-floor { max-width: none; aspect-ratio: auto; margin: 0; border: 2px solid var(--plano-borde); background-image: none; transform-origin: 0 0; }
+  .plan-print .plan-mesa { box-shadow: none; }
   .plan-print .plan-extra { box-shadow: none; }
   .plan-print .plan-extra .plan-nombre { max-width: none; }
-  .plan-print .plan-escenario { --ancho: 130px; --alto: 40px; }
-  .plan-print .plan-novios { --ancho: 130px; --alto: 42px; }
-  .plan-print .plan-pista { --ancho: 130px; --alto: 96px; }
   .plan-print .plan-leyenda { margin: 8pt 0 0; font-size: 9pt; }
 }
 .mesa-leyenda { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.85rem; color: var(--gris); }

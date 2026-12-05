@@ -851,6 +851,46 @@ function terminarImpresion() {
   }
 }
 
+// La hoja tiene que verse igual que la pantalla: el plano impreso tiene el mismo ancho y alto (en px) que el de la pantalla
+// y cada cosa el mismo tamaño que tiene ahí (también si se imprime desde el celular, que usa otras medidas);
+// después todo se achica (o agranda) junto para que entre en la hoja.
+const PLANO_HOJA_ANCHO = 960; // 10 pulgadas: carta acostada menos los márgenes
+const PLANO_HOJA_ALTO = 600; // 7.5 pulgadas menos el título y la leyenda
+
+function copiarMedidasDePantalla(suelo) {
+  const pantalla = document.getElementById("plan-floor");
+  const ancho = pantalla.clientWidth;
+  const alto = pantalla.clientHeight;
+  if (!ancho || !alto) {
+    // Sin plano a la vista: llena el ancho de la hoja.
+    suelo.style.width = "100%";
+    suelo.style.aspectRatio = "16 / 10";
+    return suelo;
+  }
+  suelo.style.width = ancho + "px";
+  suelo.style.height = alto + "px";
+  for (const el of suelo.querySelectorAll(".plan-mesa, .plan-extra")) {
+    const igual = el.dataset.id ? pantalla.querySelector('.plan-mesa[data-id="' + el.dataset.id + '"]') : pantalla.querySelector('.plan-extra[data-extra="' + el.dataset.extra + '"]');
+    if (!igual) continue;
+    el.style.width = igual.offsetWidth + "px";
+    el.style.height = igual.offsetHeight + "px";
+    if (el.dataset.extra === "door") el.dataset.pared = igual.dataset.pared;
+    const estilo = getComputedStyle(igual);
+    for (const variable of ["--silla", "--silla-sep"]) {
+      const valor = estilo.getPropertyValue(variable).trim();
+      if (valor) el.style.setProperty(variable, valor);
+    }
+  }
+  const escala = Math.min(PLANO_HOJA_ANCHO / ancho, PLANO_HOJA_ALTO / alto);
+  suelo.style.transform = "scale(" + escala + ")";
+  const marco = document.createElement("div");
+  marco.className = "plan-print-marco";
+  marco.style.width = ancho * escala + "px";
+  marco.style.height = alto * escala + "px";
+  marco.appendChild(suelo);
+  return marco;
+}
+
 function prepararImpresion() {
   terminarImpresion();
 
@@ -865,7 +905,7 @@ function prepararImpresion() {
   rellenarPlano(suelo, false);
   const leyenda = document.getElementById("plan-legend").cloneNode(true);
   leyenda.removeAttribute("id");
-  hoja.append(titulo, subtitulo, suelo, leyenda);
+  hoja.append(titulo, subtitulo, copiarMedidasDePantalla(suelo), leyenda);
   document.body.appendChild(hoja);
   document.documentElement.classList.add("imprimir-plano");
 
