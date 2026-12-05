@@ -2,7 +2,12 @@
 
 // --- Resto -----------------------------------------------------------------
 
-document.getElementById("filter").addEventListener("input", dibujarTabla);
+// El buscador redibuja la lista cuando se deja de escribir un momento, no con cada letra.
+let esperaBuscador = null;
+document.getElementById("filter").addEventListener("input", () => {
+  clearTimeout(esperaBuscador);
+  esperaBuscador = setTimeout(dibujarTabla, 150);
+});
 for (const chip of document.querySelectorAll("#status-filter .chip")) {
   chip.addEventListener("click", () => {
     filtroEstado = chip.dataset.estado;

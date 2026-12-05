@@ -14,18 +14,45 @@ export async function onRequestGet({ request, env }) {
   if (error) return error;
   const inviteId = couple.invite_id;
 
-  // Todos los invitados de la lista, con su respuesta si ya la enviaron.
-  const { results: rows } = await env.DB
-    .prepare(
-      `SELECT g.*,
-              r.attending, r.guests_count, r.dietary, r.message, r.created_at
-       FROM guests g
-       LEFT JOIN rsvps r ON r.guest_id = g.id
-       WHERE g.invite_id = ?
-       ORDER BY g.name COLLATE NOCASE`
-    )
-    .bind(inviteId)
-    .all();
+  // Todo se pide a la vez (no uno tras otro): así el panel carga más rápido.
+  const [
+    { results: rows },
+    { results: others },
+    tables, // las mesas; null = la migración 009 todavía no se corrió (el panel esconde la sección)
+    families, // las familias; null = la migración 010 todavía no se corrió (el panel esconde esa parte)
+    layout,
+    ages,
+    whatsapp,
+    households,
+  ] = await Promise.all([
+    // Todos los invitados de la lista, con su respuesta si ya la enviaron.
+    env.DB
+      .prepare(
+        `SELECT g.*,
+                r.attending, r.guests_count, r.dietary, r.message, r.created_at
+         FROM guests g
+         LEFT JOIN rsvps r ON r.guest_id = g.id
+         WHERE g.invite_id = ?
+         ORDER BY g.name COLLATE NOCASE`
+      )
+      .bind(inviteId)
+      .all(),
+    // Respuestas que no están enlazadas a ningún invitado de la lista
+    // (por ejemplo, las de prueba). Se muestran aparte para que no se pierdan.
+    env.DB
+      .prepare(
+        `SELECT id, guest_name, attending, guests_count, dietary, message, created_at
+         FROM rsvps WHERE invite_id = ? AND guest_id IS NULL ORDER BY id DESC`
+      )
+      .bind(inviteId)
+      .all(),
+    listTables(env, inviteId),
+    listFamilies(env, inviteId),
+    layoutReady(env),
+    agesReady(env),
+    whatsappReady(env),
+    householdReady(env),
+  ]);
 
   const guests = rows.map((r) => ({
     id: r.id,
@@ -53,22 +80,6 @@ export async function onRequestGet({ request, env }) {
     created_at: r.created_at,
   }));
 
-  // Respuestas que no están enlazadas a ningún invitado de la lista
-  // (por ejemplo, las de prueba). Se muestran aparte para que no se pierdan.
-  const { results: others } = await env.DB
-    .prepare(
-      `SELECT id, guest_name, attending, guests_count, dietary, message, created_at
-       FROM rsvps WHERE invite_id = ? AND guest_id IS NULL ORDER BY id DESC`
-    )
-    .bind(inviteId)
-    .all();
-
-  // Las mesas de la boda; null = la migración 009 todavía no se corrió (el panel esconde la sección).
-  const tables = await listTables(env, inviteId);
-
-  // Las familias de la boda; null = la migración 010 todavía no se corrió (el panel esconde esa parte).
-  const families = await listFamilies(env, inviteId);
-
   return jsonResponse({
     role: auth.role,
     invite_id: inviteId,
@@ -77,13 +88,13 @@ export async function onRequestGet({ request, env }) {
     wedding_date: couple.wedding_date ?? null,
     rsvp_mode: couple.rsvp_mode || "typed",
     seating_ready: tables !== null,
-    layout_ready: tables !== null && (await layoutReady(env)),
+    layout_ready: tables !== null && layout,
     extras_ready: "plan_extras" in couple, // false = la migración 012 todavía no se corrió: el plano no muestra escenario ni novios
     plan_extras: parseExtras(couple.plan_extras),
     tables: tables ?? [],
-    ages_ready: await agesReady(env), // false = la migración 014 todavía no se corrió: el panel esconde niños y bebés
-    whatsapp_ready: await whatsappReady(env), // false = la migración 015 todavía no se corrió: lo enviado se guarda solo en el navegador
-    households_ready: await householdReady(env), // false = la migración 013 todavía no se corrió: el panel esconde el tipo
+    ages_ready: ages, // false = la migración 014 todavía no se corrió: el panel esconde niños y bebés
+    whatsapp_ready: whatsapp, // false = la migración 015 todavía no se corrió: lo enviado se guarda solo en el navegador
+    households_ready: households, // false = la migración 013 todavía no se corrió: el panel esconde el tipo
     families_ready: families !== null,
     families: families ?? [],
     guests,

@@ -163,11 +163,6 @@ function botonWhatsApp(g) {
   return a;
 }
 
-// Antes era un botón aparte; ahora «Recordar» es el mismo botón de WhatsApp. Se deja para no cambiar nombres.
-function botonRecordatorio() {
-  return null;
-}
-
 // Botón "Copiar link": copia el link personal de ese invitado (solo en bodas con link personal).
 function botonCopiarLink(g) {
   if (!conLinkPersonal() || !g.guest_code) return null;

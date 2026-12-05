@@ -124,11 +124,7 @@ function dibujarTabla() {
     const enviar = document.createElement("div");
     enviar.className = "acciones-grupo";
     const wa = botonWhatsApp(g);
-    if (wa) {
-      enviar.appendChild(wa);
-      const recordar = botonRecordatorio(g, wa);
-      if (recordar) enviar.appendChild(recordar);
-    }
+    if (wa) enviar.appendChild(wa);
     const copiarLink = botonCopiarLink(g);
     if (copiarLink) enviar.appendChild(copiarLink);
     const editar = document.createElement("div");

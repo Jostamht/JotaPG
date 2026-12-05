@@ -6,3 +6,8 @@
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
   Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+
+# Las fuentes no cambian nunca: el navegador las guarda un año y no las vuelve a pedir.
+# (Los scripts y el CSS no: después de una actualización podrían mezclarse archivos viejos y nuevos.)
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
