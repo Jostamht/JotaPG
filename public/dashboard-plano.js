@@ -34,6 +34,13 @@ const PLANO_EXTRAS_ALTERNATIVAS = {
   head: [[50, 26], [50, 50], [22, 50], [78, 50], [50, 74], [22, 74], [78, 74]],
 };
 
+// El plano es una hoja carta acostada (11 x 8.5 pulgadas a 96 px por pulgada): siempre mide lo mismo por dentro y se
+// achica o agranda entero para entrar en la pantalla o en la hoja impresa. Así se ve igual en el celular, en la computadora
+// y en papel. En pantallas angostas no baja de PLANO_ESCALA_MINIMA: el plano se corre de costado con el dedo.
+const PLANO_ANCHO = 1056;
+const PLANO_ALTO = 816;
+const PLANO_ESCALA_MINIMA = 0.5;
+
 function limitar(n, minimo, maximo) {
   return Math.min(maximo, Math.max(minimo, n));
 }
@@ -218,7 +225,7 @@ function margenesDe(elemento, caja) {
   const angulo = ((parseFloat(elemento.style.getPropertyValue("--giro")) || 0) * Math.PI) / 180;
   const ancho = Math.abs(w * Math.cos(angulo)) + Math.abs(h * Math.sin(angulo));
   const alto = Math.abs(w * Math.sin(angulo)) + Math.abs(h * Math.cos(angulo));
-  return { x: Math.min(50, (ancho / 2 / caja.width) * 100 + 1), y: Math.min(50, (alto / 2 / caja.height) * 100 + 1) };
+  return { x: Math.min(50, (ancho / 2 / PLANO_ANCHO) * 100 + 1), y: Math.min(50, (alto / 2 / PLANO_ALTO) * 100 + 1) };
 }
 
 // Si al crecer o girar algo se sale del plano, se acomoda adentro.
@@ -376,7 +383,7 @@ function dibujarMenu() {
     menu.className = "plan-menu";
     menu.setAttribute("role", "toolbar");
     menu.addEventListener("pointerdown", (e) => e.stopPropagation());
-    suelo.appendChild(menu);
+    document.getElementById("plan-marco").appendChild(menu);
   }
   const clave = planoElegida;
   const mesa = esMesa(clave) ? mesas.find((m) => m.id === clave) : null;
@@ -412,13 +419,16 @@ function colocarMenu() {
   const menu = document.getElementById("plan-menu");
   const elemento = planoElegida === null ? null : elementoDelPlano(planoElegida);
   if (!menu || !elemento) return;
-  const suelo = document.getElementById("plan-floor");
-  const caja = suelo.getBoundingClientRect();
+  const caja = document.getElementById("plan-marco").getBoundingClientRect();
   const r = elemento.getBoundingClientRect();
-  const sillas = esMesa(planoElegida) ? 18 : 6;
+  const sillas = (esMesa(planoElegida) ? 18 : 6) * planoEscalaEnPantalla;
   const ancho = menu.offsetWidth;
   const alto = menu.offsetHeight;
-  const izquierda = limitar(r.left + r.width / 2 - caja.left - ancho / 2, 6, Math.max(6, caja.width - ancho - 6));
+  // En el celular el plano puede ser más ancho que la pantalla: el menú se queda en la parte que se ve.
+  const vista = document.querySelector(".plan-scroll").getBoundingClientRect();
+  const desde = Math.max(caja.left, vista.left) - caja.left;
+  const hasta = Math.min(caja.right, vista.right) - caja.left;
+  const izquierda = limitar(r.left + r.width / 2 - caja.left - ancho / 2, desde + 6, Math.max(desde + 6, hasta - ancho - 6));
   let arriba = r.top - caja.top - sillas - alto - 6;
   if (arriba < 6) arriba = Math.min(r.bottom - caja.top + sillas + 6, caja.height - alto - 6);
   menu.style.left = izquierda + "px";
@@ -813,6 +823,27 @@ function rellenarPlano(suelo, interactivo) {
   for (const mesa of mesas) suelo.appendChild(crearMesaDelPlano(mesa, interactivo));
 }
 
+let planoEscalaEnPantalla = 1;
+
+// Achica (o agranda) la hoja del plano para el ancho que hay; el marco toma el tamaño ya achicado.
+function ajustarEscalaDelPlano() {
+  const marco = document.getElementById("plan-marco");
+  const disponible = marco.parentElement.clientWidth;
+  if (!disponible) return;
+  const escala = Math.max(PLANO_ESCALA_MINIMA, Math.min(disponible / PLANO_ANCHO, (window.innerHeight * 0.82) / PLANO_ALTO, 1.3));
+  planoEscalaEnPantalla = escala;
+  document.getElementById("plan-floor").style.setProperty("--escala-plano", String(escala));
+  marco.style.width = PLANO_ANCHO * escala + "px";
+  marco.style.height = PLANO_ALTO * escala + "px";
+  colocarMenu();
+}
+
+document.querySelector(".plan-scroll").addEventListener("scroll", () => colocarMenu(), { passive: true });
+
+window.addEventListener("resize", () => {
+  if (!document.getElementById("plan-box").hidden) ajustarEscalaDelPlano();
+});
+
 function dibujarPlano() {
   const caja = document.getElementById("plan-box");
   caja.hidden = !(mesasListas && planoListo && mesas.length > 0);
@@ -827,6 +858,7 @@ function dibujarPlano() {
   if (!esMesa(planoElegida) && !planoExtrasListos) planoElegida = null;
 
   const sueloPlano = document.getElementById("plan-floor");
+  ajustarEscalaDelPlano();
   rellenarPlano(sueloPlano, true);
   // En una pantalla más chica algo grande o girado puede quedar medio afuera: se acomoda adentro (sin guardar).
   if (sueloPlano.getBoundingClientRect().width) {
@@ -851,42 +883,17 @@ function terminarImpresion() {
   }
 }
 
-// La hoja tiene que verse igual que la pantalla: el plano impreso tiene el mismo ancho y alto (en px) que el de la pantalla
-// y cada cosa el mismo tamaño que tiene ahí (también si se imprime desde el celular, que usa otras medidas);
-// después todo se achica (o agranda) junto para que entre en la hoja.
+// En la hoja va la misma hoja del plano que en pantalla, achicada entera para que entre con el título y la leyenda.
 const PLANO_HOJA_ANCHO = 960; // 10 pulgadas: carta acostada menos los márgenes
-const PLANO_HOJA_ALTO = 600; // 7.5 pulgadas menos el título y la leyenda
+const PLANO_HOJA_ALTO = 620; // 7.5 pulgadas menos el título y la leyenda
 
-function copiarMedidasDePantalla(suelo) {
-  const pantalla = document.getElementById("plan-floor");
-  const ancho = pantalla.clientWidth;
-  const alto = pantalla.clientHeight;
-  if (!ancho || !alto) {
-    // Sin plano a la vista: llena el ancho de la hoja.
-    suelo.style.width = "100%";
-    suelo.style.aspectRatio = "16 / 10";
-    return suelo;
-  }
-  suelo.style.width = ancho + "px";
-  suelo.style.height = alto + "px";
-  for (const el of suelo.querySelectorAll(".plan-mesa, .plan-extra")) {
-    const igual = el.dataset.id ? pantalla.querySelector('.plan-mesa[data-id="' + el.dataset.id + '"]') : pantalla.querySelector('.plan-extra[data-extra="' + el.dataset.extra + '"]');
-    if (!igual) continue;
-    el.style.width = igual.offsetWidth + "px";
-    el.style.height = igual.offsetHeight + "px";
-    if (el.dataset.extra === "door") el.dataset.pared = igual.dataset.pared;
-    const estilo = getComputedStyle(igual);
-    for (const variable of ["--silla", "--silla-sep"]) {
-      const valor = estilo.getPropertyValue(variable).trim();
-      if (valor) el.style.setProperty(variable, valor);
-    }
-  }
-  const escala = Math.min(PLANO_HOJA_ANCHO / ancho, PLANO_HOJA_ALTO / alto);
-  suelo.style.transform = "scale(" + escala + ")";
+function enMarcoParaLaHoja(suelo) {
+  const escala = Math.min(PLANO_HOJA_ANCHO / PLANO_ANCHO, PLANO_HOJA_ALTO / PLANO_ALTO);
+  suelo.style.setProperty("--escala-plano", String(escala));
   const marco = document.createElement("div");
-  marco.className = "plan-print-marco";
-  marco.style.width = ancho * escala + "px";
-  marco.style.height = alto * escala + "px";
+  marco.className = "plan-marco";
+  marco.style.width = PLANO_ANCHO * escala + "px";
+  marco.style.height = PLANO_ALTO * escala + "px";
   marco.appendChild(suelo);
   return marco;
 }
@@ -905,7 +912,7 @@ function prepararImpresion() {
   rellenarPlano(suelo, false);
   const leyenda = document.getElementById("plan-legend").cloneNode(true);
   leyenda.removeAttribute("id");
-  hoja.append(titulo, subtitulo, copiarMedidasDePantalla(suelo), leyenda);
+  hoja.append(titulo, subtitulo, enMarcoParaLaHoja(suelo), leyenda);
   document.body.appendChild(hoja);
   document.documentElement.classList.add("imprimir-plano");
 

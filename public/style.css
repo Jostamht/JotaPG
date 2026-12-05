@@ -792,10 +792,13 @@ html.theme-fade *::after {
 .plan-box h2 { margin: 0 0 2px; }
 .plan-cabeza { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px 16px; }
 .plan-cabeza p { margin: 0; font-size: 0.9rem; }
+/* La hoja del plano mide siempre 1056 x 816 px (carta acostada) y se escala entera con --escala-plano (JS). */
+.plan-scroll { margin: 14px 0 10px; overflow-x: auto; overflow-y: hidden; }
+.plan-marco { position: relative; margin: 0 auto; }
 .plan-floor {
-  position: relative; width: 100%; max-width: calc(82vh * 1.6); aspect-ratio: 16 / 10; margin: 14px auto 10px; overflow: hidden;
-  border: 1px solid var(--plano-borde); border-color: color-mix(in srgb, var(--plano-borde) 40%, transparent); border-radius: 14px;
-  background-color: var(--plano-fondo); background-image: radial-gradient(circle, color-mix(in srgb, var(--plano-borde) 20%, transparent) 1px, transparent 1.6px); background-size: 24px 24px;
+  position: absolute; left: 0; top: 0; width: 1056px; height: 816px; overflow: hidden; transform: scale(var(--escala-plano, 1)); transform-origin: 0 0;
+  border: 2px solid var(--plano-borde); border-color: color-mix(in srgb, var(--plano-borde) 40%, transparent); border-radius: 18px;
+  background-color: var(--plano-fondo); background-image: radial-gradient(circle, color-mix(in srgb, var(--plano-borde) 20%, transparent) 1.2px, transparent 2px); background-size: 32px 32px;
 }
 .plan-floor.con-eleccion { touch-action: none; } /* con algo elegido, dos dedos cambian su tamaño en vez de hacer zoom */
 .plan-mesa {
@@ -835,8 +838,8 @@ html.theme-fade *::after {
 /* Lo elegido: borde punteado, encima de lo demás, y su esquina para estirar */
 .plan-mesa.elegida, .plan-extra.elegida { z-index: 3; outline: 2px dashed var(--violeta); outline-offset: 5px; }
 .plan-mesa.elegida { outline-offset: calc(var(--silla) + var(--silla-sep) + 3px); }
-.plan-asa { display: none; position: absolute; left: calc(100% + 5px); top: calc(100% + 5px); width: 18px; height: 18px; transform: translate(-50%, -50%); border: 2px solid var(--plano-fondo); border-radius: 50%; background: var(--violeta); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3); cursor: nwse-resize; touch-action: none; }
-.plan-asa::before { content: ""; position: absolute; inset: -12px; } /* más fácil de agarrar con el dedo */
+.plan-asa { display: none; position: absolute; left: calc(100% + 5px); top: calc(100% + 5px); width: calc(18px / var(--escala-plano, 1)); height: calc(18px / var(--escala-plano, 1)); transform: translate(-50%, -50%); border: 2px solid var(--plano-fondo); border-radius: 50%; background: var(--violeta); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3); cursor: nwse-resize; touch-action: none; }
+.plan-asa::before { content: ""; position: absolute; inset: calc(-12px / var(--escala-plano, 1)); } /* más fácil de agarrar con el dedo */
 .plan-mesa .plan-asa { left: calc(100% + var(--silla) + var(--silla-sep) + 3px); top: calc(100% + var(--silla) + var(--silla-sep) + 3px); }
 .plan-mesa:not(.larga) .plan-asa { left: calc(50% + (50% + var(--silla) + var(--silla-sep) + 3px) * 0.707); top: calc(50% + (50% + var(--silla) + var(--silla-sep) + 3px) * 0.707); }
 .elegida > .plan-asa { display: block; }
@@ -859,15 +862,6 @@ html.theme-fade *::after {
 .plan-detail h4 { margin: 0 0 6px; font-size: 1rem; }
 .plan-detail .muted { margin: 0; font-size: 0.9rem; }
 @media (min-width: 700px) { .plan-detail .seat-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 24px; } }
-@media (max-width: 600px) {
-  .plan-floor { aspect-ratio: 3 / 4; }
-  .plan-mesa { --mesa: 64px; --silla: 9px; --silla-sep: 3px; }
-  .plan-escenario { --ancho: 124px; --alto: 42px; }
-  .plan-novios { --ancho: 120px; --alto: 44px; }
-  .plan-pista { --ancho: 110px; --alto: 84px; }
-  .plan-entrada { width: 150px; height: 34px; }
-  .plan-entrada[data-pared="izquierda"], .plan-entrada[data-pared="derecha"] { width: 34px; height: 150px; }
-}
 
 /* Hoja impresa del plano (carta horizontal). Siempre en colores claros, aunque el sitio esté en modo oscuro. */
 .plan-print { display: none; }
@@ -886,9 +880,9 @@ html.theme-fade *::after {
   }
   .plan-print h1 { margin: 0; font-size: 18pt; line-height: 1.3; }
   .plan-print p { margin: 0 0 8pt; color: var(--gris); font-size: 10pt; line-height: 1.4; }
-  /* El plano lleva el ancho, el alto y los tamaños de la pantalla (JS los copia) y se escala entero para entrar en la hoja. */
-  .plan-print-marco { margin: 0 auto; overflow: hidden; }
-  .plan-print .plan-floor { max-width: none; aspect-ratio: auto; margin: 0; border: 2px solid var(--plano-borde); background-image: none; transform-origin: 0 0; }
+  /* La misma hoja del plano que en pantalla, escalada entera para entrar en la hoja (JS pone --escala-plano). */
+  .plan-print .plan-marco { overflow: hidden; }
+  .plan-print .plan-floor { position: relative; border-color: var(--plano-borde); background-image: none; }
   .plan-print .plan-mesa { box-shadow: none; }
   .plan-print .plan-extra { box-shadow: none; }
   .plan-print .plan-extra .plan-nombre { max-width: none; }
