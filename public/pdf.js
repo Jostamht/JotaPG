@@ -1,7 +1,9 @@
 // Arma un archivo PDF (una tabla que se parte en hojas) en el navegador, sin librerías; no se manda nada al servidor.
 // Igual que xlsx.js arma el .xlsx a mano: aquí se escribe el PDF a mano (letra Helvetica, hoja carta horizontal).
-//   window.crearPdf({ titulo, lineas: [texto, ...], columnas: [{ texto, peso }], filas: [[celda, ...]], pie }) -> Blob
+//   window.crearPdf({ titulo, lineas: [texto, ...], columnas: [{ texto, peso, centro }], filas, pie, colorTitulo, fondoEncabezado }) -> Blob
 // "peso" es el ancho relativo de cada columna. El encabezado de la tabla se repite en cada hoja y abajo va "Página 1 de N".
+// Una fila es [celda, ...] o { celdas: [...], fondo, linea }; una celda es un texto o { v, fondo, color, negrita }.
+// Los colores van como "RRGGBB" (fondo de la fila o la celda, color de las letras, color de la línea de abajo).
 (function () {
   const ANCHO = 792; // carta horizontal, en puntos (1 pulgada = 72)
   const ALTO = 612;
@@ -83,11 +85,18 @@
 
   const n2 = (n) => n.toFixed(2);
 
-  function texto(x, y, tam, negrita, contenido, gris) {
-    return `BT ${gris ? "0.42 g" : "0 g"} /${negrita ? "F2" : "F1"} ${tam} Tf ${n2(x)} ${n2(y)} Td ${hex(contenido)} Tj ET\n`;
+  // "RRGGBB" -> "r g b" (de 0 a 1), como lo pide el PDF.
+  const rgb = (h) => [0, 2, 4].map((i) => (parseInt(h.slice(i, i + 2), 16) / 255).toFixed(3)).join(" ");
+
+  // color: "RRGGBB", o true para gris, o nada para negro.
+  function texto(x, y, tam, negrita, contenido, color) {
+    const tinta = typeof color === "string" ? rgb(color) + " rg" : color ? "0.42 g" : "0 g";
+    return `BT ${tinta} /${negrita ? "F2" : "F1"} ${tam} Tf ${n2(x)} ${n2(y)} Td ${hex(contenido)} Tj ET\n`;
   }
 
-  window.crearPdf = function crearPdf({ titulo, lineas = [], columnas, filas, pie = "" }) {
+  const rectangulo = (x, y, w, h, color) => `${rgb(color)} rg ${n2(x)} ${n2(y)} ${n2(w)} ${n2(h)} re f\n`;
+
+  window.crearPdf = function crearPdf({ titulo, lineas = [], columnas, filas, pie = "", colorTitulo, fondoEncabezado }) {
     const util = ANCHO - 2 * MARGEN;
     const total = columnas.reduce((suma, c) => suma + c.peso, 0);
     const cols = columnas.map((c) => ({ ...c, ancho: (util * c.peso) / total }));
@@ -98,10 +107,13 @@
     function dibujarEncabezado() {
       const celdas = cols.map((c) => partir(c.texto, c.ancho - 2 * RELLENO_X, TAM, true));
       const alto = Math.max(...celdas.map((r) => r.length)) * INTERLINEA + 2 * RELLENO_Y;
-      hoja.push(`0.92 g ${n2(MARGEN)} ${n2(y - alto)} ${n2(util)} ${n2(alto)} re f\n`);
+      hoja.push(rectangulo(MARGEN, y - alto, util, alto, fondoEncabezado || "EBEBEB"));
       let x = MARGEN;
       cols.forEach((c, i) => {
-        celdas[i].forEach((r, k) => hoja.push(texto(x + RELLENO_X, y - RELLENO_Y - TAM - k * INTERLINEA, TAM, true, r)));
+        celdas[i].forEach((r, k) => {
+          const izquierda = c.centro ? x + (c.ancho - ancho(r, TAM, true)) / 2 : x + RELLENO_X;
+          hoja.push(texto(izquierda, y - RELLENO_Y - TAM - k * INTERLINEA, TAM, true, r, fondoEncabezado ? "FFFFFF" : undefined));
+        });
         x += c.ancho;
       });
       hoja.push(`0.55 G 0.8 w ${n2(MARGEN)} ${n2(y - alto)} m ${n2(MARGEN + util)} ${n2(y - alto)} l S\n`);
@@ -113,7 +125,7 @@
       paginas.push(hoja);
       y = ALTO - MARGEN;
       if (primera) {
-        hoja.push(texto(MARGEN, y - 16, 16, true, titulo));
+        hoja.push(texto(MARGEN, y - 16, 16, true, titulo, colorTitulo));
         y -= 24;
         for (const linea of lineas) {
           hoja.push(texto(MARGEN, y - 10, 10, false, linea, true));
@@ -126,15 +138,26 @@
 
     nuevaHoja(true);
     for (const fila of filas) {
-      const celdas = cols.map((c, i) => partir(fila[i], c.ancho - 2 * RELLENO_X, TAM, false));
+      const { celdas: valores, fondo, linea } = Array.isArray(fila) ? { celdas: fila } : fila;
+      const celdasConEstilo = cols.map((_, i) => {
+        const v = valores[i];
+        return v !== null && typeof v === "object" ? v : { v };
+      });
+      const celdas = cols.map((c, i) => partir(celdasConEstilo[i].v, c.ancho - 2 * RELLENO_X, TAM, celdasConEstilo[i].negrita));
       const alto = Math.max(...celdas.map((r) => r.length)) * INTERLINEA + 2 * RELLENO_Y;
       if (y - alto < MARGEN + 6) nuevaHoja(false);
+      if (fondo) hoja.push(rectangulo(MARGEN, y - alto, util, alto, fondo));
       let x = MARGEN;
       cols.forEach((c, i) => {
-        celdas[i].forEach((r, k) => hoja.push(texto(x + RELLENO_X, y - RELLENO_Y - TAM - k * INTERLINEA, TAM, false, r)));
+        const e = celdasConEstilo[i];
+        if (e.fondo) hoja.push(rectangulo(x, y - alto, c.ancho, alto, e.fondo));
+        celdas[i].forEach((r, k) => {
+          const izquierda = c.centro ? x + (c.ancho - ancho(r, TAM, e.negrita)) / 2 : x + RELLENO_X;
+          hoja.push(texto(izquierda, y - RELLENO_Y - TAM - k * INTERLINEA, TAM, e.negrita, r, e.color));
+        });
         x += c.ancho;
       });
-      hoja.push(`0.85 G 0.5 w ${n2(MARGEN)} ${n2(y - alto)} m ${n2(MARGEN + util)} ${n2(y - alto)} l S\n`);
+      hoja.push(`${linea ? rgb(linea) + " RG 1 w" : "0.85 G 0.5 w"} ${n2(MARGEN)} ${n2(y - alto)} m ${n2(MARGEN + util)} ${n2(y - alto)} l S\n`);
       y -= alto;
     }
 

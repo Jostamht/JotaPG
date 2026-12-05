@@ -1,43 +1,57 @@
 // Panel: descargar la lista de invitados en PDF, lista para imprimir (hoja carta horizontal).
 
 // Arma el PDF con TODOS los invitados, no solo los que se ven en la búsqueda. Lo escribe public/pdf.js en el navegador.
+// Igual que el Excel (dashboard-excel.js, de donde salen los colores y el orden): ordenado por mesa, cada fila con un
+// fondo suave del color de su mesa, la celda de la mesa en su color fuerte y el estado en verde, rojo o gris.
 function descargarListaPdf() {
-  // Las columnas "Familia" y "Mesa" solo van si sus migraciones (010 y 009) ya se corrieron.
+  // Las columnas "Mesa", "Tipo" y "Familia" solo van si sus migraciones (009, 013 y 010) ya se corrieron.
   const columnas = [
-    { texto: "Invitado", peso: 24 },
-    { texto: "Celular", peso: 14 },
-    { texto: "Invitados", peso: 6 },
-    { texto: "Estado", peso: 11 },
-    { texto: "Personas que vienen", peso: 11 },
-    ...(familiasListas ? [{ texto: "Familia", peso: 15 }] : []),
-    ...(mesasListas ? [{ texto: "Mesa", peso: 12 }] : []),
-    { texto: "Mensaje", peso: 30 },
+    ...(mesasListas ? [{ texto: "Mesa", peso: 10 }] : []),
+    { texto: "Invitado", peso: 19 },
+    { texto: "Celular", peso: 12 },
+    { texto: "Invitados", peso: 9, centro: true },
+    { texto: "Estado", peso: 13, centro: true },
+    { texto: "Personas que vienen", peso: 9, centro: true },
+    ...(hogaresListos ? [{ texto: "Tipo", peso: 8 }] : []),
+    ...(familiasListas ? [{ texto: "Familia", peso: 14 }] : []),
+    { texto: "Mensaje", peso: 25 },
   ];
-  const filas = invitados.map((g) => [
-    g.name,
-    g.phone || "",
-    String(g.passes),
-    ESTADOS[g.status],
-    String(g.status === "confirmed" ? g.guests_count : 0),
-    ...(familiasListas ? [nombreDeFamilia(g.family_id)] : []),
-    ...(mesasListas ? [nombreDeMesa(g.table_id)] : []),
-    g.message || "",
-  ]);
 
-  const confirmados = invitados.filter((g) => g.status === "confirmed");
-  const personas = confirmados.reduce((suma, g) => suma + g.guests_count, 0);
-  const pendientes = invitados.filter((g) => g.status === "pending").length;
-  const noVienen = invitados.filter((g) => g.status === "declined").length;
-  const resumen = [
-    `${plural(invitados.length, "invitado", "invitados")} · ${plural(confirmados.length, "confirmó", "confirmaron")} (${plural(personas, "persona", "personas")}) · ${plural(pendientes, "pendiente", "pendientes")} · ${plural(noVienen, "no viene", "no vienen")}`,
-  ];
+  const filas = [];
+  for (const { mesa, invitados: lista } of invitadosPorMesa()) {
+    const color = mesa ? colorExcelDeMesa(mesa.id) : null;
+    lista.forEach((g, i) => {
+      const estado = EXCEL.estados[g.status];
+      const valores = {
+        Mesa: mesa
+          ? { v: mesa.name, fondo: color, color: letraSobre(color), negrita: true }
+          : { v: "Sin mesa", fondo: EXCEL.sinMesa, color: EXCEL.gris },
+        Invitado: { v: g.name, negrita: true },
+        Celular: g.phone || "",
+        Invitados: String(g.passes),
+        Estado: { v: ESTADOS[g.status], fondo: estado.fondo, color: estado.color, negrita: true },
+        "Personas que vienen": String(g.status === "confirmed" ? g.guests_count : 0),
+        Tipo: TIPOS[g.household] || "",
+        Familia: familiasListas ? nombreDeFamilia(g.family_id) : "",
+        Mensaje: g.message || "",
+      };
+      filas.push({
+        celdas: columnas.map((c) => valores[c.texto]),
+        fondo: color ? aclarar(color, 0.16) : undefined,
+        // La última fila de cada mesa lleva una línea de su color, para separar las mesas.
+        linea: i === lista.length - 1 ? color || "BBBBBB" : undefined,
+      });
+    });
+  }
 
   const archivo = window.crearPdf({
     titulo: "Lista de invitados · " + nombresPareja,
-    lineas: resumen,
+    lineas: [resumenDeLaLista()],
     columnas,
     filas,
     pie: nombresPareja + " · " + new Date().toLocaleDateString("es"),
+    colorTitulo: EXCEL.violeta,
+    fondoEncabezado: EXCEL.violeta,
   });
 
   const enlace = document.createElement("a");
