@@ -1,10 +1,11 @@
-// Arma un archivo de Excel (.xlsx) de una sola hoja, sin librerías de afuera.
+// Arma un archivo de Excel (.xlsx), sin librerías de afuera.
 // Un .xlsx es un ZIP con unos cuantos archivos XML adentro; aquí se escribe ese ZIP "sin comprimir".
 //
-// crearXlsx({ hoja: "Invitados", anchos: [28, 16, ...], filas: [[...], ...] }) -> Blob
+// crearXlsx({ hoja: "Invitados", anchos: [28, 16, ...], filas: [[...], ...] }) -> Blob: una hoja simple.
+// crearXlsx({ hojas: [{ nombre, anchos, filas, ... }] }) -> Blob: varias hojas, cada celda con sus colores (ver hojaXml).
 // leerXlsx(arrayBuffer) -> Promise<[{ fila, celdas: [texto, ...] }, ...]>: lee la primera hoja de un .xlsx
 // (de Excel, Google Sheets o Numbers). "fila" es el número de fila de la hoja, para poder decir dónde hay un error.
-// La primera fila es el encabezado (negrita, con color y fija al desplazarse). Un número se guarda
+// En la forma simple la primera fila es el encabezado (negrita, con color y fija al desplazarse). Un número se guarda
 // como número; cualquier otra cosa, como texto (los textos nunca se leen como fórmula).
 
 (function () {
@@ -106,38 +107,159 @@
   const NS_REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
   const NS_PAQUETE = "http://schemas.openxmlformats.org/package/2006/relationships";
 
-  function celda(valor, columna, fila, estilo) {
-    const ref = letraDeColumna(columna) + fila;
-    if (valor === null || valor === undefined || valor === "") return "";
-    if (typeof valor === "number" && Number.isFinite(valor)) return `<c r="${ref}" s="${estilo}"><v>${valor}</v></c>`;
-    return `<c r="${ref}" s="${estilo}" t="inlineStr"><is><t xml:space="preserve">${escapar(valor)}</t></is></c>`;
+  // --- Estilos -----------------------------------------------------------------
+  // Un estilo de celda es un objeto con lo que haga falta:
+  //   { negrita, tamano, color: "RRGGBB", fondo: "RRGGBB", envolver, horizontal: "center", vertical: "center",
+  //     borde: "RRGGBB" (línea fina abajo) }
+  // Cada estilo distinto se guarda una sola vez en styles.xml y las celdas lo nombran por su número.
+  function crearEstilos() {
+    const fuentes = ['<font><sz val="11"/><name val="Calibri"/></font>'];
+    const rellenos = ['<fill><patternFill patternType="none"/></fill>', '<fill><patternFill patternType="gray125"/></fill>'];
+    const bordes = ["<border><left/><right/><top/><bottom/><diagonal/></border>"];
+    const formatos = ['<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'];
+    const vistos = new Map([["{}", 0]]);
+    const indice = (lista, xmlParte) => {
+      const i = lista.indexOf(xmlParte);
+      if (i >= 0) return i;
+      lista.push(xmlParte);
+      return lista.length - 1;
+    };
+    function numero(e) {
+      if (!e) return 0;
+      const clave = JSON.stringify(e, Object.keys(e).sort());
+      if (vistos.has(clave)) return vistos.get(clave);
+      const fuente = indice(
+        fuentes,
+        `<font>${e.negrita ? "<b/>" : ""}<sz val="${e.tamano || 11}"/>${e.color ? `<color rgb="FF${e.color}"/>` : ""}<name val="Calibri"/></font>`
+      );
+      const relleno = e.fondo
+        ? indice(rellenos, `<fill><patternFill patternType="solid"><fgColor rgb="FF${e.fondo}"/><bgColor indexed="64"/></patternFill></fill>`)
+        : 0;
+      const borde = e.borde
+        ? indice(bordes, `<border><left/><right/><top/><bottom style="thin"><color rgb="FF${e.borde}"/></bottom><diagonal/></border>`)
+        : 0;
+      const alineado = e.envolver || e.horizontal || e.vertical;
+      const xf =
+        `<xf numFmtId="0" fontId="${fuente}" fillId="${relleno}" borderId="${borde}" xfId="0"` +
+        (fuente ? ' applyFont="1"' : "") +
+        (relleno ? ' applyFill="1"' : "") +
+        (borde ? ' applyBorder="1"' : "") +
+        (alineado
+          ? ` applyAlignment="1"><alignment${e.horizontal ? ` horizontal="${e.horizontal}"` : ""} vertical="${e.vertical || "center"}"${e.envolver ? ' wrapText="1"' : ""}/></xf>`
+          : "/>");
+      formatos.push(xf);
+      vistos.set(clave, formatos.length - 1);
+      return formatos.length - 1;
+    }
+    function xmlEstilos() {
+      return (
+        XML +
+        `<styleSheet xmlns="${NS}">` +
+        `<fonts count="${fuentes.length}">${fuentes.join("")}</fonts>` +
+        `<fills count="${rellenos.length}">${rellenos.join("")}</fills>` +
+        `<borders count="${bordes.length}">${bordes.join("")}</borders>` +
+        `<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>` +
+        `<cellXfs count="${formatos.length}">${formatos.join("")}</cellXfs>` +
+        `<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>` +
+        `</styleSheet>`
+      );
+    }
+    return { numero, xmlEstilos };
   }
 
-  function crearXlsx({ hoja, anchos, filas }) {
-    const columnas = filas[0].length;
-    const ultima = letraDeColumna(columnas - 1) + filas.length;
+  // Una celda puede ser un valor suelto o { v: valor, e: estilo }. Una celda vacía con estilo igual se escribe
+  // (así el color de fondo de la fila no queda cortado).
+  function celda(valor, columna, fila, estilo) {
+    const ref = letraDeColumna(columna) + fila;
+    const s = estilo ? ` s="${estilo}"` : "";
+    if (valor === null || valor === undefined || valor === "") return estilo ? `<c r="${ref}"${s}/>` : "";
+    if (typeof valor === "number" && Number.isFinite(valor)) return `<c r="${ref}"${s}><v>${valor}</v></c>`;
+    return `<c r="${ref}"${s} t="inlineStr"><is><t xml:space="preserve">${escapar(valor)}</t></is></c>`;
+  }
 
-    const cuerpo = filas
+  // Nombre de hoja para una fórmula o un rango: entre comillas simples.
+  const refHoja = (nombre) => "'" + String(nombre).replace(/'/g, "''") + "'";
+
+  // Una hoja: { nombre, anchos, filas, encabezado (número de la fila de títulos, desde 0; filtro y fija al desplazarse),
+  //   unir: ["A1:F1", ...], altos: { numeroDeFila: alto }, acostada (hoja carta horizontal al imprimir) }
+  function hojaXml(h, estilos) {
+    const columnas = Math.max(...h.filas.map((f) => f.length), h.anchos.length);
+    const ultimaCol = letraDeColumna(columnas - 1);
+    const altos = h.altos || {};
+    const cuerpo = h.filas
       .map((fila, i) => {
         const n = i + 1;
-        // estilo 1 = encabezado; estilo 2 = texto que se ajusta a la celda; 0 = normal
-        const celdas = fila.map((v, c) => celda(v, c, n, i === 0 ? 1 : c === columnas - 1 ? 2 : 0)).join("");
-        return `<row r="${n}">${celdas}</row>`;
+        const celdas = fila
+          .map((c, col) => {
+            const conEstilo = c !== null && typeof c === "object";
+            return celda(conEstilo ? c.v : c, col, n, conEstilo ? estilos.numero(c.e) : 0);
+          })
+          .join("");
+        const alto = altos[i] ? ` ht="${altos[i]}" customHeight="1"` : "";
+        return `<row r="${n}"${alto}>${celdas}</row>`;
       })
       .join("");
-
-    const columnasXml = anchos
+    const columnasXml = h.anchos
       .map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`)
       .join("");
-
-    const hojaXml =
+    const enc = h.encabezado;
+    const fija =
+      enc === undefined
+        ? ""
+        : `<pane ySplit="${enc + 1}" topLeftCell="A${enc + 2}" activePane="bottomLeft" state="frozen"/>`;
+    const unir = h.unir && h.unir.length
+      ? `<mergeCells count="${h.unir.length}">${h.unir.map((r) => `<mergeCell ref="${r}"/>`).join("")}</mergeCells>`
+      : "";
+    return (
       XML +
-      `<worksheet xmlns="${NS}">` +
-      `<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>` +
+      `<worksheet xmlns="${NS}" xmlns:r="${NS_REL}">` +
+      `<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>` +
+      `<sheetViews><sheetView workbookViewId="0" showGridLines="${h.sinLineas ? 0 : 1}">${fija}</sheetView></sheetViews>` +
       `<cols>${columnasXml}</cols>` +
       `<sheetData>${cuerpo}</sheetData>` +
-      `<autoFilter ref="A1:${ultima}"/>` +
-      `</worksheet>`;
+      (enc === undefined ? "" : `<autoFilter ref="A${enc + 1}:${ultimaCol}${h.filas.length}"/>`) +
+      unir +
+      `<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/>` +
+      `<pageSetup orientation="${h.acostada ? "landscape" : "portrait"}" paperSize="1" fitToWidth="1" fitToHeight="0"/>` +
+      `</worksheet>`
+    );
+  }
+
+  // crearXlsx({ hoja, anchos, filas }): una hoja, con la primera fila de títulos (así lo usa la plantilla).
+  // crearXlsx({ hojas: [hoja, ...] }): varias hojas, con el formato que traiga cada celda (ver hojaXml).
+  function crearXlsx(opciones) {
+    let hojas = opciones.hojas;
+    if (!hojas) {
+      // Forma simple: encabezado en violeta claro y la última columna con texto que se ajusta a la celda.
+      const { hoja, anchos, filas } = opciones;
+      const ultima = filas[0].length - 1;
+      hojas = [
+        {
+          nombre: hoja,
+          anchos,
+          encabezado: 0,
+          filas: filas.map((fila, i) =>
+            fila.map((v, c) =>
+              i === 0 ? { v, e: { negrita: true, fondo: "EDE9FE" } } : c === ultima ? { v, e: { envolver: true, vertical: "top" } } : v
+            )
+          ),
+        },
+      ];
+    }
+    const estilos = crearEstilos();
+    const hojasXml = hojas.map((h) => hojaXml(h, estilos)); // primero las hojas: así ya se juntaron todos los estilos
+
+    const nombresDefinidos = hojas
+      .flatMap((h, i) => {
+        if (h.encabezado === undefined) return [];
+        const columnas = Math.max(...h.filas.map((f) => f.length), h.anchos.length);
+        const fila = h.encabezado + 1;
+        return [
+          `<definedName name="_xlnm._FilterDatabase" localSheetId="${i}" hidden="1">${escapar(refHoja(h.nombre))}!$A$${fila}:$${letraDeColumna(columnas - 1)}$${h.filas.length}</definedName>`,
+          `<definedName name="_xlnm.Print_Titles" localSheetId="${i}">${escapar(refHoja(h.nombre))}!$${fila}:$${fila}</definedName>`,
+        ];
+      })
+      .join("");
 
     const archivos = [
       [
@@ -147,7 +269,9 @@
           `<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>` +
           `<Default Extension="xml" ContentType="application/xml"/>` +
           `<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>` +
-          `<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>` +
+          hojas
+            .map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`)
+            .join("") +
           `<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>` +
           `</Types>`,
       ],
@@ -162,43 +286,25 @@
         "xl/workbook.xml",
         XML +
           `<workbook xmlns="${NS}" xmlns:r="${NS_REL}">` +
-          `<sheets><sheet name="${escapar(hoja)}" sheetId="1" r:id="rId1"/></sheets>` +
-          `<definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">${escapar(hoja)}!$A$1:$${letraDeColumna(columnas - 1)}$${filas.length}</definedName></definedNames>` +
+          `<sheets>${hojas.map((h, i) => `<sheet name="${escapar(h.nombre)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join("")}</sheets>` +
+          (nombresDefinidos ? `<definedNames>${nombresDefinidos}</definedNames>` : "") +
           `</workbook>`,
       ],
       [
         "xl/_rels/workbook.xml.rels",
         XML +
           `<Relationships xmlns="${NS_PAQUETE}">` +
-          `<Relationship Id="rId1" Type="${NS_REL}/worksheet" Target="worksheets/sheet1.xml"/>` +
-          `<Relationship Id="rId2" Type="${NS_REL}/styles" Target="styles.xml"/>` +
+          hojas.map((_, i) => `<Relationship Id="rId${i + 1}" Type="${NS_REL}/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join("") +
+          `<Relationship Id="rId${hojas.length + 1}" Type="${NS_REL}/styles" Target="styles.xml"/>` +
           `</Relationships>`,
       ],
-      [
-        "xl/styles.xml",
-        XML +
-          `<styleSheet xmlns="${NS}">` +
-          `<fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts>` +
-          `<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>` +
-          `<fill><patternFill patternType="solid"><fgColor rgb="FFEDE9FE"/><bgColor indexed="64"/></patternFill></fill></fills>` +
-          `<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>` +
-          `<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>` +
-          `<cellXfs count="3">` +
-          `<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>` +
-          `<xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/>` +
-          `<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf>` +
-          `</cellXfs>` +
-          `<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>` +
-          `</styleSheet>`,
-      ],
-      ["xl/worksheets/sheet1.xml", hojaXml],
+      ["xl/styles.xml", estilos.xmlEstilos()],
+      ...hojasXml.map((x, i) => [`xl/worksheets/sheet${i + 1}.xml`, x]),
     ];
-
     return new Blob(crearZip(archivos), {
       type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     });
   }
-
 
   // --- Leer un .xlsx -------------------------------------------------------
 
