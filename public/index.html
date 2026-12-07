@@ -177,8 +177,9 @@
       <div class="visor visor-contacto">
         <h2>¿Cuándo es tu boda?</h2>
         <p>Cuéntanos la fecha y te respondemos por WhatsApp.</p>
-        <!-- CAMBIAR: número de WhatsApp de JotaPG (con 591 adelante, sin espacios ni +) -->
-        <a class="boton-lleno" href="https://wa.me/591XXXXXXXX?text=Hola%2C%20quiero%20una%20invitaci%C3%B3n%20web%20para%20nuestra%20boda." target="_blank" rel="noopener">Escribir por WhatsApp</a>
+        <!-- Los botones de WhatsApp toman el número de NUMERO_WHATSAPP en inicio.js; sin número se esconden -->
+        <a class="boton-lleno" data-whatsapp="Hola, quiero una invitación web para nuestra boda." target="_blank" rel="noopener" hidden>Escribir por WhatsApp</a>
+        <p class="whatsapp-pronto">Muy pronto vas a poder escribirnos por WhatsApp.</p>
       </div>
       <p class="contacto-panel">¿Ya tienes tu invitación? <a href="/login">Entra a tu panel</a>.</p>
     </section>

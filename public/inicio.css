@@ -256,6 +256,7 @@
 }
 .visor-contacto h2 { font-size: clamp(2.4rem, 7vw, 5.4rem); }
 .visor-contacto p { margin: 18px auto 32px; color: var(--gris); font-size: 1.1rem; }
+.visor-contacto .whatsapp-pronto { margin: 0; font-weight: 600; color: var(--violeta); }
 .contacto-panel { margin: 28px 0 0; color: var(--gris); }
 .contacto-panel a { color: var(--negro); font-weight: 600; text-underline-offset: 4px; }
 

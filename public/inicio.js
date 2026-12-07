@@ -1,3 +1,20 @@
+// Número de WhatsApp de JotaPG para todos los botones de la portada:
+// con 591 adelante, sin espacios ni +, por ejemplo "59171234567". Vacío = los botones se esconden.
+var NUMERO_WHATSAPP = "";
+
+// Arma el link de cada botón con su propio mensaje (data-whatsapp).
+(function () {
+  var numero = NUMERO_WHATSAPP.replace(/\D/g, "");
+  if (!numero) return;
+  var botones = document.querySelectorAll("[data-whatsapp]");
+  for (var i = 0; i < botones.length; i++) {
+    botones[i].href = "https://wa.me/" + numero + "?text=" + encodeURIComponent(botones[i].getAttribute("data-whatsapp"));
+    botones[i].hidden = false;
+  }
+  var avisos = document.querySelectorAll(".whatsapp-pronto");
+  for (var k = 0; k < avisos.length; k++) avisos[k].hidden = true;
+})();
+
 // Portada: las confirmaciones van llegando una por una en el dibujo del panel.
 // Sin animación (si la persona la tiene desactivada en su aparato) se queda como está en el HTML.
 (function () {
