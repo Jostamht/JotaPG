@@ -67,6 +67,8 @@
   --whatsapp-hover: #168a41;
   --texto-sobre-color: #ffffff; /* letras blancas sobre los botones de color fuerte */
   --sombra-dialogo: 0 20px 60px rgba(0, 0, 0, 0.25);
+  --papel-invitacion: #f2eee9; --tinta-invitacion: #171514; --confirmado: #3f6b4f; /* portada: la invitación de muestra (igual en claro y oscuro) */
+  --banda-fondo: #2d2443; --banda-texto: #f5f2fa; --banda-suave: #c9bfdd; --banda-linea: rgba(255, 255, 255, 0.16); /* portada: franja violeta oscuro */
   color-scheme: light;
 }
 
@@ -107,6 +109,7 @@
   --edad-adulto: #5f8fe6; --edad-nino: #8fb4f2; --edad-bebe: #c6d9fa;
   --codigo-fondo: #0d0d10;
   --sombra-dialogo: 0 20px 60px rgba(0, 0, 0, 0.6), 0 0 0 1px var(--linea);
+  --banda-fondo: #221c31;
   color-scheme: dark;
 }
 
@@ -156,24 +159,6 @@ body {
   max-width: 32em;
 }
 
-/* ---------- Cómo funciona ---------- */
-.steps { padding: 32px 0 64px; border-top: 1px solid var(--linea); }
-.steps h2 { margin: 0 0 24px; font-size: 1.25rem; }
-
-.steps ol { margin: 0; padding-left: 1.25rem; }
-.steps li { margin-bottom: 20px; padding-left: 8px; }
-.steps li::marker { color: var(--violeta); font-weight: 600; }
-.steps strong { display: block; }
-
-/* ---------- Aviso ---------- */
-.soon {
-  padding: 24px;
-  border-left: 3px solid var(--violeta);
-  background: var(--violeta-fondo);
-  color: var(--gris);
-}
-.soon p { margin: 0; }
-
 /* ---------- Pie de página ---------- */
 .footer { padding-top: 64px; padding-bottom: 32px; color: var(--gris); }
 
@@ -214,8 +199,6 @@ h2 { font-size: 1.25rem; }
 table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
 th, td { text-align: left; padding: 10px 12px 10px 0; border-bottom: 1px solid var(--linea); }
 th { color: var(--gris); font-weight: 600; }
-
-.soon button { margin-top: 12px; }
 
 .enter { color: var(--gris); text-decoration: none; font-weight: 600; }
 .enter:hover { color: var(--violeta); }
@@ -664,21 +647,6 @@ a.btn-recordar.sent:hover { background: var(--ambar-hecho-hover); }
 @media (min-width: 601px) {
   .lista-scroll { max-height: 70vh; overflow: auto; }
   .guests thead th { position: sticky; top: 0; z-index: 1; background: var(--blanco); box-shadow: inset 0 -1px 0 var(--linea); }
-}
-
-/* ---------- Portada en computadora ---------- */
-.landing .header, .landing main, .landing .footer { max-width: 1100px; }
-@media (min-width: 800px) {
-  .landing .hero { padding: 120px 0 80px; }
-  .landing .hero p { font-size: 1.3rem; }
-  .landing .steps ol { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; counter-reset: paso; }
-  .landing .steps li {
-    counter-increment: paso; margin: 0; padding: 24px; border: 1px solid var(--linea); border-radius: 12px;
-  }
-  .landing .steps li::before {
-    content: counter(paso); display: grid; place-items: center; width: 32px; height: 32px;
-    margin-bottom: 12px; border-radius: 50%; background: var(--violeta-claro); color: var(--violeta); font-weight: 700;
-  }
 }
 
 /* ---------- Entrada: el formulario como tarjeta ---------- */
