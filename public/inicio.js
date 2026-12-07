@@ -73,30 +73,85 @@ var NUMERO_WHATSAPP = "";
   setTimeout(siguiente, 1200);
 })();
 
-// Carrusel del celular: las flechas mueven una pantalla; se apagan en los extremos.
+// Escenarios de diseños: tres celulares por paquete. El del centro (data-pos 0) se ve entero;
+// tocar un costado, las flechas, las flechas del teclado o deslizar el dedo lo cambian.
 (function () {
-  var carruseles = document.querySelectorAll("[data-carrusel]");
-  Array.prototype.forEach.call(carruseles, function (c) {
+  var quieto = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var finoMouse = window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+  Array.prototype.forEach.call(document.querySelectorAll("[data-carrusel]"), function (c) {
     var pista = c.querySelector(".carrusel-pista");
-    var flechas = c.querySelectorAll(".carrusel-flecha");
-    function paso() {
-      var li = pista.querySelector("li");
-      return li ? li.getBoundingClientRect().width + parseFloat(getComputedStyle(pista).columnGap || 0) : 200;
+    var items = Array.prototype.slice.call(pista.children);
+    var n = items.length;
+    if (!n) return;
+    var centro = 0;
+
+    function poner(nuevo) {
+      centro = (nuevo + n) % n;
+      items.forEach(function (li, i) {
+        var d = i - centro;
+        if (d > n / 2) d -= n;
+        if (d < -n / 2) d += n;
+        li.setAttribute("data-pos", String(d));
+        li.setAttribute("aria-hidden", d === 0 ? "false" : "true");
+        var enlace = li.querySelector("a");
+        if (enlace) enlace.tabIndex = d === 0 ? 0 : -1;
+        if (d !== 0) soltar(li);
+      });
     }
-    function actualizar() {
-      var fin = pista.scrollWidth - pista.clientWidth - 2;
-      flechas[0].disabled = pista.scrollLeft <= 2;
-      flechas[1].disabled = pista.scrollLeft >= fin;
-      c.classList.toggle("sin-flechas", fin <= 2);
+    poner(0);
+
+    var flechas = c.querySelector(".carrusel-flechas");
+    if (flechas) {
+      flechas.hidden = n < 2;
+      Array.prototype.forEach.call(flechas.querySelectorAll(".carrusel-flecha"), function (b) {
+        b.addEventListener("click", function () { poner(centro + parseInt(b.getAttribute("data-dir"), 10)); });
+      });
     }
-    Array.prototype.forEach.call(flechas, function (b) {
-      b.addEventListener("click", function () {
-        pista.scrollBy({ left: paso() * parseInt(b.getAttribute("data-dir"), 10), behavior: "smooth" });
+
+    // Tocar un costado lo trae al centro (sin abrir su link).
+    items.forEach(function (li, i) {
+      li.addEventListener("click", function (e) {
+        if (li.getAttribute("data-pos") !== "0") { e.preventDefault(); poner(i); }
       });
     });
-    pista.addEventListener("scroll", actualizar, { passive: true });
-    window.addEventListener("resize", actualizar);
-    actualizar();
+
+    pista.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowLeft") { e.preventDefault(); poner(centro - 1); }
+      if (e.key === "ArrowRight") { e.preventDefault(); poner(centro + 1); }
+    });
+
+    // Deslizar con el dedo.
+    var x0 = null, y0 = null;
+    pista.addEventListener("touchstart", function (e) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+    pista.addEventListener("touchend", function (e) {
+      if (x0 === null) return;
+      var dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+      x0 = null;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) poner(centro + (dx < 0 ? 1 : -1));
+    }, { passive: true });
+
+    // El del centro se inclina siguiendo el mouse.
+    if (quieto || !finoMouse) return;
+    pista.addEventListener("pointermove", function (e) {
+      var li = pista.querySelector('li[data-pos="0"]');
+      var cel = li && li.querySelector(".diseno-celular");
+      if (!cel) return;
+      var r = cel.getBoundingClientRect();
+      var px = (e.clientX - r.left) / r.width - 0.5, py = (e.clientY - r.top) / r.height - 0.5;
+      if (Math.abs(px) > 0.7 || Math.abs(py) > 0.6) { soltar(li); return; }
+      li.classList.add("inclinando");
+      li.style.setProperty("--inc-y", (px * 14).toFixed(2) + "deg");
+      li.style.setProperty("--inc-x", (-py * 10).toFixed(2) + "deg");
+    });
+    function soltar(li) {
+      li.classList.remove("inclinando");
+      li.style.removeProperty("--inc-x");
+      li.style.removeProperty("--inc-y");
+    }
+    pista.addEventListener("pointerleave", function () {
+      items.forEach(soltar);
+    });
   });
 })();
 

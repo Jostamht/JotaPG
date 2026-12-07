@@ -203,28 +203,53 @@
 .disenos-cabeza p { margin: 0; max-width: 28em; color: var(--gris); font-size: 1.08rem; }
 @media (min-width: 900px) { .disenos-cabeza { grid-template-columns: 1fr 1fr; align-items: end; } }
 
+/* Escenario de cada paquete: tres celulares, uno al centro y dos a los costados (data-pos -1, 0, 1 desde inicio.js).
+   Tocar un costado lo trae al centro; el del centro se inclina con el mouse y abre la invitación. */
+.carruseles { display: grid; gap: 56px; }
+@media (min-width: 1000px) { .carruseles { grid-template-columns: 1fr 1fr; gap: 40px; } }
+.carrusel { overflow-x: clip; padding-bottom: 8px; }
+.carrusel-titulo { margin: 0 0 12px; text-align: center; font: 800 1.4rem/1.2 var(--titulo); letter-spacing: -0.03em; }
+.carrusel-titulo span { display: block; margin-top: 4px; font: 400 1rem "Plus Jakarta Sans", system-ui, sans-serif; letter-spacing: 0; color: var(--gris); }
+
 .carrusel-pista {
-  list-style: none; margin: 0; padding: 4px 4px 24px;
-  display: flex; gap: clamp(16px, 2.5vw, 28px);
-  overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth;
-  scrollbar-width: thin; scrollbar-color: var(--campo) transparent;
+  --ancho-cel: clamp(170px, 44vw, 210px);
+  list-style: none; margin: 0; padding: 0; position: relative;
+  height: calc(var(--ancho-cel) * 1169 / 540 + 96px);
+  perspective: 1400px; touch-action: pan-y;
 }
 .carrusel-pista:focus-visible { outline: 2px solid var(--violeta); outline-offset: 4px; border-radius: 12px; }
-.carrusel-pista li { flex: 0 0 clamp(190px, 58vw, 250px); scroll-snap-align: start; padding-top: 8px; }
-.carrusel-flechas { display: flex; justify-content: flex-end; gap: 10px; margin-top: 8px; }
+.carrusel-pista li {
+  --x: 0%; --escala: 1; --giro: 0deg;
+  position: absolute; top: 16px; left: 50%; width: var(--ancho-cel); text-align: center;
+  transform: translateX(calc(-50% + var(--x))) scale(var(--escala)) rotateY(var(--giro));
+  transform-origin: 50% 40%;
+  transition: transform 0.55s cubic-bezier(.2,.7,.2,1), opacity 0.55s ease, filter 0.55s ease;
+}
+.carrusel-pista li[data-pos="0"] { z-index: 3; }
+.carrusel-pista li[data-pos="-1"], .carrusel-pista li[data-pos="1"] {
+  --escala: 0.8; z-index: 2; opacity: 0.55; filter: saturate(0.6); cursor: pointer;
+}
+.carrusel-pista li[data-pos="-1"] { --x: -86%; --giro: 24deg; }
+.carrusel-pista li[data-pos="1"] { --x: 86%; --giro: -24deg; }
+.carrusel-pista li[data-pos="-1"]:hover, .carrusel-pista li[data-pos="1"]:hover { opacity: 0.8; }
+.carrusel-pista li:not([data-pos="0"]) .diseno-nombre,
+.carrusel-pista li:not([data-pos="0"]) .diseno-estado { opacity: 0; }
+.carrusel-pista .diseno-nombre, .carrusel-pista .diseno-estado { transition: opacity 0.3s ease; }
+
+/* El del centro se inclina siguiendo el mouse (--inc-x, --inc-y desde inicio.js) */
+.carrusel-pista li[data-pos="0"] .diseno-celular {
+  transform: rotateX(var(--inc-x, 0deg)) rotateY(var(--inc-y, 0deg));
+  box-shadow: 0 34px 50px -26px rgba(45, 36, 67, 0.6);
+}
+.carrusel-pista li.inclinando .diseno-celular { transition: transform 0.08s linear; }
+
+.carrusel-flechas { display: flex; justify-content: center; gap: 10px; margin-top: 4px; }
 .carrusel-flecha {
-  display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border-radius: 50%;
-  background: none; border: 1px solid var(--campo); color: var(--negro);
+  display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border-radius: 50%;
+  background: none; border: 1px solid var(--campo); color: var(--negro); cursor: pointer;
 }
 .carrusel-flecha:hover { background: var(--violeta-claro); border-color: var(--violeta); }
-.sin-flechas .carrusel-flechas { visibility: hidden; }
-.carrusel-flecha:disabled { opacity: 0.35; cursor: default; background: none; border-color: var(--campo); }
 .carrusel-flecha svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-
-/* Títulos de cada carrusel: el paquete y qué estilo tiene */
-.carrusel + .carrusel { margin-top: 56px; }
-.carrusel-titulo { margin: 0 0 20px; font: 800 1.4rem/1.2 var(--titulo); letter-spacing: -0.03em; }
-.carrusel-titulo span { margin-left: 10px; font: 400 1rem "Plus Jakarta Sans", system-ui, sans-serif; letter-spacing: 0; color: var(--gris); }
 
 /* Cada diseño: un celular con su nombre abajo; si existe, todo es un link a la invitación */
 .diseno-enlace { display: block; color: inherit; text-decoration: none; border-radius: 34px; }
@@ -235,7 +260,6 @@
   transition: transform 0.25s ease;
 }
 .diseno-celular img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.diseno-enlace:hover .diseno-celular { transform: translateY(-6px); }
 .diseno-enlace:focus-visible { outline: none; }
 .diseno-enlace:focus-visible .diseno-celular { outline: 3px solid var(--violeta); outline-offset: 4px; }
 .diseno-nombre { display: block; margin: 16px 0 0; font-weight: 600; }
@@ -414,6 +438,6 @@
   .camino.visto li:last-child::after { animation: none; }
   .diseno-celular, .vitrina-opciones button { transition: none; }
   .vitrina-panel.entra img { animation: none; }
-  .carrusel-pista { scroll-behavior: auto; }
+  .carrusel-pista li { transition: opacity 0.2s ease; }
   .boton-lleno, .boton-linea, .preguntas summary::after { transition: none; }
 }
