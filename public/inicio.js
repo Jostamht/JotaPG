@@ -87,6 +87,7 @@ var NUMERO_WHATSAPP = "";
       var fin = pista.scrollWidth - pista.clientWidth - 2;
       flechas[0].disabled = pista.scrollLeft <= 2;
       flechas[1].disabled = pista.scrollLeft >= fin;
+      c.classList.toggle("sin-flechas", fin <= 2);
     }
     Array.prototype.forEach.call(flechas, function (b) {
       b.addEventListener("click", function () {
@@ -99,24 +100,10 @@ var NUMERO_WHATSAPP = "";
   });
 })();
 
-// Movimiento: la cinta de pantallas y la línea de "De hoy al día de tu boda".
+// Movimiento: la línea de "De hoy al día de tu boda".
 (function () {
   var quieto = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (quieto) return;
-
-  // Cinta: se duplican las fotos (escondidas para lectores de pantalla) y empieza a moverse.
-  var cinta = document.querySelector(".cinta");
-  if (cinta) {
-    var pista = cinta.querySelector(".cinta-pista");
-    Array.prototype.slice.call(pista.children).forEach(function (li) {
-      var copia = li.cloneNode(true);
-      copia.setAttribute("aria-hidden", "true");
-      var img = copia.querySelector("img");
-      if (img) img.alt = "";
-      pista.appendChild(copia);
-    });
-    cinta.classList.add("en-marcha");
-  }
 
   // Línea del camino: se dibuja paso a paso cuando la sección aparece.
   var camino = document.querySelector(".camino");

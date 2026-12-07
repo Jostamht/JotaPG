@@ -205,8 +205,8 @@
   .panel-extras li { border-bottom: 0; border-top: 2px solid var(--negro); padding-top: 16px; }
 }
 
-/* ---------- Diseños: carrusel del celular y cinta de la computadora ---------- */
-.disenos { max-width: var(--ancho); margin: 0 auto; padding: clamp(72px, 10vw, 128px) var(--margen) 40px; }
+/* ---------- Diseños: un carrusel por paquete ---------- */
+.disenos { max-width: var(--ancho); margin: 0 auto; padding: clamp(72px, 10vw, 128px) var(--margen) 0; }
 .disenos-cabeza { display: grid; gap: 16px; margin-bottom: 40px; }
 .disenos-cabeza h2 { max-width: 11ch; }
 .disenos-cabeza p { margin: 0; max-width: 28em; color: var(--gris); font-size: 1.08rem; }
@@ -219,35 +219,47 @@
   scrollbar-width: thin; scrollbar-color: var(--campo) transparent;
 }
 .carrusel-pista:focus-visible { outline: 2px solid var(--violeta); outline-offset: 4px; border-radius: 12px; }
-.carrusel-pista li { flex: 0 0 clamp(190px, 58vw, 250px); scroll-snap-align: start; }
-.carrusel-pista img {
-  display: block; width: 100%; height: auto;
-  border: 8px solid var(--tinta-invitacion); border-radius: 34px;
-  box-shadow: 0 24px 40px -24px rgba(45, 36, 67, 0.5);
-}
-:root[data-theme="dark"] .carrusel-pista img { box-shadow: 0 0 0 1px var(--campo); }
+.carrusel-pista li { flex: 0 0 clamp(190px, 58vw, 250px); scroll-snap-align: start; padding-top: 8px; }
 .carrusel-flechas { display: flex; justify-content: flex-end; gap: 10px; margin-top: 8px; }
 .carrusel-flecha {
   display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border-radius: 50%;
   background: none; border: 1px solid var(--campo); color: var(--negro);
 }
 .carrusel-flecha:hover { background: var(--violeta-claro); border-color: var(--violeta); }
+.sin-flechas .carrusel-flechas { visibility: hidden; }
 .carrusel-flecha:disabled { opacity: 0.35; cursor: default; background: none; border-color: var(--campo); }
 .carrusel-flecha svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 /* Títulos de cada carrusel: el paquete y qué estilo tiene */
+.carrusel + .carrusel { margin-top: 56px; }
 .carrusel-titulo { margin: 0 0 20px; font: 800 1.4rem/1.2 var(--titulo); letter-spacing: -0.03em; }
 .carrusel-titulo span { margin-left: 10px; font: 400 1rem "Plus Jakarta Sans", system-ui, sans-serif; letter-spacing: 0; color: var(--gris); }
-.cinta-bloque { max-width: var(--ancho); margin: 0 auto; padding: 48px var(--margen) 0; }
 
-/* Espacio para un diseño Moderno que todavía no existe: el visor de la marca sobre violeta oscuro */
-.cinta-pendiente {
-  aspect-ratio: 16 / 10; border-radius: 12px; position: relative;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
-  background: var(--banda-fondo); color: var(--banda-texto);
+/* Cada diseño: un celular con su nombre abajo; si existe, todo es un link a la invitación */
+.diseno-enlace { display: block; color: inherit; text-decoration: none; border-radius: 34px; }
+.diseno-celular {
+  display: block; aspect-ratio: 540 / 1169; overflow: hidden;
+  border: 8px solid var(--tinta-invitacion); border-radius: 34px;
+  box-shadow: 0 24px 40px -24px rgba(45, 36, 67, 0.5);
+  transition: transform 0.25s ease;
 }
-.cinta-pendiente::before {
-  content: ""; position: absolute; inset: 18px;
+:root[data-theme="dark"] .diseno-celular { box-shadow: 0 0 0 1px var(--campo); }
+.diseno-celular img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.diseno-enlace:hover .diseno-celular { transform: translateY(-6px); }
+.diseno-enlace:focus-visible { outline: none; }
+.diseno-enlace:focus-visible .diseno-celular { outline: 3px solid var(--violeta); outline-offset: 4px; }
+.diseno-nombre { display: block; margin: 16px 0 0; font-weight: 600; }
+.diseno-estado { display: block; margin: 2px 0 0; font-size: 0.9rem; color: var(--gris); }
+.diseno-enlace .diseno-estado { color: var(--violeta); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+
+/* Espacio para un diseño que todavía no existe: el visor de la marca sobre violeta oscuro */
+.diseno-pendiente {
+  position: relative; display: grid; place-items: center;
+  background: var(--banda-fondo); color: var(--banda-suave); font-weight: 600;
+}
+.diseno:nth-child(even) .diseno-pendiente { background: var(--tinta-invitacion); }
+.diseno-pendiente::before {
+  content: ""; position: absolute; inset: 22px;
   --c: var(--banda-suave);
   background:
     linear-gradient(var(--c), var(--c)) top left / 22px 2px, linear-gradient(var(--c), var(--c)) top left / 2px 22px,
@@ -256,21 +268,6 @@
     linear-gradient(var(--c), var(--c)) bottom right / 22px 2px, linear-gradient(var(--c), var(--c)) bottom right / 2px 22px;
   background-repeat: no-repeat;
 }
-.cinta-nombre { font: 800 clamp(1.4rem, 2.4vw, 2rem)/1 var(--titulo); letter-spacing: -0.04em; }
-.cinta-estado { font-size: 0.9rem; color: var(--banda-suave); }
-.cinta-pendiente:nth-child(even) { background: var(--tinta-invitacion); color: var(--papel-invitacion); }
-
-/* La cinta pasa sola de derecha a izquierda; inicio.js duplica las fotos para que no tenga fin */
-.cinta { overflow: hidden; padding: 0 0 8px; }
-.cinta-pista { list-style: none; margin: 0; padding: 0; display: flex; gap: 24px; width: max-content; }
-.cinta.en-marcha .cinta-pista { animation: cinta 70s linear infinite; }
-.cinta.en-marcha:hover .cinta-pista { animation-play-state: paused; }
-.cinta-pista li { flex: 0 0 clamp(280px, 34vw, 460px); }
-.cinta-pista img { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--linea); }
-@keyframes cinta { to { transform: translateX(calc(-50% - 12px)); } }
-/* Sin movimiento (o sin JS) la cinta se desliza con el dedo */
-.cinta:not(.en-marcha) { overflow-x: auto; }
-.cinta:not(.en-marcha) .cinta-pista { padding: 0 var(--margen); }
 
 /* ---------- 5. De hoy al día de la boda ---------- */
 .camino {
@@ -405,6 +402,7 @@
 @media (prefers-reduced-motion: reduce) {
   .llegando-lista li.nuevo { animation: none; }
   .camino.visto li:last-child::after { animation: none; }
+  .diseno-celular { transition: none; }
   .carrusel-pista { scroll-behavior: auto; }
   .boton-lleno, .boton-linea, .preguntas summary::after { transition: none; }
 }

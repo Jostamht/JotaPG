@@ -86,46 +86,97 @@
       </div>
     </section>
 
-    <!-- 3. Diseños: dos carruseles (celular con flechas, computadora en movimiento) -->
+    <!-- 3. Diseños: un carrusel por paquete -->
     <section class="disenos" id="disenos">
       <div class="disenos-cabeza">
         <h2>Así se ve tu invitación.</h2>
-        <p>Desliza para ver cada pantalla. El Básico usa nuestro diseño clásico; el Moderno, diseños de autor con efectos.</p>
+        <p>Desliza para ver los diseños de cada paquete y toca uno para abrirlo. Estamos sumando diseños nuevos.</p>
       </div>
 
-      <h3 class="carrusel-titulo">Básico <span>Diseño clásico</span></h3>
-
+      <!-- Dos carruseles iguales, uno por paquete. Cada <li class="diseno"> es un diseño.
+           Para agregar uno nuevo: copiar el <li> del Clásico, cambiar el link, la imagen (inicio/disenos/…) y el nombre,
+           y borrar uno de los espacios «En diseño». -->
       <div class="carrusel" data-carrusel>
-        <ul class="carrusel-pista" tabindex="0" aria-label="Pantallas de la invitación en el celular">
-            <li><img src="inicio/disenos/celular-1.webp" width="540" height="1169" loading="lazy" alt="Sobre cerrado con el sello N y N y la fecha 31 12 2027"></li>
-            <li><img src="inicio/disenos/celular-2.webp" width="540" height="1169" loading="lazy" alt="Portada oscura con los nombres Novia y Novio"></li>
-            <li><img src="inicio/disenos/celular-3.webp" width="540" height="1169" loading="lazy" alt="Reserva la fecha: 31 12 27, en letras grandes"></li>
-            <li><img src="inicio/disenos/celular-4.webp" width="540" height="1169" loading="lazy" alt="Quienes nos acompañan: los padres de la novia y del novio"></li>
-            <li><img src="inicio/disenos/celular-5.webp" width="540" height="1169" loading="lazy" alt="Código de vestimenta formal, con una corona dorada"></li>
-            <li><img src="inicio/disenos/celular-6.webp" width="540" height="1169" loading="lazy" alt="Cronograma de la noche con horas e íconos"></li>
+        <h3 class="carrusel-titulo">Básico <span>Diseño clásico</span></h3>
+        <ul class="carrusel-pista" tabindex="0" aria-label="Diseños del paquete Básico">
+          <li class="diseno">
+            <a class="diseno-enlace" href="https://muestra-1-invitacion.pages.dev" target="_blank" rel="noopener">
+              <span class="diseno-celular"><img src="inicio/disenos/basico-1.webp" width="540" height="1169" loading="lazy" alt="Sobre cerrado con el sello N y N, la portada de la invitación Clásico"></span>
+              <span class="diseno-nombre">Clásico</span>
+              <span class="diseno-estado">Abrir la invitación</span>
+            </a>
+          </li>
+          <li class="diseno">
+            <div class="diseno-celular diseno-pendiente"><span>En diseño</span></div>
+            <p class="diseno-nombre">Básico 2</p>
+            <p class="diseno-estado">Muy pronto</p>
+          </li>
+          <li class="diseno">
+            <div class="diseno-celular diseno-pendiente"><span>En diseño</span></div>
+            <p class="diseno-nombre">Básico 3</p>
+            <p class="diseno-estado">Muy pronto</p>
+          </li>
+          <li class="diseno">
+            <div class="diseno-celular diseno-pendiente"><span>En diseño</span></div>
+            <p class="diseno-nombre">Básico 4</p>
+            <p class="diseno-estado">Muy pronto</p>
+          </li>
+          <li class="diseno">
+            <div class="diseno-celular diseno-pendiente"><span>En diseño</span></div>
+            <p class="diseno-nombre">Básico 5</p>
+            <p class="diseno-estado">Muy pronto</p>
+          </li>
+          <li class="diseno">
+            <div class="diseno-celular diseno-pendiente"><span>En diseño</span></div>
+            <p class="diseno-nombre">Básico 6</p>
+            <p class="diseno-estado">Muy pronto</p>
+          </li>
         </ul>
         <div class="carrusel-flechas">
-          <button type="button" class="carrusel-flecha" data-dir="-1" aria-label="Anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-          <button type="button" class="carrusel-flecha" data-dir="1" aria-label="Siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+          <button type="button" class="carrusel-flecha" data-dir="-1" aria-label="Anteriores diseños Básico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <button type="button" class="carrusel-flecha" data-dir="1" aria-label="Siguientes diseños Básico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+        </div>
+      </div>
+      <div class="carrusel" data-carrusel>
+        <h3 class="carrusel-titulo">Moderno <span>Diseños de autor con efectos</span></h3>
+        <ul class="carrusel-pista" tabindex="0" aria-label="Diseños del paquete Moderno">
+          <li class="diseno">
+            <div class="diseno-celular diseno-pendiente"><span>En diseño</span></div>
+            <p class="diseno-nombre">Moderno 1</p>
+            <p class="diseno-estado">Muy pronto</p>
+          </li>
+          <li class="diseno">
+            <div class="diseno-celular diseno-pendiente"><span>En diseño</span></div>
+            <p class="diseno-nombre">Moderno 2</p>
+            <p class="diseno-estado">Muy pronto</p>
+          </li>
+          <li class="diseno">
+            <div class="diseno-celular diseno-pendiente"><span>En diseño</span></div>
+            <p class="diseno-nombre">Moderno 3</p>
+            <p class="diseno-estado">Muy pronto</p>
+          </li>
+          <li class="diseno">
+            <div class="diseno-celular diseno-pendiente"><span>En diseño</span></div>
+            <p class="diseno-nombre">Moderno 4</p>
+            <p class="diseno-estado">Muy pronto</p>
+          </li>
+          <li class="diseno">
+            <div class="diseno-celular diseno-pendiente"><span>En diseño</span></div>
+            <p class="diseno-nombre">Moderno 5</p>
+            <p class="diseno-estado">Muy pronto</p>
+          </li>
+          <li class="diseno">
+            <div class="diseno-celular diseno-pendiente"><span>En diseño</span></div>
+            <p class="diseno-nombre">Moderno 6</p>
+            <p class="diseno-estado">Muy pronto</p>
+          </li>
+        </ul>
+        <div class="carrusel-flechas">
+          <button type="button" class="carrusel-flecha" data-dir="-1" aria-label="Anteriores diseños Moderno"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <button type="button" class="carrusel-flecha" data-dir="1" aria-label="Siguientes diseños Moderno"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
         </div>
       </div>
     </section>
-
-    <!-- Cinta del Moderno: pasa sola. Mientras no haya diseños, cada <li> es un espacio "En diseño";
-         para poner uno, cambiar el <li> por: <li><img src="inicio/disenos/moderno-N.webp" width="960" height="600" loading="lazy" alt="..."></li> -->
-    <div class="cinta-bloque">
-      <h3 class="carrusel-titulo">Moderno <span>Diseños de autor, muy pronto</span></h3>
-    </div>
-    <div class="cinta" aria-label="Diseños del paquete Moderno, en preparación">
-      <ul class="cinta-pista">
-        <li class="cinta-pendiente"><span class="cinta-nombre">Moderno 1</span><span class="cinta-estado">En diseño</span></li>
-        <li class="cinta-pendiente"><span class="cinta-nombre">Moderno 2</span><span class="cinta-estado">En diseño</span></li>
-        <li class="cinta-pendiente"><span class="cinta-nombre">Moderno 3</span><span class="cinta-estado">En diseño</span></li>
-        <li class="cinta-pendiente"><span class="cinta-nombre">Moderno 4</span><span class="cinta-estado">En diseño</span></li>
-        <li class="cinta-pendiente"><span class="cinta-nombre">Moderno 5</span><span class="cinta-estado">En diseño</span></li>
-        <li class="cinta-pendiente"><span class="cinta-nombre">Moderno 6</span><span class="cinta-estado">En diseño</span></li>
-      </ul>
-    </div>
 
     <!-- 4. Lo que ve la pareja -->
     <section class="panel-seccion" id="panel">
