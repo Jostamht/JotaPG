@@ -29,7 +29,7 @@
     <!-- 1. Portada -->
     <section class="portada">
       <div class="portada-texto">
-        <h1>Se acabó el «¿vas a venir?»</h1>
+        <h1>Se acabó el “¿vas a venir?”</h1>
         <p class="portada-bajada">Invitaciones web de boda que tus invitados abren desde WhatsApp y confirman en un minuto. Tú ves en tu panel quién viene, cuántos son y en qué mesa se sientan.</p>
         <div class="portada-botones">
           <a class="boton-lleno" href="#paquetes">Ver paquetes y precios</a>
@@ -171,29 +171,38 @@
         <p>Desde el celular o la computadora. Cada respuesta aparece apenas llega.</p>
       </div>
 
-      <figure class="pantalla pantalla-grande">
-        <picture>
-          <source media="(max-width: 600px)" srcset="inicio/panel-resumen-celular.webp" width="580" height="402">
-          <img src="inicio/panel-resumen.webp" width="1140" height="640" loading="lazy" alt="Panel de una boda de prueba: cuenta regresiva y cuatro gráficas con invitaciones, quiénes vienen, personas por edad e invitados por tipo.">
-        </picture>
-      </figure>
-
-      <div class="panel-pares">
-        <figure class="par">
-          <div class="pantalla"><img src="inicio/plano.webp" width="1080" height="1070" loading="lazy" alt="Plano del salón con mesas redondas, la pista de baile, el escenario y la mesa de los novios. Cada silla muestra si el invitado confirmó."></div>
-          <figcaption><strong>El plano del salón.</strong> Arrastras las mesas, ves en cada silla quién confirmó y lo imprimes en hoja carta. Si prefieres, la página sienta a todos por ti.</figcaption>
-        </figure>
-        <figure class="par">
-          <div class="pantalla"><img src="inicio/lista-pdf.webp" width="880" height="680" loading="lazy" alt="Lista de invitados en PDF ordenada por mesa, cada mesa con su color, con estado de confirmación y mensajes."></div>
-          <figcaption><strong>La lista final, por mesa.</strong> En Excel o PDF, con el color de cada mesa y los mensajes que te dejaron. Lista para el salón y el catering.</figcaption>
-        </figure>
+      <div class="vitrina" data-vitrina>
+        <div class="vitrina-opciones" role="tablist" aria-label="Partes del panel">
+          <button type="button" role="tab" id="vt-resumen" aria-controls="vp-resumen" aria-selected="true">
+            <strong>Quién viene</strong>
+            <span>Cuántos confirmaron, cuántos faltan y la cuenta regresiva.</span>
+          </button>
+          <button type="button" role="tab" id="vt-plano" aria-controls="vp-plano" aria-selected="false" tabindex="-1">
+            <strong>El plano del salón</strong>
+            <span>Arrastras las mesas y lo imprimes en hoja carta.</span>
+          </button>
+          <button type="button" role="tab" id="vt-lista" aria-controls="vp-lista" aria-selected="false" tabindex="-1">
+            <strong>La lista final</strong>
+            <span>Por mesa, en Excel o PDF, lista para el salón.</span>
+          </button>
+        </div>
+        <div class="vitrina-pantalla">
+          <figure class="vitrina-panel" role="tabpanel" id="vp-resumen" aria-labelledby="vt-resumen">
+            <picture>
+              <source media="(max-width: 600px)" srcset="inicio/panel-resumen-celular.webp" width="580" height="402">
+              <img src="inicio/panel-resumen.webp" width="1140" height="640" loading="lazy" alt="Panel de una boda de prueba: cuenta regresiva y cuatro gráficas con invitaciones, quiénes vienen, personas por edad e invitados por tipo.">
+            </picture>
+          </figure>
+          <figure class="vitrina-panel" role="tabpanel" id="vp-plano" aria-labelledby="vt-plano" hidden>
+            <img src="inicio/plano.webp" width="1080" height="1070" loading="lazy" alt="Plano del salón con mesas redondas, la pista de baile, el escenario y la mesa de los novios. Cada silla muestra si el invitado confirmó.">
+          </figure>
+          <figure class="vitrina-panel" role="tabpanel" id="vp-lista" aria-labelledby="vt-lista" hidden>
+            <img src="inicio/lista-pdf.webp" width="880" height="680" loading="lazy" alt="Lista de invitados en PDF ordenada por mesa, cada mesa con su color, con estado de confirmación y mensajes.">
+          </figure>
+        </div>
       </div>
 
-      <ul class="panel-extras">
-        <li>Cada invitado tiene su botón de WhatsApp con el mensaje listo, y uno de recordatorio para quien no respondió.</li>
-        <li>Subes tu lista desde Excel si ya la tienes armada.</li>
-        <li>Agrupas por familias y ves cuántos adultos, niños y bebés vienen.</li>
-      </ul>
+      <p class="panel-tambien">Y además: WhatsApp listo para cada invitado con su recordatorio, tu lista desde Excel y las familias con sus adultos, niños y bebés.</p>
     </section>
 
     <!-- 5. Paquetes y precios (lanzamiento) -->
@@ -206,6 +215,7 @@
         <article class="paquete">
           <h3>Clásico</h3>
           <p class="precio"><span class="precio-antes"><span class="sr-only">Antes </span>Bs 350</span> <strong><span class="sr-only">Ahora </span>Bs 250</strong></p>
+          <p class="paquete-plazo">Lista en 1 a 2 días</p>
           <ul>
             <li>Un diseño a elegir, con sus fotos y su música</li>
             <li>Los nombres, la fecha, la hora y el lugar</li>
@@ -218,6 +228,7 @@
           <p class="paquete-marca">El que recomendamos</p>
           <h3>Boutique</h3>
           <p class="precio"><span class="precio-antes"><span class="sr-only">Antes </span>Bs 690</span> <strong><span class="sr-only">Ahora </span>Bs 490</strong></p>
+          <p class="paquete-plazo">Lista en 2 a 3 días</p>
           <ul>
             <li>Un diseño de autor, con efectos y animaciones</li>
             <li>Todo lo del Clásico</li>
@@ -230,6 +241,7 @@
         <article class="paquete">
           <h3>A medida</h3>
           <p class="precio"><span class="precio-antes"><span class="sr-only">Antes </span>Bs 1300</span> <strong><span class="sr-only">Ahora </span>Bs 1000</strong></p>
+          <p class="paquete-plazo">Lista en 6 a 7 días</p>
           <ul>
             <li>Todo lo del Boutique</li>
             <li>Un diseño hecho solo para ustedes, con sus colores</li>
@@ -238,6 +250,20 @@
           <a class="boton-linea" data-whatsapp="Hola, me interesa el paquete A medida de invitación web." target="_blank" rel="noopener" hidden>Pedir uno a medida</a>
         </article>
       </div>
+    </section>
+
+    <!-- 5b. Servicios extra -->
+    <section class="extras" id="extras">
+      <div class="extras-cabeza">
+        <h2>Servicios extra</h2>
+        <p>Se suman a cualquier paquete.</p>
+      </div>
+      <ul class="extras-lista">
+        <li><div><h3>Una ronda más de cambios</h3><p>Cada paquete incluye dos rondas de cambios antes de enviarla.</p></div><span class="extras-precio">Bs 50</span></li>
+        <li><div><h3>Entrega rápida</h3><p>Tu invitación lista en 24 horas. Para el Clásico y el Boutique.</p></div><span class="extras-precio">Bs 80</span></li>
+        <li><div><h3>Otra versión de tu invitación</h3><p>Para el civil, la recepción o en otro idioma, con su propia lista.</p></div><span class="extras-precio">Bs 120</span></li>
+        <li><div><h3>Sin nuestra marca</h3><p>Quitamos .JotaPG de tu invitación. Ya viene incluido en A medida.</p></div><span class="extras-precio">Bs 150</span></li>
+      </ul>
     </section>
 
     <!-- 6. Cómo funciona, de hoy al día de la boda -->

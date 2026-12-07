@@ -124,3 +124,32 @@ var NUMERO_WHATSAPP = "";
     mirar.observe(camino);
   }
 })();
+
+// Vitrina del panel: cada botón muestra su captura (pestañas accesibles, con flechas del teclado).
+(function () {
+  var vitrina = document.querySelector("[data-vitrina]");
+  if (!vitrina) return;
+  var botones = Array.prototype.slice.call(vitrina.querySelectorAll('[role="tab"]'));
+
+  function elegir(boton, enfocar) {
+    botones.forEach(function (b) {
+      var activo = b === boton;
+      b.setAttribute("aria-selected", activo ? "true" : "false");
+      b.tabIndex = activo ? 0 : -1;
+      var panel = document.getElementById(b.getAttribute("aria-controls"));
+      panel.hidden = !activo;
+      panel.classList.toggle("entra", activo);
+    });
+    if (enfocar) boton.focus();
+  }
+
+  botones.forEach(function (b, i) {
+    b.addEventListener("click", function () { elegir(b, false); });
+    b.addEventListener("keydown", function (e) {
+      var paso = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+      if (!paso) return;
+      e.preventDefault();
+      elegir(botones[(i + paso + botones.length) % botones.length], true);
+    });
+  });
+})();
