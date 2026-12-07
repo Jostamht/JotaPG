@@ -259,6 +259,28 @@
   .paquete-destacado { padding: 44px 32px; }
 }
 
+/* Tabla para comparar con otras invitaciones */
+.comparar { margin-top: 64px; }
+.comparar h3 { margin: 0 0 20px; font: 800 1.5rem/1.15 var(--titulo); letter-spacing: -0.03em; }
+.comparar-scroll { overflow-x: auto; }
+.comparar table { min-width: 560px; font-size: 0.98rem; }
+.comparar th, .comparar td { padding: 14px 16px 14px 0; vertical-align: top; }
+.comparar thead th { color: var(--gris); font-weight: 600; }
+.comparar thead th:last-child { font-family: var(--titulo); font-weight: 800; color: var(--negro); }
+.comparar tbody th { font-weight: 600; width: 38%; color: var(--negro); }
+.comparar td { color: var(--gris); width: 31%; }
+.comparar td.si { color: var(--negro); font-weight: 600; background: var(--violeta-fondo); padding-left: 16px; }
+/* En el celular cada fila es un bloque: lo que incluye arriba y las dos respuestas lado a lado */
+@media (max-width: 600px) {
+  .comparar table { min-width: 0; }
+  .comparar thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .comparar tbody tr { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 14px 0; border-bottom: 1px solid var(--linea); }
+  .comparar tbody th { grid-column: 1 / -1; width: auto; padding: 0; border: 0; }
+  .comparar td { width: auto; padding: 8px 10px; border: 0; border-radius: 8px; background: var(--suave); }
+  .comparar td.si { padding: 8px 10px; }
+  .comparar td::before { content: attr(data-label); display: block; font-size: 0.78rem; font-weight: 600; color: var(--gris); }
+}
+
 /* ---------- 6. Preguntas ---------- */
 .preguntas {
   max-width: var(--ancho); margin: 0 auto; padding: 0 var(--margen) clamp(72px, 10vw, 128px);
