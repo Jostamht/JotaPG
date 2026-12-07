@@ -1,12 +1,12 @@
-// PUT    /api/admin/couples/:inviteId — cambia los nombres, la dirección, la fecha el modo de confirmación
-//                                       de la invitación (rsvp_mode: "typed", "link" o "both"), el tipo (kind: "real" o "sample"),
+// PUT    /api/admin/couples/:inviteId — cambia los nombres, la dirección, la fecha, el paquete
+//                                       (package: "clasico", "boutique" o "a_medida"), el tipo (kind: "real" o "sample"),
 //                                       o crea un código de acceso nuevo ({ "regenerate_code": true }).
 // DELETE /api/admin/couples/:inviteId — borra la boda con todos sus invitados, mesas y respuestas.
 // Solo para el administrador.
 
 import { jsonResponse } from "../../../../lib/session.js";
 import { requireAdmin } from "../../../../lib/auth.js";
-import { normalizeOrigin, freeAccessCode, parseWeddingDate, parseRsvpMode, parseKind } from "../../../../lib/couples.js";
+import { normalizeOrigin, freeAccessCode, parseWeddingDate, parsePackage, parseKind } from "../../../../lib/couples.js";
 import { forgetWedding } from "../../../../lib/attempts.js";
 
 export async function onRequestPut({ request, env, params }) {
@@ -32,8 +32,8 @@ export async function onRequestPut({ request, env, params }) {
   let code = couple.access_code;
   let date = couple.wedding_date ?? null;
   const dateChanged = data.wedding_date !== undefined;
-  let mode = couple.rsvp_mode || "typed";
-  const modeChanged = data.rsvp_mode !== undefined;
+  let pkg = couple.package || "boutique";
+  const packageChanged = data.package !== undefined;
   let kind = couple.kind || "real";
   const kindChanged = data.kind !== undefined;
 
@@ -58,10 +58,10 @@ export async function onRequestPut({ request, env, params }) {
     date = parsed.value;
   }
 
-  if (modeChanged) {
-    const parsed = parseRsvpMode(data.rsvp_mode);
-    if (!parsed) return jsonResponse({ error: "invalid_mode" }, 400);
-    mode = parsed;
+  if (packageChanged) {
+    const parsed = parsePackage(data.package);
+    if (!parsed) return jsonResponse({ error: "invalid_package" }, 400);
+    pkg = parsed;
   }
 
   if (kindChanged) {
@@ -89,16 +89,16 @@ export async function onRequestPut({ request, env, params }) {
     }
   }
 
-  // El modo también va aparte: si falta la migración 007, lo demás se guarda y se avisa.
+  // El paquete también va aparte: si falta la migración 016, lo demás se guarda y se avisa.
   // Si no cambió, no se toca (así una boda sigue guardándose aunque la migración no esté).
-  if (modeChanged && mode !== (couple.rsvp_mode || "typed")) {
+  if (packageChanged && pkg !== (couple.package || "boutique")) {
     try {
       await env.DB
-        .prepare("UPDATE couples SET rsvp_mode = ? WHERE invite_id = ?")
-        .bind(mode, inviteId)
+        .prepare("UPDATE couples SET package = ? WHERE invite_id = ?")
+        .bind(pkg, inviteId)
         .run();
     } catch {
-      return jsonResponse({ error: "mode_migration_needed" }, 500);
+      return jsonResponse({ error: "package_migration_needed" }, 500);
     }
   }
 
@@ -120,7 +120,7 @@ export async function onRequestPut({ request, env, params }) {
     allowed_origin: origin,
     access_code: code,
     wedding_date: date,
-    rsvp_mode: mode,
+    package: pkg,
     kind,
   });
 }

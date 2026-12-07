@@ -11,7 +11,7 @@ import {
   freeAccessCode,
   INVITE_ID_PATTERN,
   parseWeddingDate,
-  parseRsvpMode,
+  parsePackage,
   parseKind,
 } from "../../../../lib/couples.js";
 
@@ -37,7 +37,7 @@ export async function onRequestGet({ request, env }) {
   const couples = results.map(({ id, ...c }) => ({
     ...c,
     wedding_date: c.wedding_date ?? null,
-    rsvp_mode: c.rsvp_mode || "typed",
+    package: c.package || "boutique",
     kind: c.kind || "real",
     pending: c.guests - c.confirmed - c.declined,
   }));
@@ -64,9 +64,9 @@ export async function onRequestPost({ request, env }) {
   const date = parseWeddingDate(data.wedding_date);
   if (!date) return jsonResponse({ error: "invalid_date" }, 400);
 
-  // Cómo van a confirmar los invitados. Sin elegir, es "typed" (nombre y celular), como siempre.
-  const mode = data.rsvp_mode === undefined ? "typed" : parseRsvpMode(data.rsvp_mode);
-  if (!mode) return jsonResponse({ error: "invalid_mode" }, 400);
+  // El paquete que contrató (decide qué ve en su panel). Sin elegir, es "boutique".
+  const pkg = data.package === undefined ? "boutique" : parsePackage(data.package);
+  if (!pkg) return jsonResponse({ error: "invalid_package" }, 400);
 
   // Muestra o boda real. Sin elegir, es "real".
   const kind = data.kind === undefined ? "real" : parseKind(data.kind);
@@ -109,17 +109,28 @@ export async function onRequestPost({ request, env }) {
     }
   }
 
-  // El modo va aparte, igual que la fecha: "typed" es el valor de fábrica y no necesita escribirse;
-  // otro modo necesita la migración 007. Si falta, la boda se crea igual (como "typed") y se avisa.
-  let modeSaved = true;
-  if (mode !== "typed") {
+  // Toda boda nueva confirma con link personal (columna de la migración 007, ya corrida).
+  // Si la columna no existiera, la API igual la trata como link personal.
+  try {
+    await env.DB
+      .prepare("UPDATE couples SET rsvp_mode = 'link' WHERE invite_id = ?")
+      .bind(inviteId)
+      .run();
+  } catch {
+    // sin migración 007: nada que guardar
+  }
+
+  // El paquete va aparte, igual que la fecha: "boutique" es el valor de fábrica y no necesita escribirse;
+  // otro paquete necesita la migración 016. Si falta, la boda se crea igual (como Boutique) y se avisa.
+  let packageSaved = true;
+  if (pkg !== "boutique") {
     try {
       await env.DB
-        .prepare("UPDATE couples SET rsvp_mode = ? WHERE invite_id = ?")
-        .bind(mode, inviteId)
+        .prepare("UPDATE couples SET package = ? WHERE invite_id = ?")
+        .bind(pkg, inviteId)
         .run();
     } catch {
-      modeSaved = false;
+      packageSaved = false;
     }
   }
 
@@ -144,10 +155,10 @@ export async function onRequestPost({ request, env }) {
       allowed_origin: origin,
       access_code: accessCode,
       wedding_date: dateSaved ? date.value : null,
-      rsvp_mode: modeSaved ? mode : "typed",
+      package: packageSaved ? pkg : "boutique",
       kind: kindSaved ? kind : "real",
       ...(dateSaved ? {} : { date_error: "migration_needed" }),
-      ...(modeSaved ? {} : { mode_error: "mode_migration_needed" }),
+      ...(packageSaved ? {} : { package_error: "package_migration_needed" }),
       ...(kindSaved ? {} : { kind_error: "kind_migration_needed" }),
     },
     201

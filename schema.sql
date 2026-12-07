@@ -14,7 +14,9 @@ CREATE TABLE IF NOT EXISTS couples (
   access_code    TEXT NOT NULL UNIQUE,   -- el código con el que entran a su panel
   wedding_date   TEXT,                   -- fecha y hora de la boda, ej. "2026-12-12T16:00" (opcional)
   rsvp_mode      TEXT NOT NULL DEFAULT 'typed' CHECK (rsvp_mode IN ('typed', 'link', 'both')),
-                                         -- cómo confirman: typed = escriben nombre y celular, link = link personal, both = las dos (solo para la muestra)
+                                         -- todas confirman con link personal; 'typed' ya no se usa y 'both' solo sirve a una muestra con la plantilla vieja
+  package        TEXT NOT NULL DEFAULT 'boutique' CHECK (package IN ('clasico', 'boutique', 'a_medida')),
+                                         -- paquete: clasico = panel simple (lista, links y quién confirmó), boutique y a_medida = panel completo
   kind           TEXT NOT NULL DEFAULT 'real' CHECK (kind IN ('real', 'sample')),
                                          -- real = boda de verdad, sample = invitación de muestra (solo cambia en qué lista de /admin aparece)
   plan_extras    TEXT,                   -- plano del salón: posición del escenario, de la mesa de los novios, de la pista de baile y de la entrada (en %), el tamaño y giro de cada cosa y la forma de cada mesa (texto JSON; vacío = en su lugar de fábrica)

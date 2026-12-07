@@ -11,7 +11,7 @@ Sitio y API en Cloudflare Pages: `public/` (páginas), `functions/api/` (API), `
 - `migrations/NNN-*.sql` se pegan en la consola de D1; `schema.sql` es el estado completo actual.
 
 ## Dónde están las reglas
-- Invitados (nombres, pases, celular): `lib/guests.js`. Sesiones: `lib/session.js`. Modos de confirmación: `rsvp.js` e `invite-api.js`.
+- Invitados (nombres, pases, celular): `lib/guests.js`. Sesiones: `lib/session.js`. Confirmación: siempre con link personal (`getCoupleForOrigin` en `invite-api.js`; solo una muestra guardada `both` acepta nombre y celular). Paquete (`couples.package`, migración 016, `lib/couples.js`): Clásico = `panelSimple` en el panel (clase `panel-simple` en `<body>`, sin mesas, familias, plano, resumen, WhatsApp, ideas ni descargas).
 - Secretos (`SESSION_SECRET`, `ADMIN_CODE`, `TURNSTILE_SECRET`) solo en Cloudflare; en local van en `.dev.vars` (copia de `.dev.vars.example`). Detalle en `README.md`.
 
 ## Cómo probar en local

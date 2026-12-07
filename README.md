@@ -12,8 +12,9 @@ y ve solo sus respuestas.
   pareja) y `rsvps` (las respuestas). `seating_tables` guarda las mesas de cada boda y `families` sus familias. `rsvp_attempts` y `login_attempts` cuentan los intentos equivocados (anti-spam).
   Los secretos no se guardan en la base de datos: viven solo en Cloudflare.
 - **API (la recepción):** `functions/api/`. Recibe pedidos, los revisa y lee o escribe en la base de datos.
-- **Lista de invitados:** vive en la base de datos, no en la página de la invitación. El formulario le pregunta
-  a la API quién es el invitado y la API revisa el celular y los pases al confirmar. Nadie puede ver la lista completa.
+- **Lista de invitados:** vive en la base de datos, no en la página de la invitación. Cada invitado tiene su link
+  personal: la invitación le pregunta a la API quién es por el código del link y la API revisa los pases al confirmar.
+  Nadie puede ver la lista completa.
 - **Login:** la pareja escribe su código en `/login`. Si existe, recibe una cookie firmada que dice quién es.
 - **Panel:** `/dashboard` muestra todos los invitados de la pareja que entró, cada uno como
   sin responder, confirmó o no viene. Desde ahí la pareja agrega (uno o varios a la vez), edita y borra
@@ -208,6 +209,7 @@ npx wrangler d1 execute jotapg-db --remote --file=migrations/012-plano-escenario
 npx wrangler d1 execute jotapg-db --remote --file=migrations/013-tipo-de-invitado.sql
 npx wrangler d1 execute jotapg-db --remote --file=migrations/014-edades.sql
 npx wrangler d1 execute jotapg-db --remote --file=migrations/015-whatsapp-enviados.sql
+npx wrangler d1 execute jotapg-db --remote --file=migrations/016-paquete.sql
 ```
 
 - La `001` crea la lista de invitados y carga dos de la muestra (`muestra-3`, la boda de la invitación de ejemplo).
@@ -226,6 +228,7 @@ npx wrangler d1 execute jotapg-db --remote --file=migrations/015-whatsapp-enviad
 - La `013` agrega el tipo de cada invitado, si es familia, pareja o soltero (`guests.household`). Es opcional. Mientras no se corra, el sitio sigue funcionando igual y el panel esconde el tipo.
 - La `014` agrega, de los pases de cada invitado, cuántos son niños y cuántos bebés (`guests.children` y `guests.infants`; el resto son adultos). Es opcional. Mientras no se corra, el sitio sigue funcionando igual y el panel esconde esos campos.
 - La `015` guarda en la base a quién ya se le mandó la invitación y el recordatorio por WhatsApp (`guests.invite_sent_at` y `guests.reminder_sent_at`), así se ve igual desde cualquier aparato. Mientras no se corra, eso se guarda solo en el navegador, como antes.
+- La `016` agrega el paquete de cada boda (`couples.package`: `clasico`, `boutique` o `a_medida`), que se elige en `/admin`. Con Clásico la pareja ve un panel simple: su lista, el link de cada invitado y quién confirmó. Las bodas que ya existen quedan en Boutique (panel completo). Mientras no se corra, todas tienen el panel completo.
 
 También se pueden pegar en la consola de `jotapg-db` en Cloudflare, una por una.
 
@@ -245,7 +248,7 @@ npx wrangler d1 execute jotapg-db --remote --command "INSERT INTO guests (invite
 
 ## Probar que todo funciona
 
-1. Abre la invitación de prueba, busca un invitado de la lista y confirma con su número de celular.
+1. Abre la invitación de prueba con el link personal de un invitado (botón «Copiar link» del panel) y confirma.
 2. Abre `jotapg.pages.dev/login` y escribe el código de la pareja de prueba (o tu clave de administrador y entra a su boda).
 3. En el panel, el invitado debe aparecer como confirmó (o no viene) y los números de arriba deben cambiar.
 4. Agrega, edita y borra un invitado desde el panel.
@@ -263,10 +266,8 @@ npx wrangler d1 execute jotapg-db --remote --command "INSERT INTO guests (invite
 - La sesión de las parejas dura 7 días; la tuya, 1 día. Con la casilla **Recordarme en este equipo** del login, 30 días para ambos (solo en ese equipo). Si cambias un código (**Código nuevo** en `/admin`, o
   `ADMIN_CODE` en Cloudflare), las sesiones que ya estaban abiertas con el código anterior se cierran al instante.
 - Cada pareja solo puede tocar su propia boda, aunque alguien cambie la dirección del navegador.
-- Al confirmar, la API revisa el celular completo y que los pases estén entre 1 y los del invitado (si no viene, no se cuentan). El número vale
-  con o sin el código de país («71234567» es lo mismo que «59171234567»), pero los dígitos que sobran delante
-  tienen que ser un código de país de verdad: escribir solo el final del número o inventar dígitos no sirve.
-  Si el mismo invitado vuelve a confirmar, su respuesta nueva reemplaza a la anterior.
+- Al confirmar, la API reconoce al invitado por el código de su link y revisa que los pases estén entre 1 y los suyos
+  (si no viene, no se cuentan). Si el mismo invitado vuelve a confirmar, su respuesta nueva reemplaza a la anterior.
 
 ## Protección contra spam
 
@@ -283,18 +284,12 @@ Dos protecciones en la confirmación de asistencia (`/api/rsvp`):
   boda, también te lo recuerda. Sin ese paso la invitación avisa que no pudo comprobar que eres una persona.
   El plan gratis permite
   10 por widget y 20 widgets.
-- **Bloqueo:** tras 5 celulares equivocados para un mismo invitado, ese invitado queda bloqueado 15 minutos
-  (`lib/attempts.js`, tabla `rsvp_attempts`, migración 005). Una confirmación correcta borra los intentos.
-
-- **Cómo confirman los invitados (por boda, se elige en `/admin`):** `typed` (escriben su nombre y celular, como siempre),
-  `link` (cada invitado entra con su link personal `…/?g=código`; no escribe nada y no se acepta nombre y celular) o
-  `both` (las dos formas; solo para la invitación de muestra). El código es privado, de 16 letras y números al azar
-  (`guests.guest_code`, migración 007), y el botón de WhatsApp del panel manda ese link en las bodas `link` y `both`, y cada invitado tiene un botón «Copiar link» para copiarlo.
-  En una boda `link` la búsqueda por nombre no devuelve nada, así nadie puede probar nombres.
-
-La búsqueda de nombre (`/api/guest-lookup`) todavía no exige Turnstile: se pregunta en cada pausa al escribir
-y el token sirve una sola vez. Lo que sí hace es exigir dos palabras de 3 letras o más y no devolver nunca el
-celular. Un límite de pedidos por dirección queda pendiente para más adelante.
+- **Link personal:** todas las bodas confirman con el link personal de cada invitado (`…/?g=código`): no escribe
+  nada y no se acepta nombre y celular. El código es privado, de 16 letras y números al azar (`guests.guest_code`,
+  migración 007), así que no se puede adivinar probando. El panel lo manda con el botón de WhatsApp (paquete
+  completo) o con «Copiar link». La búsqueda por nombre no devuelve nada, así nadie puede probar nombres.
+- **La muestra, mientras tanto:** una muestra guardada como `both` acepta también nombre y celular (con el bloqueo
+  de 5 celulares equivocados por 15 minutos, `lib/attempts.js`, migración 005) hasta que su plantilla quite ese formulario.
 
 ## Reglas de seguridad del navegador
 

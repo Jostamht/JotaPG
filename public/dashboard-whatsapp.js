@@ -3,42 +3,35 @@
 // --- WhatsApp --------------------------------------------------------------
 // Los mensajes y el código de país se guardan en este navegador; a quién ya se le envió, en la base (migración 015) y en el navegador.
 
-const MENSAJE_ORIGINAL =
-  "¡Hola {nombre}! Con mucho cariño te invitamos a nuestra boda. Aquí está tu invitación: {enlace}\n\n" +
-  "Para confirmar tu asistencia, escribe tu nombre y tu número de celular completo.\n\n{pareja}";
-// Para las bodas con link personal: el invitado no escribe nada, el link ya lo identifica.
+// Cada invitado tiene su link personal: no escribe nada, el link ya lo identifica.
 const MENSAJE_LINK_ORIGINAL =
   "¡Hola {nombre}! Con mucho cariño te invitamos a nuestra boda. Esta es tu invitación personal: {enlace}\n\n" +
   "Ahí mismo puedes confirmar tu asistencia, sin escribir nada más.\n\n{pareja}";
-// Recordatorio: para quien ya recibió la invitación por aquí y todavía no responde. Cada forma guarda también su propio texto.
-const RECORDATORIO_ORIGINAL =
-  "¡Hola {nombre}! Te escribimos con cariño para recordarte que todavía no tenemos tu confirmación para nuestra boda. Aquí está tu invitación: {enlace}\n\n" +
-  "Para confirmar, escribe tu nombre y tu número de celular completo.\n\n{pareja}";
+// Recordatorio: para quien ya recibió la invitación por aquí y todavía no responde.
 const RECORDATORIO_LINK_ORIGINAL =
   "¡Hola {nombre}! Te escribimos con cariño para recordarte que todavía no tenemos tu confirmación para nuestra boda. Esta es tu invitación personal: {enlace}\n\n" +
   "Ahí mismo puedes confirmar en un momento, sin escribir nada más.\n\n{pareja}";
 const CODIGO_ORIGINAL = "591";
 
-// Con link personal (boda "link" o "both") el mensaje de cada invitado lleva SU link; si no,
-// lleva el link general de la invitación. Cada forma guarda su propio mensaje en este navegador.
+// Todas las bodas usan link personal: el mensaje de cada invitado lleva SU link.
+// (Las claves terminan en "-link" porque antes había otra forma de confirmar con su propio mensaje.)
 function conLinkPersonal() {
-  return modoConfirmacion === "link" || modoConfirmacion === "both";
+  return true;
 }
 function mensajeOriginal() {
-  return conLinkPersonal() ? MENSAJE_LINK_ORIGINAL : MENSAJE_ORIGINAL;
+  return MENSAJE_LINK_ORIGINAL;
 }
 function claveMensaje() {
-  return conLinkPersonal() ? "jp-wa-mensaje-link" : "jp-wa-mensaje";
+  return "jp-wa-mensaje-link";
 }
 function recordatorioOriginal() {
-  return conLinkPersonal() ? RECORDATORIO_LINK_ORIGINAL : RECORDATORIO_ORIGINAL;
+  return RECORDATORIO_LINK_ORIGINAL;
 }
 function claveRecordatorio() {
-  return conLinkPersonal() ? "jp-wa-recordatorio-link" : "jp-wa-recordatorio";
+  return "jp-wa-recordatorio-link";
 }
 function enlaceDe(g) {
-  if (conLinkPersonal() && g.guest_code) return `${enlaceInvitacion}/?g=${encodeURIComponent(g.guest_code)}`;
-  return enlaceInvitacion;
+  return g.guest_code ? `${enlaceInvitacion}/?g=${encodeURIComponent(g.guest_code)}` : enlaceInvitacion;
 }
 
 function guardado(clave, porDefecto) {
@@ -163,7 +156,7 @@ function botonWhatsApp(g) {
   return a;
 }
 
-// Botón "Copiar link": copia el link personal de ese invitado (solo en bodas con link personal).
+// Botón "Copiar link": copia el link personal de ese invitado.
 function botonCopiarLink(g) {
   if (!conLinkPersonal() || !g.guest_code) return null;
   return boton(

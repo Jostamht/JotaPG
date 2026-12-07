@@ -86,7 +86,8 @@ export async function onRequestGet({ request, env }) {
     names: couple.names,
     invite_url: couple.allowed_origin,
     wedding_date: couple.wedding_date ?? null,
-    rsvp_mode: couple.rsvp_mode || "typed",
+    // Todas las bodas confirman con link personal. El paquete decide qué ve la pareja en su panel.
+    package: couple.package || "boutique",
     seating_ready: tables !== null,
     layout_ready: tables !== null && layout,
     extras_ready: "plan_extras" in couple, // false = la migración 012 todavía no se corrió: el plano no muestra escenario ni novios

@@ -902,3 +902,14 @@ dialog.autoseat-dialog { max-width: 640px; }
   .guests .acciones { flex-direction: row; flex-wrap: wrap; align-items: center; }
   .guests .acciones-grupo { flex-wrap: wrap; }
 }
+
+/* Paquete Clásico (panel simple, clase panel-simple en <body>): solo la lista, el link de cada invitado y quién confirmó.
+   Sin resumen, WhatsApp, ideas, descargas ni pestañas; la lista usa todo el ancho. */
+.panel-simple .stats, .panel-simple .side-col, .panel-simple #download-box, .panel-simple .sidebar { display: none !important; }
+@media (min-width: 1280px) {
+  .panel-simple .shell { grid-template-columns: minmax(0, 1fr); }
+  .panel-simple .stage { grid-column: 1; }
+}
+@media (min-width: 1100px) {
+  .pc.dashboard.panel-simple .side { grid-template-columns: minmax(0, 1fr); }
+}

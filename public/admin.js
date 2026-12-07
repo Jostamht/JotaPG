@@ -11,16 +11,16 @@ const MENSAJES = {
   forbidden: "No tienes permiso para hacer eso.",
   invalid_date: "La fecha no es válida. Elígela de nuevo.",
   migration_needed: "Para guardar la fecha hay que correr una vez la migración 004 en la base de datos (está en el README).",
-  mode_migration_needed: "Para elegir cómo confirman los invitados hay que correr una vez la migración 007 en la base de datos (está en el README).",
-  invalid_mode: "Elige una de las formas de confirmar de la lista.",
+  package_migration_needed: "Para elegir el paquete hay que correr una vez la migración 016 en la base de datos (está en el README).",
+  invalid_package: "Elige uno de los paquetes de la lista.",
   invalid_kind: "Elige si es una boda real o una muestra.",
   kind_migration_needed: "Para separar muestras y bodas reales hay que correr una vez la migración 008 en la base de datos (está en el README).",
 };
 
-const MODOS = {
-  typed: "escriben su nombre y celular",
-  link: "link personal para cada invitado",
-  both: "las dos formas (muestra)",
+const PAQUETES = {
+  clasico: "Clásico (panel simple)",
+  boutique: "Boutique (panel completo)",
+  a_medida: "A medida (panel completo)",
 };
 const GENERICO = "Algo salió mal. Inténtalo otra vez en un momento.";
 
@@ -163,7 +163,7 @@ function tarjeta(boda) {
   caja.appendChild(direccion);
 
   if (boda.wedding_date) caja.appendChild(texto("p", "meta", "Fecha de la boda: " + fechaLinda(boda.wedding_date)));
-  caja.appendChild(texto("p", "meta", "Confirmación: " + (MODOS[boda.rsvp_mode] || MODOS.typed)));
+  caja.appendChild(texto("p", "meta", "Paquete: " + (PAQUETES[boda.package] || PAQUETES.boutique)));
 
   caja.appendChild(
     texto(
@@ -250,7 +250,7 @@ document.getElementById("new-form").addEventListener("submit", async (event) => 
     allowed_origin: document.getElementById("new-origin").value,
     invite_id: document.getElementById("new-id").value,
     wedding_date: document.getElementById("new-date").value,
-    rsvp_mode: document.getElementById("new-mode").value,
+    package: document.getElementById("new-package").value,
     kind: document.getElementById("new-kind").value,
   });
   crear.disabled = false;
@@ -266,8 +266,8 @@ document.getElementById("new-form").addEventListener("submit", async (event) => 
   if (datos.kind_error) {
     error.textContent += (error.textContent ? " " : "") + "La boda se creó, pero quedó como boda real. " + mensajeDe({ error: datos.kind_error });
   }
-  if (datos.mode_error) {
-    error.textContent += (error.textContent ? " " : "") + "La boda se creó, pero quedó con nombre y celular. " + mensajeDe({ error: datos.mode_error });
+  if (datos.package_error) {
+    error.textContent += (error.textContent ? " " : "") + "La boda se creó, pero quedó como Boutique. " + mensajeDe({ error: datos.package_error });
   }
   cargar();
 });
@@ -285,16 +285,14 @@ function mostrarResultado(boda) {
   caja.appendChild(texto("p", "", "En el archivo invite.js de su invitación, deja estas tres líneas:"));
   caja.appendChild(texto("pre", "snippet", configuracionDeLaInvitacion(boda.invite_id)));
 
-  if (boda.rsvp_mode === "link" || boda.rsvp_mode === "both") {
-    caja.appendChild(
-      texto(
-        "p",
-        "",
-        "Cada invitado tendrá su link personal. Lo mandas con el botón verde de WhatsApp de la lista de invitados: " +
-          "ya lleva su link, y al abrirlo la invitación lo saluda por su nombre y muestra sus pases."
-      )
-    );
-  }
+  caja.appendChild(
+    texto(
+      "p",
+      "",
+      "Cada invitado tendrá su link personal. Se manda desde la lista de invitados del panel (botón de WhatsApp o «Copiar link»): " +
+        "al abrirlo, la invitación lo saluda por su nombre y muestra sus pases."
+    )
+  );
 
   // Sin este paso la verificación anti-spam no arranca en esa invitación y nadie podría confirmar.
   const host = direccionParaTurnstile(boda);
@@ -348,7 +346,7 @@ function abrirEdicion(boda) {
   document.getElementById("edit-names").value = boda.names;
   document.getElementById("edit-origin").value = boda.allowed_origin;
   document.getElementById("edit-date").value = boda.wedding_date || "";
-  document.getElementById("edit-mode").value = boda.rsvp_mode || "typed";
+  document.getElementById("edit-package").value = PAQUETES[boda.package] ? boda.package : "boutique";
   document.getElementById("edit-kind").value = boda.kind === "sample" ? "sample" : "real";
   document.getElementById("edit-feedback").textContent = "";
   dialogo.showModal();
@@ -367,7 +365,7 @@ document.getElementById("edit-form").addEventListener("submit", async (event) =>
     names: document.getElementById("edit-names").value,
     allowed_origin: document.getElementById("edit-origin").value,
     wedding_date: document.getElementById("edit-date").value,
-    rsvp_mode: document.getElementById("edit-mode").value,
+    package: document.getElementById("edit-package").value,
     kind: document.getElementById("edit-kind").value,
   });
   guardar.disabled = false;

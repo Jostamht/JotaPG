@@ -250,24 +250,26 @@ async function cargar() {
   enlaceInvitacion = datos.invite_url;
   nombresPareja = names;
   idBoda = datos.invite_id;
-  modoConfirmacion = datos.rsvp_mode || "typed";
-  mesasListas = datos.seating_ready === true;
+  // Paquete Clásico: panel simple. Sin mesas, familias ni plano (como si no existieran) y, con la clase
+  // panel-simple, style.css esconde el resumen, WhatsApp, las ideas, las descargas y la barra de pestañas.
+  panelSimple = datos.package === "clasico";
+  document.body.classList.toggle("panel-simple", panelSimple);
+  mesasListas = !panelSimple && datos.seating_ready === true;
   mesas = datos.tables || [];
   hogaresListos = datos.households_ready === true;
   edadesListas = datos.ages_ready === true;
-  planoListo = datos.layout_ready === true;
+  planoListo = !panelSimple && datos.layout_ready === true;
   planoExtrasListos = datos.extras_ready === true;
   planoExtras = datos.plan_extras || null;
-  familiasListas = datos.families_ready === true;
+  familiasListas = !panelSimple && datos.families_ready === true;
   familias = datos.families || [];
   whatsappEnBase = datos.whatsapp_ready === true;
 
-  // El mensaje de WhatsApp depende del modo de la boda, así que se prepara con el primer dato que llega.
+  // El mensaje de WhatsApp se prepara con el primer dato que llega.
   if (!whatsappListo) {
     whatsappListo = true;
     prepararWhatsApp();
   }
-  document.getElementById("wa-link-note").hidden = !conLinkPersonal();
 
   document.getElementById("title").textContent = names;
   prepararCuentaRegresiva(datos.wedding_date);

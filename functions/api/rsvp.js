@@ -1,8 +1,7 @@
 // POST /api/rsvp — recibe la confirmación de un invitado desde el sitio de una pareja.
 // El CORS se valida contra el dominio registrado de cada pareja (tabla couples).
-// El invitado se valida contra la lista de la pareja (tabla guests): nombre,
-// número de celular completo y cantidad de pases; o, en las bodas con link personal,
-// el código privado de su link (ver rsvp_mode en couples).
+// El invitado se identifica con el código privado de su link personal (guest_code) y no puede
+// pedir más pases de los que tiene. Nombre y celular solo los acepta una muestra guardada como "both".
 
 import {
   handleOptions,
@@ -53,10 +52,8 @@ export async function onRequestPost({ request, env }) {
   const attending = data.attending === true || data.attending === 1 ? 1 : 0;
   const guestsCount = attending ? Number.parseInt(data.guests_count ?? 1, 10) : 0;
 
-  // Cómo confirma esta boda (lo elige el administrador):
-  //   typed = nombre y celular (el modo de siempre; un código que llegue se ignora)
-  //   link  = solo con el código del link personal; no se acepta nombre y celular
-  //   both  = con código si lo trae; si no, nombre y celular (pensado solo para la muestra)
+  // Todas las bodas confirman con el link personal ("link"). Una muestra guardada como "both"
+  // acepta también nombre y celular mientras su plantilla siga mostrando ese formulario.
   const mode = couple.rsvp_mode;
   if (mode === "link" && !code) return json({ error: "link_required" }, 403, origin);
   const byLink = mode === "link" || (mode === "both" && code !== "");

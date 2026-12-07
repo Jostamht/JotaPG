@@ -51,7 +51,7 @@ let invitados = [];
 let enlaceInvitacion = "";
 let nombresPareja = "";
 let idBoda = "";
-let modoConfirmacion = "typed"; // cómo confirman los invitados de esta boda: typed, link o both
+let panelSimple = false; // true = paquete Clásico: solo la lista, el link de cada invitado y quién confirmó
 let whatsappListo = false;
 let whatsappEnBase = false; // true = la migración 015 ya se corrió: lo enviado por WhatsApp se guarda en la base (y se ve desde cualquier aparato)
 let mesas = []; // las mesas de la boda: { id, name, capacity }

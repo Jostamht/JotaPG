@@ -2,9 +2,8 @@
 // Responde solo el nombre tal como está en la lista y sus pases. Nunca devuelve
 // la lista completa ni el celular: el celular se revisa al confirmar (/api/rsvp).
 //
-// Dos formas de preguntar, según cómo confirme la boda (rsvp_mode en couples):
-//   { invite_id, name }  — por nombre (bodas "typed" y "both"). En una boda "link" no busca nada.
-//   { invite_id, code }  — por el código del link personal (bodas "link" y "both").
+// Se pregunta con el código del link personal: { invite_id, code }.
+// Por nombre ({ invite_id, name }) solo busca en una muestra guardada como "both"; en las demás no busca nada.
 // Toda respuesta trae también `mode`, para que la invitación sepa qué mostrar.
 
 import {
@@ -39,7 +38,6 @@ export async function onRequestPost({ request, env }) {
   // Por el link personal.
   const code = String(data.code ?? "").trim();
   if (code) {
-    if (mode === "typed") return notFound();
     const guest = await getGuestByCode(env, inviteId, code);
     if (!guest) return notFound();
     return json({ found: true, name: guest.name, passes: guest.passes, mode }, 200, origin);

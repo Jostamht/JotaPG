@@ -47,14 +47,14 @@
         <label>Fecha y hora de la boda (opcional)
           <input id="new-date" type="datetime-local">
         </label>
-        <label>Cómo confirman los invitados
-          <select id="new-mode">
-            <option value="typed">Escriben su nombre y celular</option>
-            <option value="link">Cada invitado tiene su link personal</option>
-            <option value="both">Las dos formas (solo para la muestra)</option>
+        <label>Paquete
+          <select id="new-package">
+            <option value="clasico">Clásico (panel simple: lista, links y quién confirmó)</option>
+            <option value="boutique" selected>Boutique (panel completo)</option>
+            <option value="a_medida">A medida (panel completo)</option>
           </select>
         </label>
-        <p class="muted">Con el link personal, el invitado entra y solo responde: ya trae su nombre y sus pases. Lo puedes cambiar después en Editar.</p>
+        <p class="muted">Cada invitado tiene su link personal: entra y solo responde, ya trae su nombre y sus pases. El paquete lo puedes cambiar después en Editar.</p>
         <details>
           <summary>Opciones avanzadas</summary>
           <label>Nombre corto (opcional)
@@ -108,11 +108,11 @@
       <label>Fecha y hora de la boda (opcional)
         <input id="edit-date" type="datetime-local">
       </label>
-      <label>Cómo confirman los invitados
-        <select id="edit-mode">
-          <option value="typed">Escriben su nombre y celular</option>
-          <option value="link">Cada invitado tiene su link personal</option>
-          <option value="both">Las dos formas (solo para la muestra)</option>
+      <label>Paquete
+        <select id="edit-package">
+          <option value="clasico">Clásico (panel simple: lista, links y quién confirmó)</option>
+          <option value="boutique" selected>Boutique (panel completo)</option>
+          <option value="a_medida">A medida (panel completo)</option>
         </select>
       </label>
       <p id="edit-feedback" class="feedback bad" role="alert"></p>
