@@ -235,8 +235,33 @@
 .carrusel-flecha:disabled { opacity: 0.35; cursor: default; background: none; border-color: var(--campo); }
 .carrusel-flecha svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
+/* Títulos de cada carrusel: el paquete y qué estilo tiene */
+.carrusel-titulo { margin: 0 0 20px; font: 800 1.4rem/1.2 var(--titulo); letter-spacing: -0.03em; }
+.carrusel-titulo span { margin-left: 10px; font: 400 1rem "Plus Jakarta Sans", system-ui, sans-serif; letter-spacing: 0; color: var(--gris); }
+.cinta-bloque { max-width: var(--ancho); margin: 0 auto; padding: 48px var(--margen) 0; }
+
+/* Espacio para un diseño Moderno que todavía no existe: el visor de la marca sobre violeta oscuro */
+.cinta-pendiente {
+  aspect-ratio: 16 / 10; border-radius: 12px; position: relative;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  background: var(--banda-fondo); color: var(--banda-texto);
+}
+.cinta-pendiente::before {
+  content: ""; position: absolute; inset: 18px;
+  --c: var(--banda-suave);
+  background:
+    linear-gradient(var(--c), var(--c)) top left / 22px 2px, linear-gradient(var(--c), var(--c)) top left / 2px 22px,
+    linear-gradient(var(--c), var(--c)) top right / 22px 2px, linear-gradient(var(--c), var(--c)) top right / 2px 22px,
+    linear-gradient(var(--c), var(--c)) bottom left / 22px 2px, linear-gradient(var(--c), var(--c)) bottom left / 2px 22px,
+    linear-gradient(var(--c), var(--c)) bottom right / 22px 2px, linear-gradient(var(--c), var(--c)) bottom right / 2px 22px;
+  background-repeat: no-repeat;
+}
+.cinta-nombre { font: 800 clamp(1.4rem, 2.4vw, 2rem)/1 var(--titulo); letter-spacing: -0.04em; }
+.cinta-estado { font-size: 0.9rem; color: var(--banda-suave); }
+.cinta-pendiente:nth-child(even) { background: var(--tinta-invitacion); color: var(--papel-invitacion); }
+
 /* La cinta pasa sola de derecha a izquierda; inicio.js duplica las fotos para que no tenga fin */
-.cinta { overflow: hidden; padding: 24px 0 8px; }
+.cinta { overflow: hidden; padding: 0 0 8px; }
 .cinta-pista { list-style: none; margin: 0; padding: 0; display: flex; gap: 24px; width: max-content; }
 .cinta.en-marcha .cinta-pista { animation: cinta 70s linear infinite; }
 .cinta.en-marcha:hover .cinta-pista { animation-play-state: paused; }

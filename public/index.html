@@ -90,8 +90,10 @@
     <section class="disenos" id="disenos">
       <div class="disenos-cabeza">
         <h2>Así se ve tu invitación.</h2>
-        <p>Pantallas de nuestro diseño clásico. Desliza para ver más.</p>
+        <p>Desliza para ver cada pantalla. El Básico usa nuestro diseño clásico; el Moderno, diseños de autor con efectos.</p>
       </div>
+
+      <h3 class="carrusel-titulo">Básico <span>Diseño clásico</span></h3>
 
       <div class="carrusel" data-carrusel>
         <ul class="carrusel-pista" tabindex="0" aria-label="Pantallas de la invitación en el celular">
@@ -109,15 +111,19 @@
       </div>
     </section>
 
-    <!-- Cinta: las pantallas de computadora pasan solas -->
-    <div class="cinta" aria-label="La invitación en la computadora">
+    <!-- Cinta del Moderno: pasa sola. Mientras no haya diseños, cada <li> es un espacio "En diseño";
+         para poner uno, cambiar el <li> por: <li><img src="inicio/disenos/moderno-N.webp" width="960" height="600" loading="lazy" alt="..."></li> -->
+    <div class="cinta-bloque">
+      <h3 class="carrusel-titulo">Moderno <span>Diseños de autor, muy pronto</span></h3>
+    </div>
+    <div class="cinta" aria-label="Diseños del paquete Moderno, en preparación">
       <ul class="cinta-pista">
-          <li><img src="inicio/disenos/computadora-1.webp" width="960" height="600" loading="lazy" alt="La invitación en la computadora: el sobre cerrado"></li>
-          <li><img src="inicio/disenos/computadora-2.webp" width="960" height="600" loading="lazy" alt="Portada con los nombres en grande"></li>
-          <li><img src="inicio/disenos/computadora-3.webp" width="960" height="600" loading="lazy" alt="Reserva la fecha en la computadora"></li>
-          <li><img src="inicio/disenos/computadora-4.webp" width="960" height="600" loading="lazy" alt="Quienes nos acompañan, en dos columnas"></li>
-          <li><img src="inicio/disenos/computadora-5.webp" width="960" height="600" loading="lazy" alt="Cuenta regresiva: falta muy poco"></li>
-          <li><img src="inicio/disenos/computadora-6.webp" width="960" height="600" loading="lazy" alt="Código de vestimenta con tarjetas para ellas y ellos"></li>
+        <li class="cinta-pendiente"><span class="cinta-nombre">Moderno 1</span><span class="cinta-estado">En diseño</span></li>
+        <li class="cinta-pendiente"><span class="cinta-nombre">Moderno 2</span><span class="cinta-estado">En diseño</span></li>
+        <li class="cinta-pendiente"><span class="cinta-nombre">Moderno 3</span><span class="cinta-estado">En diseño</span></li>
+        <li class="cinta-pendiente"><span class="cinta-nombre">Moderno 4</span><span class="cinta-estado">En diseño</span></li>
+        <li class="cinta-pendiente"><span class="cinta-nombre">Moderno 5</span><span class="cinta-estado">En diseño</span></li>
+        <li class="cinta-pendiente"><span class="cinta-nombre">Moderno 6</span><span class="cinta-estado">En diseño</span></li>
       </ul>
     </div>
 
