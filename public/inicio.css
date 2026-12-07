@@ -206,8 +206,8 @@
 /* Escenario de cada paquete: tres celulares, uno al centro y dos a los costados (data-pos -1, 0, 1 desde inicio.js).
    Tocar un costado lo trae al centro; el del centro se inclina con el mouse y abre la invitación. */
 .carruseles { display: grid; gap: 56px; }
-@media (min-width: 1000px) { .carruseles { grid-template-columns: 1fr 1fr; gap: 40px; } }
-.carrusel { overflow-x: clip; padding-bottom: 8px; }
+@media (min-width: 1000px) { .carruseles { grid-template-columns: 1fr 1fr; gap: 40px; align-items: end; } }
+.carrusel { overflow-x: clip; padding: 36px 0 28px; border-radius: 28px; }
 .carrusel-titulo { margin: 0 0 12px; text-align: center; font: 800 1.4rem/1.2 var(--titulo); letter-spacing: -0.03em; }
 .carrusel-titulo span { display: block; margin-top: 4px; font: 400 1rem "Plus Jakarta Sans", system-ui, sans-serif; letter-spacing: 0; color: var(--gris); }
 
@@ -250,6 +250,41 @@
 }
 .carrusel-flecha:hover { background: var(--violeta-claro); border-color: var(--violeta); }
 .carrusel-flecha svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Boutique: el paquete principal, en terciopelo violeta oscuro con una luz arriba y un brillo que cruza el celular */
+.carrusel-boutique {
+  color: var(--banda-texto);
+  background:
+    radial-gradient(ellipse 70% 45% at 50% 0%, color-mix(in srgb, var(--violeta) 55%, transparent), transparent 70%),
+    var(--banda-fondo);
+  box-shadow: inset 0 0 0 1px var(--banda-linea), 0 40px 70px -40px rgba(45, 36, 67, 0.7);
+}
+.carrusel-marca {
+  margin: 0 0 10px; text-align: center; font-size: 0.85rem; font-weight: 600; color: var(--banda-suave);
+}
+.carrusel-marca::before, .carrusel-marca::after {
+  content: ""; display: inline-block; vertical-align: middle; width: 28px; height: 1px; margin: 0 10px; background: var(--banda-suave);
+}
+.carrusel-boutique .carrusel-titulo { font-size: 1.7rem; }
+.carrusel-boutique .carrusel-titulo span, .carrusel-boutique .diseno-estado { color: var(--banda-suave); }
+.carrusel-boutique .diseno-pendiente {
+  background: linear-gradient(160deg, color-mix(in srgb, var(--banda-texto) 12%, var(--banda-fondo)), var(--banda-fondo));
+  border-color: color-mix(in srgb, var(--banda-texto) 22%, var(--banda-fondo));
+  color: var(--banda-suave);
+}
+.carrusel-boutique .diseno-pendiente::before { --c: var(--banda-suave); }
+.carrusel-boutique li[data-pos="0"] .diseno-celular { box-shadow: 0 0 0 1px var(--banda-linea), 0 30px 60px -20px rgba(0, 0, 0, 0.6); }
+.carrusel-boutique .diseno-celular { position: relative; }
+.carrusel-boutique li[data-pos="0"] .diseno-celular::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(105deg, transparent 35%, color-mix(in srgb, var(--banda-texto) 22%, transparent) 50%, transparent 65%);
+  background-size: 250% 100%; background-position: 130% 0;
+  animation: brillo 4.5s ease-in-out 1s infinite;
+}
+@keyframes brillo { 0%, 55% { background-position: 130% 0; } 100% { background-position: -130% 0; } }
+.carrusel-boutique .carrusel-flecha { border-color: var(--banda-linea); color: var(--banda-texto); }
+.carrusel-boutique .carrusel-flecha:hover { background: var(--banda-linea); border-color: var(--banda-suave); }
+.carrusel-boutique .carrusel-pista:focus-visible { outline-color: var(--banda-suave); }
 
 /* Cada diseño: un celular con su nombre abajo; si existe, todo es un link a la invitación */
 .diseno-enlace { display: block; color: inherit; text-decoration: none; border-radius: 34px; }
@@ -439,5 +474,6 @@
   .diseno-celular, .vitrina-opciones button { transition: none; }
   .vitrina-panel.entra img { animation: none; }
   .carrusel-pista li { transition: opacity 0.2s ease; }
+  .carrusel-boutique li[data-pos="0"] .diseno-celular::after { animation: none; }
   .boton-lleno, .boton-linea, .preguntas summary::after { transition: none; }
 }
