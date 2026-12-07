@@ -72,3 +72,64 @@ var NUMERO_WHATSAPP = "";
   }
   setTimeout(siguiente, 1200);
 })();
+
+// Carrusel del celular: las flechas mueven una pantalla; se apagan en los extremos.
+(function () {
+  var carruseles = document.querySelectorAll("[data-carrusel]");
+  Array.prototype.forEach.call(carruseles, function (c) {
+    var pista = c.querySelector(".carrusel-pista");
+    var flechas = c.querySelectorAll(".carrusel-flecha");
+    function paso() {
+      var li = pista.querySelector("li");
+      return li ? li.getBoundingClientRect().width + parseFloat(getComputedStyle(pista).columnGap || 0) : 200;
+    }
+    function actualizar() {
+      var fin = pista.scrollWidth - pista.clientWidth - 2;
+      flechas[0].disabled = pista.scrollLeft <= 2;
+      flechas[1].disabled = pista.scrollLeft >= fin;
+    }
+    Array.prototype.forEach.call(flechas, function (b) {
+      b.addEventListener("click", function () {
+        pista.scrollBy({ left: paso() * parseInt(b.getAttribute("data-dir"), 10), behavior: "smooth" });
+      });
+    });
+    pista.addEventListener("scroll", actualizar, { passive: true });
+    window.addEventListener("resize", actualizar);
+    actualizar();
+  });
+})();
+
+// Movimiento: la cinta de pantallas y la línea de "De hoy al día de tu boda".
+(function () {
+  var quieto = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (quieto) return;
+
+  // Cinta: se duplican las fotos (escondidas para lectores de pantalla) y empieza a moverse.
+  var cinta = document.querySelector(".cinta");
+  if (cinta) {
+    var pista = cinta.querySelector(".cinta-pista");
+    Array.prototype.slice.call(pista.children).forEach(function (li) {
+      var copia = li.cloneNode(true);
+      copia.setAttribute("aria-hidden", "true");
+      var img = copia.querySelector("img");
+      if (img) img.alt = "";
+      pista.appendChild(copia);
+    });
+    cinta.classList.add("en-marcha");
+  }
+
+  // Línea del camino: se dibuja paso a paso cuando la sección aparece.
+  var camino = document.querySelector(".camino");
+  if (camino && "IntersectionObserver" in window) {
+    camino.classList.add("anima");
+    var mirar = new IntersectionObserver(function (entradas) {
+      entradas.forEach(function (e) {
+        if (e.isIntersecting) {
+          camino.classList.add("visto");
+          mirar.disconnect();
+        }
+      });
+    }, { threshold: 0.35 });
+    mirar.observe(camino);
+  }
+})();

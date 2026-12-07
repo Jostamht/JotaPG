@@ -86,7 +86,42 @@
       </div>
     </section>
 
-    <!-- 3. Lo que ve la pareja -->
+    <!-- 3. Diseños: dos carruseles (celular con flechas, computadora en movimiento) -->
+    <section class="disenos" id="disenos">
+      <div class="disenos-cabeza">
+        <h2>Así se ve tu invitación.</h2>
+        <p>Pantallas de nuestro diseño clásico. Desliza para ver más.</p>
+      </div>
+
+      <div class="carrusel" data-carrusel>
+        <ul class="carrusel-pista" tabindex="0" aria-label="Pantallas de la invitación en el celular">
+            <li><img src="inicio/disenos/celular-1.webp" width="540" height="1169" loading="lazy" alt="Sobre cerrado con el sello N y N y la fecha 31 12 2027"></li>
+            <li><img src="inicio/disenos/celular-2.webp" width="540" height="1169" loading="lazy" alt="Portada oscura con los nombres Novia y Novio"></li>
+            <li><img src="inicio/disenos/celular-3.webp" width="540" height="1169" loading="lazy" alt="Reserva la fecha: 31 12 27, en letras grandes"></li>
+            <li><img src="inicio/disenos/celular-4.webp" width="540" height="1169" loading="lazy" alt="Quienes nos acompañan: los padres de la novia y del novio"></li>
+            <li><img src="inicio/disenos/celular-5.webp" width="540" height="1169" loading="lazy" alt="Código de vestimenta formal, con una corona dorada"></li>
+            <li><img src="inicio/disenos/celular-6.webp" width="540" height="1169" loading="lazy" alt="Cronograma de la noche con horas e íconos"></li>
+        </ul>
+        <div class="carrusel-flechas">
+          <button type="button" class="carrusel-flecha" data-dir="-1" aria-label="Anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <button type="button" class="carrusel-flecha" data-dir="1" aria-label="Siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Cinta: las pantallas de computadora pasan solas -->
+    <div class="cinta" aria-label="La invitación en la computadora">
+      <ul class="cinta-pista">
+          <li><img src="inicio/disenos/computadora-1.webp" width="960" height="600" loading="lazy" alt="La invitación en la computadora: el sobre cerrado"></li>
+          <li><img src="inicio/disenos/computadora-2.webp" width="960" height="600" loading="lazy" alt="Portada con los nombres en grande"></li>
+          <li><img src="inicio/disenos/computadora-3.webp" width="960" height="600" loading="lazy" alt="Reserva la fecha en la computadora"></li>
+          <li><img src="inicio/disenos/computadora-4.webp" width="960" height="600" loading="lazy" alt="Quienes nos acompañan, en dos columnas"></li>
+          <li><img src="inicio/disenos/computadora-5.webp" width="960" height="600" loading="lazy" alt="Cuenta regresiva: falta muy poco"></li>
+          <li><img src="inicio/disenos/computadora-6.webp" width="960" height="600" loading="lazy" alt="Código de vestimenta con tarjetas para ellas y ellos"></li>
+      </ul>
+    </div>
+
+    <!-- 4. Lo que ve la pareja -->
     <section class="panel-seccion" id="panel">
       <div class="panel-cabeza">
         <h2>Y tú lo ves todo en tu panel.</h2>
@@ -118,7 +153,7 @@
       </ul>
     </section>
 
-    <!-- 4. Paquetes y precios (lanzamiento) -->
+    <!-- 5. Paquetes y precios (lanzamiento) -->
     <section class="paquetes" id="paquetes">
       <div class="paquetes-cabeza">
         <h2>Paquetes</h2>
@@ -156,34 +191,13 @@
             <li>Todo lo del Moderno</li>
             <li>Un diseño hecho solo para ustedes, con sus colores</li>
             <li>Sin nuestra marca en la invitación</li>
-            <li>Su propio dominio incluido, como anaycarlos.com</li>
           </ul>
           <a class="boton-linea" data-whatsapp="Hola, me interesa el paquete Personalizado de invitación web." target="_blank" rel="noopener" hidden>Pedir el Personalizado</a>
         </article>
       </div>
-
-      <div class="comparar">
-        <h3>Qué cambia frente a otros estudios en Bolivia</h3>
-        <div class="comparar-scroll">
-          <table>
-            <thead>
-              <tr><th scope="col"><span class="sr-only">Qué incluye</span></th><th scope="col">Otros estudios</th><th scope="col">.JotaPG</th></tr>
-            </thead>
-            <tbody>
-              <tr><th scope="row">Un link propio para cada invitado</th><td data-label="Otros estudios">A veces</td><td class="si" data-label=".JotaPG">Desde el Básico</td></tr>
-              <tr><th scope="row">Quién confirmó</th><td data-label="Otros estudios">Una planilla o una lista simple</td><td class="si" data-label=".JotaPG">Tu panel, al día, con gráficas</td></tr>
-              <tr><th scope="row">WhatsApp listo y recordatorios</th><td data-label="Otros estudios">No</td><td class="si" data-label=".JotaPG">Moderno y Personalizado</td></tr>
-              <tr><th scope="row">Mesas y plano del salón</th><td data-label="Otros estudios">No</td><td class="si" data-label=".JotaPG">Moderno y Personalizado</td></tr>
-              <tr><th scope="row">Lista final en Excel y PDF, por mesa</th><td data-label="Otros estudios">No</td><td class="si" data-label=".JotaPG">Moderno y Personalizado</td></tr>
-              <tr><th scope="row">Sin la marca del estudio</th><td data-label="Otros estudios">Con costo extra</td><td class="si" data-label=".JotaPG">Incluido en Personalizado</td></tr>
-              <tr><th scope="row">Dominio propio</th><td data-label="Otros estudios">Con costo extra</td><td class="si" data-label=".JotaPG">Incluido en Personalizado</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
     </section>
 
-    <!-- 5. Cómo funciona, de hoy al día de la boda -->
+    <!-- 6. Cómo funciona, de hoy al día de la boda -->
     <section class="camino" id="como-funciona">
       <h2>De hoy al día de tu boda.</h2>
       <ol class="camino-lista">
@@ -210,7 +224,7 @@
       </ol>
     </section>
 
-    <!-- 6. Preguntas -->
+    <!-- 7. Preguntas -->
     <section class="preguntas" id="preguntas">
       <h2>Preguntas</h2>
       <div class="preguntas-lista">
@@ -237,7 +251,7 @@
       </div>
     </section>
 
-    <!-- 7. Contacto -->
+    <!-- 8. Contacto -->
     <section class="contacto" id="contacto">
       <div class="visor visor-contacto">
         <h2>¿Cuándo es tu boda?</h2>

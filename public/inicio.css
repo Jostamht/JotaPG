@@ -205,25 +205,99 @@
   .panel-extras li { border-bottom: 0; border-top: 2px solid var(--negro); padding-top: 16px; }
 }
 
-/* ---------- 4. De hoy al día de la boda ---------- */
-.camino { max-width: var(--ancho); margin: 0 auto; padding: clamp(72px, 10vw, 128px) var(--margen); }
-.camino h2 { max-width: 10ch; margin-bottom: 48px; }
-.camino-lista { list-style: none; margin: 0; padding: 0; }
-.camino-lista li { position: relative; padding: 0 0 28px 32px; }
+/* ---------- Diseños: carrusel del celular y cinta de la computadora ---------- */
+.disenos { max-width: var(--ancho); margin: 0 auto; padding: clamp(72px, 10vw, 128px) var(--margen) 40px; }
+.disenos-cabeza { display: grid; gap: 16px; margin-bottom: 40px; }
+.disenos-cabeza h2 { max-width: 11ch; }
+.disenos-cabeza p { margin: 0; max-width: 28em; color: var(--gris); font-size: 1.08rem; }
+@media (min-width: 900px) { .disenos-cabeza { grid-template-columns: 1fr 1fr; align-items: end; } }
+
+.carrusel-pista {
+  list-style: none; margin: 0; padding: 4px 4px 24px;
+  display: flex; gap: clamp(16px, 2.5vw, 28px);
+  overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth;
+  scrollbar-width: thin; scrollbar-color: var(--campo) transparent;
+}
+.carrusel-pista:focus-visible { outline: 2px solid var(--violeta); outline-offset: 4px; border-radius: 12px; }
+.carrusel-pista li { flex: 0 0 clamp(190px, 58vw, 250px); scroll-snap-align: start; }
+.carrusel-pista img {
+  display: block; width: 100%; height: auto;
+  border: 8px solid var(--tinta-invitacion); border-radius: 34px;
+  box-shadow: 0 24px 40px -24px rgba(45, 36, 67, 0.5);
+}
+:root[data-theme="dark"] .carrusel-pista img { box-shadow: 0 0 0 1px var(--campo); }
+.carrusel-flechas { display: flex; justify-content: flex-end; gap: 10px; margin-top: 8px; }
+.carrusel-flecha {
+  display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border-radius: 50%;
+  background: none; border: 1px solid var(--campo); color: var(--negro);
+}
+.carrusel-flecha:hover { background: var(--violeta-claro); border-color: var(--violeta); }
+.carrusel-flecha:disabled { opacity: 0.35; cursor: default; background: none; border-color: var(--campo); }
+.carrusel-flecha svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* La cinta pasa sola de derecha a izquierda; inicio.js duplica las fotos para que no tenga fin */
+.cinta { overflow: hidden; padding: 24px 0 8px; }
+.cinta-pista { list-style: none; margin: 0; padding: 0; display: flex; gap: 24px; width: max-content; }
+.cinta.en-marcha .cinta-pista { animation: cinta 70s linear infinite; }
+.cinta.en-marcha:hover .cinta-pista { animation-play-state: paused; }
+.cinta-pista li { flex: 0 0 clamp(280px, 34vw, 460px); }
+.cinta-pista img { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--linea); }
+@keyframes cinta { to { transform: translateX(calc(-50% - 12px)); } }
+/* Sin movimiento (o sin JS) la cinta se desliza con el dedo */
+.cinta:not(.en-marcha) { overflow-x: auto; }
+.cinta:not(.en-marcha) .cinta-pista { padding: 0 var(--margen); }
+
+/* ---------- 5. De hoy al día de la boda ---------- */
+.camino {
+  max-width: var(--ancho); margin: clamp(72px, 10vw, 128px) auto 0; padding: clamp(72px, 10vw, 112px) var(--margen);
+  background: var(--violeta-fondo); box-shadow: 0 0 0 100vmax var(--violeta-fondo); clip-path: inset(0 -100vmax);
+}
+.camino h2 { max-width: 10ch; margin-bottom: 56px; }
+.camino-lista { list-style: none; margin: 0; padding: 0; counter-reset: paso; }
+.camino-lista li { position: relative; padding: 0 0 36px 44px; counter-increment: paso; --i: 0; }
+.camino-lista li:nth-child(2) { --i: 1; }
+.camino-lista li:nth-child(3) { --i: 2; }
+.camino-lista li:nth-child(4) { --i: 3; }
+.camino-lista li:nth-child(5) { --i: 4; }
 /* La línea que lleva hasta el día de la boda */
-.camino-lista li::before { content: ""; position: absolute; left: 5px; top: 10px; bottom: -6px; width: 2px; background: var(--violeta-claro); }
-.camino-lista li::after { content: ""; position: absolute; left: 0; top: 6px; width: 12px; height: 12px; border-radius: 50%; background: var(--blanco); border: 2px solid var(--violeta); }
+.camino-lista li::before {
+  content: ""; position: absolute; left: 9px; top: 22px; bottom: -2px; width: 2px; background: var(--violeta);
+  transform-origin: top; transition: transform 0.5s ease calc(var(--i) * 0.45s + 0.25s);
+}
+.camino-lista li::after {
+  content: counter(paso); position: absolute; left: 0; top: 0; width: 20px; height: 20px; border-radius: 50%;
+  display: grid; place-items: center; font: 800 0.7rem/1 var(--titulo);
+  background: var(--violeta); color: var(--texto-sobre-color); border: 2px solid var(--violeta);
+  transition: background-color 0.3s calc(var(--i) * 0.45s), color 0.3s calc(var(--i) * 0.45s), transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) calc(var(--i) * 0.45s);
+}
+:root[data-theme="dark"] .camino-lista li::after { color: var(--blanco); }
 .camino-lista li:last-child::before { display: none; }
-.camino-lista li:last-child::after { background: var(--violeta); }
-.camino-cuando { display: block; font-weight: 600; color: var(--violeta); }
-.camino-lista p { margin: 4px 0 0; max-width: 24em; }
+.camino-cuando { display: block; font: 800 clamp(1.25rem, 2vw, 1.5rem)/1.15 var(--titulo); letter-spacing: -0.03em; }
+.camino-lista p { margin: 8px 0 0; max-width: 24em; color: var(--gris); transition: opacity 0.5s calc(var(--i) * 0.45s), transform 0.5s calc(var(--i) * 0.45s); }
+.camino-lista li:last-child .camino-cuando { color: var(--violeta); }
+.camino-lista li:last-child p { color: var(--negro); font-weight: 600; }
+
+/* Animación: inicio.js pone .anima al cargar y .visto cuando la sección aparece en pantalla */
+.camino.anima li::before { transform: scaleY(0); }
+.camino.anima li::after { background: var(--blanco); color: var(--violeta); transform: scale(0.7); }
+.camino.anima p { opacity: 0; transform: translateY(8px); }
+.camino.anima.visto li::before { transform: none; }
+.camino.anima.visto li::after { background: var(--violeta); color: var(--texto-sobre-color); transform: none; }
+:root[data-theme="dark"] .camino.anima.visto li::after { color: var(--blanco); }
+.camino.anima.visto p { opacity: 1; transform: none; }
+/* El último punto late como la luz de "grabando" */
+.camino.visto li:last-child::after { animation: late 2.4s ease-out 2.6s infinite; }
+@keyframes late {
+  0% { box-shadow: 0 0 0 0 var(--violeta); }
+  70%, 100% { box-shadow: 0 0 0 14px transparent; }
+}
 
 @media (min-width: 900px) {
-  .camino-lista { display: grid; grid-template-columns: repeat(5, 1fr); gap: 24px; }
-  .camino-lista li { padding: 32px 0 0; }
-  .camino-lista li::before { left: 6px; right: -30px; top: 5px; bottom: auto; width: auto; height: 2px; }
-  .camino-lista li::after { top: 0; }
-  .camino-lista li:last-child p { font-weight: 600; }
+  .camino-lista { display: grid; grid-template-columns: repeat(5, 1fr); gap: 28px; }
+  .camino-lista li { padding: 44px 0 0; }
+  .camino-lista li::before { left: 24px; right: -24px; top: 9px; bottom: auto; width: auto; height: 2px; transform-origin: left; }
+  .camino.anima li::before { transform: scaleX(0); }
+  .camino-lista li::after { width: 22px; height: 22px; }
 }
 
 /* ---------- 5. Paquetes ---------- */
@@ -259,27 +333,6 @@
   .paquete-destacado { padding: 44px 32px; }
 }
 
-/* Tabla para comparar con otras invitaciones */
-.comparar { margin-top: 64px; }
-.comparar h3 { margin: 0 0 20px; font: 800 1.5rem/1.15 var(--titulo); letter-spacing: -0.03em; }
-.comparar-scroll { overflow-x: auto; }
-.comparar table { min-width: 560px; font-size: 0.98rem; }
-.comparar th, .comparar td { padding: 14px 16px 14px 0; vertical-align: top; }
-.comparar thead th { color: var(--gris); font-weight: 600; }
-.comparar thead th:last-child { font-family: var(--titulo); font-weight: 800; color: var(--negro); }
-.comparar tbody th { font-weight: 600; width: 38%; color: var(--negro); }
-.comparar td { color: var(--gris); width: 31%; }
-.comparar td.si { color: var(--negro); font-weight: 600; background: var(--violeta-fondo); padding-left: 16px; }
-/* En el celular cada fila es un bloque: lo que incluye arriba y las dos respuestas lado a lado */
-@media (max-width: 600px) {
-  .comparar table { min-width: 0; }
-  .comparar thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-  .comparar tbody tr { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 14px 0; border-bottom: 1px solid var(--linea); }
-  .comparar tbody th { grid-column: 1 / -1; width: auto; padding: 0; border: 0; }
-  .comparar td { width: auto; padding: 8px 10px; border: 0; border-radius: 8px; background: var(--suave); }
-  .comparar td.si { padding: 8px 10px; }
-  .comparar td::before { content: attr(data-label); display: block; font-size: 0.78rem; font-weight: 600; color: var(--gris); }
-}
 
 /* ---------- 6. Preguntas ---------- */
 .preguntas {
@@ -326,5 +379,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .llegando-lista li.nuevo { animation: none; }
+  .camino.visto li:last-child::after { animation: none; }
+  .carrusel-pista { scroll-behavior: auto; }
   .boton-lleno, .boton-linea, .preguntas summary::after { transition: none; }
 }
