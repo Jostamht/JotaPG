@@ -255,12 +255,12 @@
 /* Espacio para un diseño que todavía no existe: el visor de la marca sobre violeta oscuro */
 .diseno-pendiente {
   position: relative; display: grid; place-items: center;
-  background: var(--banda-fondo); color: var(--banda-suave); font-weight: 600;
+  background: var(--violeta-fondo); color: var(--violeta); font-weight: 600;
+  border-color: var(--violeta-claro); box-shadow: none;
 }
-.diseno:nth-child(even) .diseno-pendiente { background: var(--tinta-invitacion); }
 .diseno-pendiente::before {
   content: ""; position: absolute; inset: 22px;
-  --c: var(--banda-suave);
+  --c: var(--violeta);
   background:
     linear-gradient(var(--c), var(--c)) top left / 22px 2px, linear-gradient(var(--c), var(--c)) top left / 2px 22px,
     linear-gradient(var(--c), var(--c)) top right / 22px 2px, linear-gradient(var(--c), var(--c)) top right / 2px 22px,
