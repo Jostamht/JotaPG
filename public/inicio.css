@@ -252,6 +252,11 @@
 .diseno-estado { display: block; margin: 2px 0 0; font-size: 0.9rem; color: var(--gris); }
 .diseno-enlace .diseno-estado { color: var(--violeta); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
 
+/* Clásico: la foto de la pareja (la misma de Muestra 1, desde Unsplash) con el texto encima, como en la invitación */
+.diseno-capas { position: relative; background: var(--tinta-invitacion); }
+.diseno-capas .diseno-foto { position: absolute; inset: 0; filter: grayscale(1) brightness(0.62); }
+.diseno-capas .diseno-texto { position: relative; }
+
 /* Espacio para un diseño que todavía no existe: el visor de la marca sobre violeta oscuro */
 .diseno-pendiente {
   position: relative; display: grid; place-items: center;
