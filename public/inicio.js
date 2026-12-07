@@ -105,6 +105,10 @@ var NUMERO_WHATSAPP = "";
   var quieto = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (quieto) return;
 
+  // Portada: el sobre del celular se abre solo, como cuando un invitado toca el sello.
+  var pantalla = document.querySelector(".celular-pantalla");
+  if (pantalla) setTimeout(function () { pantalla.classList.add("abierta"); }, 2600);
+
   // Línea del camino: se dibuja paso a paso cuando la sección aparece.
   var camino = document.querySelector(".camino");
   if (camino && "IntersectionObserver" in window) {
