@@ -381,6 +381,8 @@
   font: 800 1.5rem/1 var(--titulo); color: var(--violeta); transition: transform 0.2s;
 }
 .preguntas details[open] summary::after { transform: translateY(-50%) rotate(45deg); }
+.preguntas details.cerrando summary::after { transform: translateY(-50%); }
+.preguntas details.moviendo { overflow: hidden; }
 .preguntas details p { margin: 0 0 22px; max-width: 36em; color: var(--gris); }
 .preguntas details a { color: var(--negro); font-weight: 600; text-underline-offset: 4px; }
 @media (min-width: 900px) {

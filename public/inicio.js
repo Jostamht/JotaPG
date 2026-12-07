@@ -153,3 +153,38 @@ var NUMERO_WHATSAPP = "";
     });
   });
 })();
+
+// Preguntas: cada respuesta se abre y se cierra deslizando (sin movimiento si la persona lo pidió).
+(function () {
+  if (!window.matchMedia || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var DURACION = 280;
+  Array.prototype.forEach.call(document.querySelectorAll(".preguntas details"), function (d) {
+    var resumen = d.querySelector("summary");
+    var anim = null;
+
+    function mover(desde, hasta, alTerminar) {
+      if (anim) anim.cancel();
+      d.classList.add("moviendo");
+      anim = d.animate({ height: [desde + "px", hasta + "px"] }, { duration: DURACION, easing: "cubic-bezier(.2,.7,.2,1)" });
+      anim.onfinish = function () {
+        anim = null;
+        d.classList.remove("moviendo", "cerrando");
+        if (alTerminar) alTerminar();
+      };
+      anim.oncancel = function () { d.classList.remove("moviendo", "cerrando"); };
+    }
+
+    resumen.addEventListener("click", function (e) {
+      e.preventDefault();
+      var alto = d.offsetHeight;
+      if (d.open && !d.classList.contains("cerrando")) {
+        d.classList.add("cerrando");
+        mover(alto, resumen.offsetHeight, function () { d.open = false; });
+      } else {
+        d.classList.remove("cerrando");
+        d.open = true;
+        mover(alto, d.scrollHeight);
+      }
+    });
+  });
+})();
