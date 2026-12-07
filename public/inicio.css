@@ -43,7 +43,6 @@
 }
 .boton-lleno { background: var(--violeta); color: var(--texto-sobre-color); }
 .boton-lleno:hover { background: var(--violeta-hover); }
-:root[data-theme="dark"] .boton-lleno { color: var(--blanco); }
 .boton-linea { border-color: var(--campo); color: var(--negro); }
 .boton-linea:hover { border-color: var(--violeta); background: var(--violeta-claro); }
 
@@ -82,8 +81,7 @@
   background: var(--tinta-invitacion);
   box-shadow: 0 30px 60px -20px rgba(45, 36, 67, 0.45);
 }
-:root[data-theme="dark"] .celular { box-shadow: 0 0 0 1px var(--campo), 0 30px 60px -20px rgba(0, 0, 0, 0.8); }
-/* La pantalla del celular: el comienzo de la invitación Clásico (foto + texto, igual que en el carrusel) */
+/* La pantalla del celular: el comienzo de la invitación Carta (foto + texto, igual que en el carrusel) */
 .celular-pantalla { height: 100%; border-radius: 29px; overflow: hidden; }
 .celular-pantalla { position: relative; }
 .celular-pantalla img { display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -171,7 +169,6 @@
   padding: 10px; border-radius: 14px; background: var(--fondo-panel); border: 1px solid var(--linea);
 }
 .pantalla img { display: block; width: 100%; height: auto; border-radius: 8px; }
-:root[data-theme="dark"] .pantalla img { filter: brightness(0.92); }
 
 .panel-pares { display: grid; gap: 40px; margin-top: 40px; }
 .par figcaption { margin-top: 16px; max-width: 34em; color: var(--gris); }
@@ -229,7 +226,6 @@
   box-shadow: 0 24px 40px -24px rgba(45, 36, 67, 0.5);
   transition: transform 0.25s ease;
 }
-:root[data-theme="dark"] .diseno-celular { box-shadow: 0 0 0 1px var(--campo); }
 .diseno-celular img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .diseno-enlace:hover .diseno-celular { transform: translateY(-6px); }
 .diseno-enlace:focus-visible { outline: none; }
@@ -238,7 +234,7 @@
 .diseno-estado { display: block; margin: 2px 0 0; font-size: 0.9rem; color: var(--gris); }
 .diseno-enlace .diseno-estado { color: var(--violeta); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
 
-/* Clásico: la foto de la pareja (la misma de Muestra 1, desde Unsplash) con el texto encima, como en la invitación */
+/* Carta: la foto de la pareja (la misma de Muestra 1, desde Unsplash) con el texto encima, como en la invitación */
 .diseno-capas { position: relative; background: var(--tinta-invitacion); }
 .diseno-capas .diseno-foto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) brightness(0.62); }
 .diseno-capas .diseno-texto { position: relative; }
@@ -283,7 +279,6 @@
   background: var(--violeta); color: var(--texto-sobre-color); border: 2px solid var(--violeta);
   transition: background-color 0.3s calc(var(--i) * 0.45s), color 0.3s calc(var(--i) * 0.45s), transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) calc(var(--i) * 0.45s);
 }
-:root[data-theme="dark"] .camino-lista li::after { color: var(--blanco); }
 .camino-lista li:last-child::before { display: none; }
 .camino-cuando { display: block; font: 800 clamp(1.25rem, 2vw, 1.5rem)/1.15 var(--titulo); letter-spacing: -0.03em; }
 .camino-lista p { margin: 8px 0 0; max-width: 24em; color: var(--gris); transition: opacity 0.5s calc(var(--i) * 0.45s), transform 0.5s calc(var(--i) * 0.45s); }
@@ -296,7 +291,6 @@
 .camino.anima p { opacity: 0; transform: translateY(8px); }
 .camino.anima.visto li::before { transform: none; }
 .camino.anima.visto li::after { background: var(--violeta); color: var(--texto-sobre-color); transform: none; }
-:root[data-theme="dark"] .camino.anima.visto li::after { color: var(--blanco); }
 .camino.anima.visto p { opacity: 1; transform: none; }
 /* El último punto late como la luz de "grabando" */
 .camino.visto li:last-child::after { animation: late 2.4s ease-out 2.6s infinite; }
@@ -333,13 +327,12 @@
 .paquete li::before { content: ""; position: absolute; left: 2px; top: 17px; width: 10px; height: 6px; border-left: 2px solid var(--violeta); border-bottom: 2px solid var(--violeta); transform: rotate(-45deg); }
 .paquete .boton-lleno, .paquete .boton-linea { text-align: center; }
 
-/* Moderno: el paquete principal, en la franja violeta oscuro */
+/* Boutique: el paquete principal, en la franja violeta oscuro */
 .paquete-destacado { background: var(--banda-fondo); color: var(--banda-texto); border-color: var(--banda-fondo); }
 .paquete-destacado .precio-antes { color: var(--banda-suave); }
 .paquete-destacado li { border-top-color: var(--banda-linea); }
 .paquete-destacado li::before { border-color: var(--banda-suave); }
 .paquete-marca { margin: 0 0 10px; font-size: 0.85rem; font-weight: 600; color: var(--banda-suave); }
-:root[data-theme="dark"] .paquete-destacado { border-color: var(--violeta); }
 
 @media (min-width: 900px) {
   .paquetes-lista { grid-template-columns: 1fr 1.12fr 1fr; align-items: center; }
