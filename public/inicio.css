@@ -227,7 +227,7 @@
 }
 
 /* ---------- 5. Paquetes ---------- */
-.paquetes { max-width: var(--ancho); margin: 0 auto; padding: 0 var(--margen) clamp(72px, 10vw, 128px); }
+.paquetes { max-width: var(--ancho); margin: 0 auto; padding: clamp(72px, 10vw, 128px) var(--margen) 0; }
 .paquetes-cabeza { display: grid; gap: 16px; margin-bottom: 40px; }
 .paquetes-cabeza p { margin: 0; max-width: 30em; color: var(--gris); font-size: 1.08rem; }
 @media (min-width: 900px) { .paquetes-cabeza { grid-template-columns: 1fr 1fr; align-items: end; } }
