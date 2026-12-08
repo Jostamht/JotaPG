@@ -1,7 +1,8 @@
 // PUT    /api/admin/couples/:inviteId — cambia los nombres, la dirección, la fecha, el paquete
 //                                       (package: "clasico", "boutique" o "a_medida"), el tipo (kind: "real" o "sample"),
+//                                       el extra del libro de recuerdos (book_extra: true o false),
 //                                       o crea un código de acceso nuevo ({ "regenerate_code": true }).
-// DELETE /api/admin/couples/:inviteId — borra la boda con todos sus invitados, mesas y respuestas.
+// DELETE /api/admin/couples/:inviteId — borra la boda con todos sus invitados, mesas, respuestas y recuerdos.
 // Solo para el administrador.
 
 import { jsonResponse } from "../../../../lib/session.js";
@@ -36,6 +37,10 @@ export async function onRequestPut({ request, env, params }) {
   const packageChanged = data.package !== undefined;
   let kind = couple.kind || "real";
   const kindChanged = data.kind !== undefined;
+  // Extra «Libro de recuerdos» de una boda Clásico (Boutique y A medida ya lo traen): true o false.
+  let bookExtra = Number(couple.book_extra) === 1;
+  const bookChanged = data.book_extra !== undefined;
+  if (bookChanged && typeof data.book_extra !== "boolean") return jsonResponse({ error: "invalid_book_extra" }, 400);
 
   if (data.names !== undefined) {
     names = String(data.names).trim().replace(/\s+/g, " ");
@@ -114,6 +119,19 @@ export async function onRequestPut({ request, env, params }) {
     }
   }
 
+  // El extra del libro también va aparte: si falta la migración 018, lo demás se guarda y se avisa.
+  if (bookChanged && data.book_extra !== bookExtra) {
+    try {
+      await env.DB
+        .prepare("UPDATE couples SET book_extra = ? WHERE invite_id = ?")
+        .bind(data.book_extra ? 1 : 0, inviteId)
+        .run();
+      bookExtra = data.book_extra;
+    } catch {
+      return jsonResponse({ error: "book_migration_needed" }, 500);
+    }
+  }
+
   return jsonResponse({
     invite_id: inviteId,
     names,
@@ -122,6 +140,7 @@ export async function onRequestPut({ request, env, params }) {
     wedding_date: date,
     package: pkg,
     kind,
+    book_extra: bookExtra,
   });
 }
 
@@ -159,6 +178,13 @@ export async function onRequestDelete({ request, env, params }) {
 
   // En este orden porque cada lista depende de la siguiente:
   // respuestas -> invitados -> boda.
+  // Sus mensajes del libro de recuerdos (si la migración 018 no se corrió, esa tabla no existe y no hay nada que borrar).
+  try {
+    await env.DB.prepare("DELETE FROM memories WHERE invite_id = ?").bind(inviteId).run();
+  } catch {
+    // sin migración 018: nada que borrar
+  }
+
   await env.DB.batch([
     env.DB.prepare("DELETE FROM rsvps WHERE invite_id = ?").bind(inviteId),
     env.DB.prepare("DELETE FROM guests WHERE invite_id = ?").bind(inviteId),

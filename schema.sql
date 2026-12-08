@@ -19,6 +19,8 @@ CREATE TABLE IF NOT EXISTS couples (
                                          -- paquete: clasico = panel simple (lista, links y quién confirmó), boutique y a_medida = panel completo
   kind           TEXT NOT NULL DEFAULT 'real' CHECK (kind IN ('real', 'sample')),
                                          -- real = boda de verdad, sample = invitación de muestra (solo cambia en qué lista de /admin aparece)
+  book_extra     INTEGER NOT NULL DEFAULT 0 CHECK (book_extra IN (0, 1)),
+                                         -- 1 = una boda Clásico que pagó el extra «Libro de recuerdos» (Boutique y A medida ya lo traen)
   plan_extras    TEXT,                   -- plano del salón: posición del escenario, de la mesa de los novios, de la pista de baile y de la entrada (en %), el tamaño y giro de cada cosa y la forma de cada mesa (texto JSON; vacío = en su lugar de fábrica)
   created_at     TEXT NOT NULL DEFAULT (datetime('now'))
 );
@@ -86,6 +88,23 @@ CREATE TABLE IF NOT EXISTS rsvps (
 
 CREATE INDEX IF NOT EXISTS idx_rsvps_invite ON rsvps(invite_id);
 CREATE INDEX IF NOT EXISTS idx_rsvps_guest ON rsvps(guest_id);
+
+-- Libro de recuerdos: los mensajes que los invitados dejan para la pareja (solo los ve la pareja)
+-- source: 'link' = desde su link personal (guest_id), 'qr' = desde el QR del salón (author = el nombre que escribió).
+-- hidden = 1: la pareja lo escondió. sender: huella de la conexión (no la dirección), para el límite de mensajes.
+CREATE TABLE IF NOT EXISTS memories (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  invite_id  TEXT NOT NULL,
+  guest_id   INTEGER,
+  author     TEXT NOT NULL,
+  message    TEXT NOT NULL,
+  source     TEXT NOT NULL CHECK (source IN ('link', 'qr')),
+  hidden     INTEGER NOT NULL DEFAULT 0 CHECK (hidden IN (0, 1)),
+  sender     TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_memories_invite ON memories(invite_id);
 
 -- Bloqueo por celulares equivocados (anti-spam): ver lib/attempts.js
 CREATE TABLE IF NOT EXISTS rsvp_attempts (

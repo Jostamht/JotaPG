@@ -8,8 +8,8 @@ y ve solo sus respuestas.
 
 ## Cómo funciona
 
-- **Base de datos:** siete listas. Las tres principales son `couples` (las parejas), `guests` (los invitados de cada
-  pareja) y `rsvps` (las respuestas). `seating_tables` guarda las mesas de cada boda y `families` sus familias. `rsvp_attempts` y `login_attempts` cuentan los intentos equivocados (anti-spam).
+- **Base de datos:** ocho listas. Las tres principales son `couples` (las parejas), `guests` (los invitados de cada
+  pareja) y `rsvps` (las respuestas). `seating_tables` guarda las mesas de cada boda, `families` sus familias y `memories` los mensajes del libro de recuerdos. `rsvp_attempts` y `login_attempts` cuentan los intentos equivocados (anti-spam).
   Los secretos no se guardan en la base de datos: viven solo en Cloudflare.
 - **API (la recepción):** `functions/api/`. Recibe pedidos, los revisa y lee o escribe en la base de datos.
 - **Lista de invitados:** vive en la base de datos, no en la página de la invitación. Cada invitado tiene su link
@@ -19,6 +19,12 @@ y ve solo sus respuestas.
 - **Panel:** `/dashboard` muestra todos los invitados de la pareja que entró, cada uno como
   sin responder, confirmó o no viene. Desde ahí la pareja agrega (uno o varios a la vez), edita y borra
   sus invitados.
+- **Libro de recuerdos:** `/libro?i=<boda>` es una página donde los invitados dejan un mensaje para la pareja. Llegan
+  desde su invitación (con su link personal: `/libro?i=<boda>&g=<código>`, ya sabemos quién es) o con el QR que la
+  pareja imprime para el salón (escriben su nombre y pasan Turnstile). Solo la pareja los lee, en la pestaña
+  «Recuerdos» de su panel: puede esconderlos o borrarlos, descargar la tarjeta con el QR y el libro en PDF.
+  Lo traen Boutique y A medida; Clásico solo con el extra (casilla «Libro de recuerdos» al editar la boda en `/admin`).
+  Se cierra solo un mes después de la fecha de la boda.
 - **Administración:** `/admin` es solo para ti. Entras en `/login` con tu clave de administrador y ves todas
   las bodas: creas una nueva, entras a manejar sus invitados, copias el mensaje para la pareja, creas un
   código nuevo o la borras. No hace falta tocar la base de datos para el trabajo de todos los días.
@@ -31,6 +37,8 @@ public/                 Lo que se ve en el navegador
   login.html / .js      Entrada con código
   dashboard.html / .js  Panel de la pareja (también lo abre el administrador, con ?c=)
   admin.html / .js      Página del administrador: todas las bodas
+  libro.html / .js/.css Libro de recuerdos: donde los invitados dejan su mensaje
+  dashboard-recuerdos.js  Pestaña «Recuerdos» del panel (mensajes, tarjeta con QR, PDF)
   style.css             Colores y tipografías (las letras se declaran aquí)
   fonts/                Los archivos de las letras (Manrope y Plus Jakarta Sans) con su licencia
   dialog.js             Las ventanas de confirmación del panel (borrar, código nuevo)
@@ -53,6 +61,8 @@ functions/api/          La recepción (código que corre en Cloudflare)
   tables/ y seat.js     Crear, editar y borrar mesas, y sentar a los invitados (panel de la pareja y del administrador)
   table-layout.js       Guarda dónde está cada mesa en el plano del salón (y el escenario, la mesa de los novios, la entrada y los tamaños)
   families/ y family-members.js   Crear, renombrar y borrar familias, y meter o sacar invitados de ellas
+  libro.js              Recibe los mensajes del libro de recuerdos (la usa la página /libro)
+  memories/             Esconder o borrar un mensaje del libro (panel de la pareja y del administrador)
   admin/couples/        Crear, editar y borrar bodas (solo administrador)
 lib/session.js          Crea y revisa la cookie de sesión (pareja o administrador)
 lib/auth.js             Decide quién pide algo y de qué boda se trata
@@ -62,6 +72,7 @@ lib/couples.js          Códigos de acceso, nombres cortos y direcciones de las 
 lib/tables.js           Reglas de las mesas (nombre, lugares, sin repetidas, su lugar en el plano)
 lib/families.js         Reglas de las familias (nombre, sin repetidas)
 lib/table-finder.js     «Busca tu mesa»: la llave del QR de cada boda y la búsqueda por nombre
+lib/memories.js         Reglas del libro de recuerdos (quién lo tiene, hasta cuándo, límites de mensajes)
 lib/turnstile.js        Le pregunta a Cloudflare si la verificación anti-spam de una confirmación es verdadera
 lib/attempts.js         Cuenta los celulares equivocados de cada invitado (bloqueo de 15 minutos)
 lib/login-attempts.js   Cuenta los códigos equivocados en /login (pausa de 15 minutos)
@@ -220,6 +231,7 @@ npx wrangler d1 execute jotapg-db --remote --file=migrations/014-edades.sql
 npx wrangler d1 execute jotapg-db --remote --file=migrations/015-whatsapp-enviados.sql
 npx wrangler d1 execute jotapg-db --remote --file=migrations/016-paquete.sql
 npx wrangler d1 execute jotapg-db --remote --file=migrations/017-mesa-de-los-novios.sql
+npx wrangler d1 execute jotapg-db --remote --file=migrations/018-libro-de-recuerdos.sql
 ```
 
 - La `001` crea la lista de invitados y carga dos de la muestra (`muestra-3`, la boda de la invitación de ejemplo).
@@ -240,6 +252,7 @@ npx wrangler d1 execute jotapg-db --remote --file=migrations/017-mesa-de-los-nov
 - La `015` guarda en la base a quién ya se le mandó la invitación y el recordatorio por WhatsApp (`guests.invite_sent_at` y `guests.reminder_sent_at`), así se ve igual desde cualquier aparato. Mientras no se corra, eso se guarda solo en el navegador, como antes.
 - La `016` agrega el paquete de cada boda (`couples.package`: `clasico`, `boutique` o `a_medida`), que se elige en `/admin`. Con Clásico la pareja ve un panel simple: su lista, el link de cada invitado y quién confirmó. Las bodas que ya existen quedan en Boutique (panel completo). Mientras no se corra, todas tienen el panel completo.
 - La `017` marca la mesa de los novios (`seating_tables.is_head`). Con ella la pareja puede sentar a familia o amigos con ellos: la mesa siempre tiene sus 2 lugares y se le agregan más desde «Mesas». «Sentar automáticamente» no la usa. Mientras no se corra, la mesa de los novios del plano es solo un dibujo, como antes.
+- La `018` crea el libro de recuerdos (la lista `memories`) y agrega `couples.book_extra` (el extra del libro para una boda Clásico). Mientras no se corra, el sitio sigue funcionando igual: no hay pestaña «Recuerdos» y `/libro` dice que el libro no existe.
 
 También se pueden pegar en la consola de `jotapg-db` en Cloudflare, una por una.
 
@@ -299,6 +312,12 @@ Dos protecciones en la confirmación de asistencia (`/api/rsvp`):
   nada y no se acepta nombre y celular. El código es privado, de 16 letras y números al azar (`guests.guest_code`,
   migración 007), así que no se puede adivinar probando. El panel lo manda con el botón de WhatsApp (paquete
   completo) o con «Copiar link». La búsqueda por nombre no devuelve nada, así nadie puede probar nombres.
+- **Libro de recuerdos (`/api/libro`):** con el link personal no hace falta Turnstile (el código ya dice quién es),
+  pero cada invitado deja como máximo 3 mensajes. Desde el QR del salón cualquiera puede escribir, así que pide
+  Turnstile y acepta hasta 20 mensajes por hora desde una misma conexión (alto a propósito: en el salón muchos
+  comparten el wifi). Cada boda guarda como máximo 1000 mensajes. Nadie ve los mensajes salvo la pareja, así que
+  un mensaje feo solo le llega a ella y lo borra desde su panel. `/libro` está en `jotapg.pages.dev`, que ya está en
+  la lista de hostnames del widget.
 - **La muestra, mientras tanto:** una muestra guardada como `both` acepta también nombre y celular (con el bloqueo
   de 5 celulares equivocados por 15 minutos, `lib/attempts.js`, migración 005) hasta que su plantilla quite ese formulario.
 
@@ -311,4 +330,5 @@ mande menos información al hacer clic en un enlace, y una lista de dónde puede
 piden a Google). Si algún día agregas algo que venga de otro sitio (un script, una tipografía, imágenes de afuera),
 la página lo va a bloquear hasta que lo agregues a esa lista. Por la misma razón las páginas no llevan scripts ni estilos escritos dentro del HTML:
 van en archivos aparte (por eso existe `year.js`). Si algo se ve roto después de un cambio, abre la consola del
-navegador (F12): el mensaje dice qué regla lo bloqueó.
+navegador (F12): el mensaje dice qué regla lo bloqueó. La única excepción es `/libro`: tiene su propia regla que
+deja cargar Turnstile desde `challenges.cloudflare.com` (el `!` de `_headers` quita la regla general para esa página).

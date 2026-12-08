@@ -29,6 +29,7 @@
         <button id="tab-invitados" class="tab" type="button" role="tab" data-tab="invitados" aria-controls="panel-invitados" aria-selected="true">Invitados <span id="tab-count-invitados" class="tab-count" hidden></span></button>
         <button id="tab-familias" class="tab" type="button" role="tab" data-tab="familias" aria-controls="panel-familias" aria-selected="false" tabindex="-1" hidden>Familias <span id="tab-count-familias" class="tab-count" hidden></span></button>
         <button id="tab-mesas" class="tab" type="button" role="tab" data-tab="mesas" aria-controls="panel-mesas" aria-selected="false" tabindex="-1" hidden>Mesas <span id="tab-count-mesas" class="tab-count" hidden></span></button>
+        <button id="tab-recuerdos" class="tab" type="button" role="tab" data-tab="recuerdos" aria-controls="panel-recuerdos" aria-selected="false" tabindex="-1" hidden>Recuerdos <span id="tab-count-recuerdos" class="tab-count" hidden></span></button>
       </div>
     </nav>
 
@@ -364,6 +365,41 @@
       <div id="families-grid" class="tables-grid"></div>
     </section>
     </div>
+
+    <div id="panel-recuerdos" class="tab-panel" role="tabpanel" aria-labelledby="tab-recuerdos" data-panel="recuerdos" hidden>
+    <!-- Libro de recuerdos: mensajes que dejan los invitados (desde su link personal o el QR del salón). Solo lo ve la pareja.
+         Aparece si la boda lo tiene (Boutique, A medida o Clásico con el extra) y la migración 018 ya se corrió. Lo maneja dashboard-recuerdos.js. -->
+    <section id="book-section" class="caja" aria-labelledby="book-title" hidden>
+      <div class="libro-cabeza">
+        <div>
+          <h2 id="book-title">Libro de recuerdos</h2>
+          <p class="muted">Los mensajes que les dejan sus invitados. Solo ustedes los leen.</p>
+        </div>
+        <span id="book-state" class="libro-estado"></span>
+      </div>
+      <div class="libro-compartir">
+        <img id="book-qr" class="libro-qr" alt="Código QR del libro de recuerdos" width="132" height="132">
+        <div>
+          <h3>Para el salón</h3>
+          <p class="muted">Imprime el QR y ponlo en las mesas: quien lo escanee escribe su nombre y su mensaje. Desde la invitación, cada invitado entra con su link y ya sabemos quién es.</p>
+          <a id="book-link" class="libro-link" target="_blank" rel="noopener"></a>
+          <div class="libro-botones">
+            <button id="book-copy" class="btn-ghost btn-small" type="button">Copiar link</button>
+            <button id="book-card" class="btn-small" type="button">Descargar tarjeta con QR</button>
+          </div>
+        </div>
+      </div>
+      <div class="libro-barra">
+        <p id="book-count" class="muted"></p>
+        <div class="libro-botones">
+          <button id="book-pdf" class="btn-small" type="button">Descargar el libro (PDF)</button>
+        </div>
+      </div>
+      <p id="book-feedback" class="feedback" role="status"></p>
+      <p id="book-empty" class="muted" hidden>Todavía no hay mensajes. Cuando sus invitados escriban, los verán aquí.</p>
+      <div id="book-list" class="recuerdos"></div>
+    </section>
+    </div>
     </div>
     </div>
   </main>
@@ -486,6 +522,7 @@
   <script src="dashboard-plano.js"></script>
   <script src="qrcode.js"></script>
   <script src="dashboard-qr.js"></script>
+  <script src="dashboard-recuerdos.js"></script>
   <script src="dashboard-pestanas.js"></script>
   <script src="dashboard.js"></script>
 </body>

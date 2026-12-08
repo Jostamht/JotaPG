@@ -39,6 +39,8 @@ export async function onRequestGet({ request, env }) {
     wedding_date: c.wedding_date ?? null,
     package: c.package || "boutique",
     kind: c.kind || "real",
+    book_extra: Number(c.book_extra) === 1, // false también si la migración 018 todavía no se corrió
+    book_ready: "book_extra" in c,
     pending: c.guests - c.confirmed - c.declined,
   }));
   return jsonResponse({ couples });

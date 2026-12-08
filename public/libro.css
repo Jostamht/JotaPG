@@ -1,0 +1,76 @@
+/* Libro de recuerdos (libro.html): una hoja de papel con los nombres de la pareja y el formulario. Solo modo claro. */
+@font-face {
+  font-family: "Playfair Display";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/playfair-display-latin-500-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Playfair Display";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/playfair-display-latin-400-italic.woff2") format("woff2");
+}
+
+body.libro {
+  background: var(--fondo-panel);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 24px 16px;
+}
+.libro-hoja {
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  background: var(--papel-invitacion);
+  color: var(--tinta-invitacion);
+  border-radius: 18px;
+  box-shadow: var(--sombra-tarjeta);
+  padding: 40px 28px 32px;
+  text-align: center;
+}
+.libro-arriba {
+  margin: 0;
+  font-size: 0.75rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--violeta);
+  font-weight: 600;
+}
+.libro-nombres {
+  font-family: "Playfair Display", Georgia, serif;
+  font-weight: 500;
+  font-size: clamp(2rem, 8vw, 2.75rem);
+  line-height: 1.15;
+  margin: 10px 0 18px;
+}
+.libro-texto { margin: 0 0 18px; color: var(--tinta-invitacion); line-height: 1.55; }
+.libro-texto em { font-family: "Playfair Display", Georgia, serif; font-style: italic; font-size: 1.1em; }
+.libro-form { display: grid; gap: 10px; text-align: left; }
+.libro-form label { display: grid; gap: 6px; font-weight: 600; }
+.libro-form input, .libro-form textarea {
+  width: 100%;
+  border: 1px solid var(--campo);
+  border-radius: 10px;
+  padding: 12px;
+  font: inherit;
+}
+.libro-form textarea { min-height: 170px; }
+.libro-form button { width: 100%; }
+.libro-cuenta { margin: -4px 0 0; font-size: 0.8rem; color: var(--gris); text-align: right; }
+.libro-turnstile { display: flex; justify-content: center; min-height: 65px; }
+.libro-privado { margin: 4px 0 0; font-size: 0.85rem; color: var(--gris); text-align: center; }
+.libro-gracias h2 { font-family: "Playfair Display", Georgia, serif; font-weight: 500; font-size: 1.8rem; margin: 0 0 8px; }
+.libro-corazon { margin: 0; font-size: 2rem; color: var(--violeta); }
+.libro-marca { margin-top: 20px; font-family: "Manrope", sans-serif; font-weight: 800; font-size: 0.9rem; }
+.libro-marca a { color: var(--gris); text-decoration: none; }
+.libro-marca .dot { color: var(--violeta); }
+@media (max-width: 420px) {
+  .libro-hoja { padding: 32px 18px 24px; }
+}
+.libro-form .feedback { margin: 0; min-height: 0; }
+.libro-form .feedback:empty { display: none; }

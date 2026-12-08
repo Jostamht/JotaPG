@@ -265,6 +265,7 @@ async function cargar() {
   familiasListas = !panelSimple && datos.families_ready === true;
   familias = datos.families || [];
   whatsappEnBase = datos.whatsapp_ready === true;
+  libro = datos.book || null; // libro de recuerdos (null = la boda no lo tiene o falta la migración 018)
 
   // El mensaje de WhatsApp se prepara con el primer dato que llega.
   if (!whatsappListo) {
@@ -305,6 +306,7 @@ async function cargar() {
   llenarFiltrosDeLista();
   dibujarTabla();
   dibujarFamilias();
+  dibujarRecuerdos();
   dibujarMesas();
   dibujarPlano();
   dibujarQrMesa(datos.table_finder_path, datos.wedding_date);

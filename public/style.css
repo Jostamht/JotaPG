@@ -929,12 +929,46 @@ dialog.autoseat-dialog { max-width: 640px; }
 }
 
 /* Paquete Clásico (panel simple, clase panel-simple en <body>): la lista, dos gráficas (Vienen e Invitaciones),
-   WhatsApp sin recordatorio, «Copiar link» y el PDF. Sin edades, tipos, ideas, Excel ni pestañas (no hay familias ni mesas). */
+   WhatsApp sin recordatorio, «Copiar link» y el PDF. Sin edades, tipos, ideas, Excel ni pestañas (no hay familias ni mesas).
+   Si pagó el extra del libro de recuerdos (clase con-libro) sí tiene pestañas: Invitados y Recuerdos. */
 .panel-simple #edades, .panel-simple #hogares, .panel-simple #ideas, .panel-simple #download-xlsx,
-.panel-simple #wa-reminder-label, .panel-simple .sidebar { display: none !important; }
+.panel-simple #wa-reminder-label, .panel-simple:not(.con-libro) .sidebar { display: none !important; }
 @media (min-width: 1280px) {
-  .panel-simple .shell { grid-template-columns: minmax(0, 1fr); }
-  .panel-simple .stage { grid-column: 1; }
+  .panel-simple:not(.con-libro) .shell { grid-template-columns: minmax(0, 1fr); }
+  .panel-simple:not(.con-libro) .stage { grid-column: 1; }
+}
+
+/* Casilla con su texto dentro de un diálogo (en /admin: el extra «Libro de recuerdos») */
+.stack .check { display: flex; align-items: center; gap: 10px; font-weight: 400; cursor: pointer; }
+.stack .check input { width: 18px; height: 18px; padding: 0; margin: 0; accent-color: var(--violeta); flex: none; }
+
+/* ---------- Libro de recuerdos (pestaña Recuerdos del panel) ---------- */
+.libro-cabeza { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px 24px; }
+.libro-cabeza h2 { margin: 0 0 4px; }
+.libro-estado { display: inline-block; padding: 4px 12px; border-radius: 999px; font-size: 0.85rem; font-weight: 600; background: var(--verde-fondo); color: var(--verde); }
+.libro-estado.cerrado { background: var(--suave); color: var(--gris); }
+.libro-compartir { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 20px; align-items: center; margin-top: 16px; padding: 16px; border-radius: 12px; background: var(--violeta-fondo); border: 1px solid var(--violeta-claro); }
+.libro-qr { width: 132px; height: 132px; border-radius: 8px; background: var(--blanco); padding: 6px; display: block; }
+.libro-compartir h3 { margin: 0 0 6px; font-size: 1rem; }
+.libro-compartir p { margin: 0 0 10px; }
+.libro-link { display: block; font-size: 0.9rem; word-break: break-all; color: var(--violeta); margin-bottom: 10px; }
+.libro-botones { display: flex; flex-wrap: wrap; gap: 8px; }
+.libro-barra { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin: 20px 0 12px; }
+.libro-barra p { margin: 0; }
+.libro-filtros { display: flex; flex-wrap: wrap; gap: 6px; }
+.recuerdos { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+.recuerdo { position: relative; padding: 16px 18px 14px; border-radius: 12px; border: 1px solid var(--linea); background: var(--blanco); display: flex; flex-direction: column; gap: 8px; }
+.recuerdo::before { content: "\201C"; position: absolute; top: 2px; right: 14px; font-size: 2.6rem; line-height: 1; color: var(--violeta-claro); font-family: Georgia, serif; }
+.recuerdo-texto { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.55; }
+.recuerdo-pie { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 0.85rem; color: var(--gris); margin-top: auto; }
+.recuerdo-autor { font-weight: 600; color: var(--negro); }
+.recuerdo-origen { padding: 1px 8px; border-radius: 999px; background: var(--violeta-claro); color: var(--violeta); font-size: 0.75rem; font-weight: 600; }
+.recuerdo-acciones { display: flex; gap: 6px; }
+.recuerdo.escondido { background: var(--suave); border-style: dashed; }
+.recuerdo.escondido .recuerdo-texto { color: var(--gris); }
+@media (max-width: 600px) {
+  .libro-compartir { grid-template-columns: minmax(0, 1fr); justify-items: start; }
+  .recuerdos { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* ---------- QR «Busca tu mesa» (pestaña Mesas, dashboard-qr.js) ---------- */

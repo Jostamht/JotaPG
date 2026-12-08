@@ -7,6 +7,16 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
   Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: https://images.unsplash.com; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
 
+# El libro de recuerdos (los invitados que entran por el QR) usa la revisión anti-robots de Cloudflare (Turnstile):
+# esa página, y solo esa, puede cargar su script y su cuadro de challenges.cloudflare.com. El "!" quita la regla general de arriba.
+/libro
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+
+/libro.html
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+
 # Las fuentes no cambian nunca: el navegador las guarda un año y no las vuelve a pedir.
 # (Los scripts y el CSS no: después de una actualización podrían mezclarse archivos viejos y nuevos.)
 /fonts/*

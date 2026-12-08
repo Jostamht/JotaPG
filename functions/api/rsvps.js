@@ -9,6 +9,7 @@ import { listTables, layoutReady, headReady, parseExtras } from "../../lib/table
 import { listFamilies } from "../../lib/families.js";
 import { agesReady, householdReady, whatsappReady } from "../../lib/guests.js";
 import { tableFinderAllowed, tableFinderPath } from "../../lib/table-finder.js";
+import { bookReady, bookIncluded, bookOpen, bookClosesAt, listMemories } from "../../lib/memories.js";
 
 export async function onRequestGet({ request, env }) {
   const { error, auth, couple } = await resolveInvite(request, env);
@@ -26,6 +27,7 @@ export async function onRequestGet({ request, env }) {
     whatsapp,
     households,
     head,
+    book,
   ] = await Promise.all([
     // Todos los invitados de la lista, con su respuesta si ya la enviaron.
     env.DB
@@ -55,6 +57,10 @@ export async function onRequestGet({ request, env }) {
     whatsappReady(env),
     householdReady(env),
     headReady(env),
+    // El libro de recuerdos (null = la migración 018 todavía no se corrió o la boda no lo tiene: el panel esconde la pestaña).
+    bookIncluded(couple)
+      ? bookReady(env).then((ready) => (ready ? listMemories(env, inviteId) : null))
+      : Promise.resolve(null),
   ]);
 
   const guests = rows.map((r) => ({
@@ -106,5 +112,14 @@ export async function onRequestGet({ request, env }) {
     families: families ?? [],
     guests,
     others,
+    // Libro de recuerdos: null si la boda no lo tiene (Clásico sin el extra) o la migración 018 todavía no se corrió.
+    book:
+      book === null
+        ? null
+        : {
+            open: bookOpen(couple),
+            closes_at: bookClosesAt(couple) === null ? null : new Date(bookClosesAt(couple)).toISOString(),
+            memories: book,
+          },
   });
 }

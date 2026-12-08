@@ -13,6 +13,7 @@ const MENSAJES = {
   migration_needed: "Para guardar la fecha hay que correr una vez la migración 004 en la base de datos (está en el README).",
   package_migration_needed: "Para elegir el paquete hay que correr una vez la migración 016 en la base de datos (está en el README).",
   invalid_package: "Elige uno de los paquetes de la lista.",
+  book_migration_needed: "Para el libro de recuerdos hay que correr una vez la migración 018 en la base de datos (está en el README).",
   invalid_kind: "Elige si es una boda real o una muestra.",
   kind_migration_needed: "Para separar muestras y bodas reales hay que correr una vez la migración 008 en la base de datos (está en el README).",
 };
@@ -163,7 +164,13 @@ function tarjeta(boda) {
   caja.appendChild(direccion);
 
   if (boda.wedding_date) caja.appendChild(texto("p", "meta", "Fecha de la boda: " + fechaLinda(boda.wedding_date)));
-  caja.appendChild(texto("p", "meta", "Paquete: " + (PAQUETES[boda.package] || PAQUETES.boutique)));
+  caja.appendChild(
+    texto(
+      "p",
+      "meta",
+      "Paquete: " + (PAQUETES[boda.package] || PAQUETES.boutique) + (boda.package === "clasico" && boda.book_extra ? " + libro de recuerdos" : "")
+    )
+  );
 
   caja.appendChild(
     texto(
@@ -348,9 +355,18 @@ function abrirEdicion(boda) {
   document.getElementById("edit-date").value = boda.wedding_date || "";
   document.getElementById("edit-package").value = PAQUETES[boda.package] ? boda.package : "boutique";
   document.getElementById("edit-kind").value = boda.kind === "sample" ? "sample" : "real";
+  document.getElementById("edit-book").checked = Boolean(boda.book_extra);
+  mostrarExtraLibro();
   document.getElementById("edit-feedback").textContent = "";
   dialogo.showModal();
 }
+
+// El extra «Libro de recuerdos» solo se elige en Clásico (Boutique y A medida ya lo traen) y si la migración 018 ya se corrió.
+function mostrarExtraLibro() {
+  document.getElementById("edit-book-label").hidden =
+    !editando || !editando.book_ready || document.getElementById("edit-package").value !== "clasico";
+}
+document.getElementById("edit-package").addEventListener("change", mostrarExtraLibro);
 
 document.getElementById("edit-cancel").addEventListener("click", () => dialogo.close());
 
@@ -367,6 +383,8 @@ document.getElementById("edit-form").addEventListener("submit", async (event) =>
     wedding_date: document.getElementById("edit-date").value,
     package: document.getElementById("edit-package").value,
     kind: document.getElementById("edit-kind").value,
+    // Solo se manda si se puede elegir; si no, el servidor lo deja como está.
+    ...(document.getElementById("edit-book-label").hidden ? {} : { book_extra: document.getElementById("edit-book").checked }),
   });
   guardar.disabled = false;
 

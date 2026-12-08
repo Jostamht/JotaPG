@@ -115,6 +115,11 @@
           <option value="a_medida">A medida (panel completo)</option>
         </select>
       </label>
+      <!-- Solo para Clásico (Boutique y A medida ya traen el libro) y cuando la migración 018 ya se corrió. -->
+      <label id="edit-book-label" class="check" for="edit-book" hidden>
+        <input id="edit-book" type="checkbox">
+        <span>Libro de recuerdos (extra Bs&nbsp;80)</span>
+      </label>
       <p id="edit-feedback" class="feedback bad" role="alert"></p>
       <div class="dialog-actions">
         <button id="edit-cancel" class="btn-ghost" type="button">Cancelar</button>

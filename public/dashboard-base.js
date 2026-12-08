@@ -47,6 +47,8 @@ const MENSAJES = {
   invalid_layout: "No se pudo guardar el plano. Inténtalo otra vez.",
   layout_migration_needed: "Para guardar el plano falta un paso en la base de datos (la migración 011). Avisa a quien administra JotaPG.",
   layout_extras_migration_needed: "Para guardar el escenario y la mesa de los novios falta un paso en la base de datos (la migración 012). Avisa a quien administra JotaPG.",
+  memory_not_found: "Ese mensaje ya no está en el libro.",
+  book_migration_needed: "Para usar el libro de recuerdos falta un paso en la base de datos (la migración 018). Avisa a quien administra JotaPG.",
   tables_migration_needed: "Para usar las mesas falta un paso en la base de datos (la migración 009). Avisa a quien administra JotaPG.",
 };
 const GENERICO = "Algo salió mal. Inténtalo otra vez en un momento.";

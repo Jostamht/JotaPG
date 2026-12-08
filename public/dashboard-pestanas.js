@@ -1,10 +1,10 @@
-// Panel: pestañas (Invitados, Familias y Mesas). Mesas muestra juntas la lista de mesas y el plano.
-// Familias y Mesas aparecen solo cuando lo que muestran está listo (su migración ya se corrió).
+// Panel: pestañas (Invitados, Familias, Mesas y Recuerdos). Mesas muestra juntas la lista de mesas y el plano.
+// Familias, Mesas y Recuerdos aparecen solo cuando lo que muestran está listo (su migración ya se corrió; Recuerdos, si la boda tiene el libro).
 // La última pestaña se recuerda en este equipo. Usa guardado() y guardar() de dashboard-whatsapp.js.
 // La cuenta regresiva y las tarjetas del resumen van arriba, fuera de las pestañas, así se ven en todas.
 // En computadora las pestañas son una columna a la izquierda; en pantallas chicas, una barra que se queda arriba al bajar la página.
 
-const PESTANAS = ["invitados", "familias", "mesas"];
+const PESTANAS = ["invitados", "familias", "mesas", "recuerdos"];
 const CLAVE_PESTANA = "jp-pestana";
 // Mismo ancho que usa style.css para pasar las pestañas a la columna de la izquierda (mantener los dos iguales).
 const PESTANAS_A_UN_LADO = window.matchMedia("(min-width: 1280px)");
@@ -18,7 +18,7 @@ let pestanaActiva = pestanaPedida;
 
 // Cada pestaña está disponible según lo mismo que decide si su contenido se ve, así nunca se contradicen.
 function pestanaDisponible(nombre) {
-  const contenido = { mesas: "tables-section", familias: "families-section" }[nombre];
+  const contenido = { mesas: "tables-section", familias: "families-section", recuerdos: "book-section" }[nombre];
   return contenido ? !document.getElementById(contenido).hidden : true;
 }
 function planoDisponible() {
@@ -47,7 +47,12 @@ function centrarPestana(boton) {
 
 // Se llama después de cada carga de datos (y si la carga falla): muestra u oculta las pestañas y los conteos.
 function actualizarPestanas() {
-  const cuentas = { invitados: invitados.length, mesas: mesas.length, familias: familias.length };
+  const cuentas = {
+    invitados: invitados.length,
+    mesas: mesas.length,
+    familias: familias.length,
+    recuerdos: libro ? todosLosRecuerdos().filter((r) => !r.escondido).length : 0,
+  };
   for (const boton of document.querySelectorAll(".tabs [role=tab]")) {
     const nombre = boton.dataset.tab;
     boton.hidden = !pestanaDisponible(nombre);
