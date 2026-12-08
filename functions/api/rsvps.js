@@ -5,7 +5,7 @@
 
 import { jsonResponse } from "../../lib/session.js";
 import { resolveInvite } from "../../lib/auth.js";
-import { listTables, layoutReady, parseExtras } from "../../lib/tables.js";
+import { listTables, layoutReady, headReady, parseExtras } from "../../lib/tables.js";
 import { listFamilies } from "../../lib/families.js";
 import { agesReady, householdReady, whatsappReady } from "../../lib/guests.js";
 
@@ -24,6 +24,7 @@ export async function onRequestGet({ request, env }) {
     ages,
     whatsapp,
     households,
+    head,
   ] = await Promise.all([
     // Todos los invitados de la lista, con su respuesta si ya la enviaron.
     env.DB
@@ -52,6 +53,7 @@ export async function onRequestGet({ request, env }) {
     agesReady(env),
     whatsappReady(env),
     householdReady(env),
+    headReady(env),
   ]);
 
   const guests = rows.map((r) => ({
@@ -92,7 +94,8 @@ export async function onRequestGet({ request, env }) {
     layout_ready: tables !== null && layout,
     extras_ready: "plan_extras" in couple, // false = la migración 012 todavía no se corrió: el plano no muestra escenario ni novios
     plan_extras: parseExtras(couple.plan_extras),
-    tables: tables ?? [],
+    tables: tables ?? [], // cada una con head: true si es la mesa de los novios
+    head_ready: tables !== null && head, // false = la migración 017 todavía no se corrió: no hay mesa de los novios con lugares
     ages_ready: ages, // false = la migración 014 todavía no se corrió: el panel esconde niños y bebés
     whatsapp_ready: whatsapp, // false = la migración 015 todavía no se corrió: lo enviado se guarda solo en el navegador
     households_ready: households, // false = la migración 013 todavía no se corrió: el panel esconde el tipo

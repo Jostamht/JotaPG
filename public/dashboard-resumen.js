@@ -256,6 +256,7 @@ async function cargar() {
   document.body.classList.toggle("panel-simple", panelSimple);
   mesasListas = !panelSimple && datos.seating_ready === true;
   mesas = datos.tables || [];
+  mesaNoviosLista = mesasListas && datos.head_ready === true;
   hogaresListos = datos.households_ready === true;
   edadesListas = datos.ages_ready === true;
   planoListo = !panelSimple && datos.layout_ready === true;

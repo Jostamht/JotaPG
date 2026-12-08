@@ -150,7 +150,7 @@ function hojaPorMesa(grupos) {
 
   for (const { mesa, invitados: lista } of grupos) {
     const color = mesa ? colorExcelDeMesa(mesa.id) : "9A9A9A";
-    const ocupados = lista.reduce((suma, g) => suma + lugaresQueOcupa(g), 0);
+    const ocupados = mesa ? ocupacionDe(mesa) : lista.reduce((suma, g) => suma + lugaresQueOcupa(g), 0);
     const lugares = mesa && mesa.capacity !== null ? `${ocupados} de ${mesa.capacity} lugares` : plural(ocupados, "lugar", "lugares");
     const n = filas.length;
     filas.push([
@@ -167,6 +167,16 @@ function hojaPorMesa(grupos) {
         e: { negrita: true, tamano: 10, color: EXCEL.gris, fondo: aclarar(color, 0.16), borde: color, horizontal: t === "Lugares" ? "center" : undefined },
       }))
     );
+    // En la mesa de los novios, primero la pareja (sus 2 lugares fijos).
+    if (mesa && mesa.head) {
+      const base = { borde: EXCEL.linea };
+      filas.push([
+        { v: nombresPareja, e: { ...base, negrita: true } },
+        { v: "Novios", e: { ...base, color: EXCEL.violeta, negrita: true } },
+        { v: LUGARES_DE_LOS_NOVIOS, e: { ...base, horizontal: "center" } },
+        { v: "", e: base },
+      ]);
+    }
     for (const g of lista) {
       const estado = EXCEL.estados[g.status];
       const base = { borde: EXCEL.linea };

@@ -1,4 +1,4 @@
-// Panel: mesas (lugares, aviso de mesa llena, sentar y mover invitados).
+// Panel: mesas (lugares, aviso de mesa llena, sentar y mover invitados) y la mesa de los novios.
 
 // --- Mesas -----------------------------------------------------------------
 
@@ -38,8 +38,17 @@ function lugaresQueOcupa(g) {
   return g.passes;
 }
 
+// La mesa de los novios (migración 017): siempre tiene los 2 lugares de la pareja, que cuentan en sus lugares (capacity).
+// Los otros lugares son para familia o amigos. Se crea al agregarle el primer lugar; null = todavía no existe.
+const LUGARES_DE_LOS_NOVIOS = 2;
+const MAX_LUGARES_EXTRA_NOVIOS = 20;
+
+function mesaDeLosNovios() {
+  return mesas.find((m) => m.head) || null;
+}
+
 function ocupacionDe(mesa) {
-  return invitados
+  return (mesa.head ? LUGARES_DE_LOS_NOVIOS : 0) + invitados
     .filter((g) => g.table_id === mesa.id)
     .reduce((suma, g) => suma + lugaresQueOcupa(g), 0);
 }
@@ -133,6 +142,80 @@ function filaDeAsiento(g, mesaActual) {
   return li;
 }
 
+// La fila fija de la pareja en la mesa de los novios (no se mueve ni se quita).
+function filaDeLosNovios() {
+  const li = document.createElement("li");
+  li.className = "seat-novios";
+  const punto = document.createElement("i");
+  punto.className = "seat-dot novios";
+  punto.setAttribute("aria-hidden", "true");
+  const nombre = document.createElement("span");
+  nombre.className = "seat-name";
+  nombre.textContent = nombresPareja;
+  const detalle = document.createElement("span");
+  detalle.className = "seat-people muted";
+  detalle.textContent = "los novios · 2 lugares fijos";
+  nombre.appendChild(detalle);
+  li.append(punto, nombre);
+  return li;
+}
+
+// Cambia los lugares para familia o amigos de la mesa de los novios (la crea si todavía no existe).
+let cambiandoNovios = false;
+async function cambiarLugaresDeLosNovios(extra) {
+  if (cambiandoNovios || extra < 0 || extra > MAX_LUGARES_EXTRA_NOVIOS) return;
+  const mesa = mesaDeLosNovios();
+  cambiandoNovios = true;
+  const { ok, datos } = mesa
+    ? await pedir(`/api/tables/${mesa.id}`, "PUT", { extra })
+    : await pedir("/api/tables", "POST", { head: true, extra });
+  cambiandoNovios = false;
+  if (!ok) await avisar("No se pudo cambiar", mensajeDe(datos));
+  cargar();
+}
+
+// «Lugares para familia o amigos: − N +»
+function contadorDeLosNovios(mesa) {
+  const extra = mesa ? mesa.capacity - LUGARES_DE_LOS_NOVIOS : 0;
+  const caja = document.createElement("div");
+  caja.className = "novios-lugares";
+  const texto = document.createElement("span");
+  texto.textContent = "Lugares para familia o amigos";
+  const menos = boton("−", "btn-ghost btn-small", () => cambiarLugaresDeLosNovios(extra - 1), "Un lugar menos en la mesa de los novios");
+  menos.disabled = extra === 0;
+  const numero = document.createElement("strong");
+  numero.textContent = String(extra);
+  numero.setAttribute("aria-live", "polite");
+  const mas = boton("+", "btn-ghost btn-small", () => cambiarLugaresDeLosNovios(extra + 1), "Un lugar más en la mesa de los novios");
+  mas.disabled = extra >= MAX_LUGARES_EXTRA_NOVIOS;
+  const contador = document.createElement("span");
+  contador.className = "novios-contador";
+  contador.append(menos, numero, mas);
+  caja.append(texto, contador);
+  return caja;
+}
+
+// Tarjeta de la mesa de los novios cuando todavía no existe: solo la pareja y el contador para agregar lugares.
+function tarjetaNoviosSinCrear() {
+  const tarjeta = document.createElement("article");
+  tarjeta.className = "table-card novios-card";
+  const cabecera = document.createElement("header");
+  const titulo = document.createElement("h3");
+  titulo.textContent = "Mesa de los novios";
+  const estado = document.createElement("span");
+  estado.className = "pill pending";
+  estado.textContent = "Solo ustedes dos";
+  cabecera.append(titulo, estado);
+  const lista = document.createElement("ul");
+  lista.className = "seat-list";
+  lista.appendChild(filaDeLosNovios());
+  const ayuda = document.createElement("p");
+  ayuda.className = "muted";
+  ayuda.textContent = "Agrega lugares si quieren sentar a familia o amigos con ustedes.";
+  tarjeta.append(cabecera, lista, ayuda, contadorDeLosNovios(null));
+  return tarjeta;
+}
+
 function dibujarMesas() {
   const seccion = document.getElementById("tables-section");
   seccion.hidden = !mesasListas;
@@ -140,12 +223,13 @@ function dibujarMesas() {
 
   const rejilla = document.getElementById("tables-grid");
   rejilla.replaceChildren();
+  if (mesaNoviosLista && !mesaDeLosNovios()) rejilla.appendChild(tarjetaNoviosSinCrear());
 
   for (const mesa of mesas) {
     const ocupados = ocupacionDe(mesa);
     const limite = mesa.capacity;
     const tarjeta = document.createElement("article");
-    tarjeta.className = "table-card mesa-color " + claseDeColorMesa(mesa.id);
+    tarjeta.className = "table-card mesa-color " + claseDeColorMesa(mesa.id) + (mesa.head ? " novios-card" : "");
 
     const cabecera = document.createElement("header");
     const titulo = document.createElement("h3");
@@ -192,7 +276,16 @@ function dibujarMesas() {
     }
 
     const sentados = invitados.filter((g) => g.table_id === mesa.id);
-    if (sentados.length === 0) {
+    if (mesa.head) {
+      const lista = document.createElement("ul");
+      lista.className = "seat-list";
+      lista.appendChild(filaDeLosNovios());
+      for (const g of sentados) lista.appendChild(filaDeAsiento(g, mesa));
+      tarjeta.appendChild(lista);
+      tarjeta.appendChild(contadorDeLosNovios(mesa));
+      rejilla.appendChild(tarjeta);
+      continue;
+    } else if (sentados.length === 0) {
       const vacia = document.createElement("p");
       vacia.className = "muted";
       vacia.textContent = "Nadie sentado todavía.";
@@ -303,14 +396,15 @@ async function eliminarMesa(mesa) {
 // --- Sentar automáticamente ---------------------------------------------------
 // Sienta a quienes no tienen mesa (menos los que no vienen). A quien ya tiene mesa no se lo mueve.
 // Las familias van juntas (a la mesa donde ya hay alguien de su familia, si cabe); primero los grupos con gente que
-// confirmó y los más grandes. Se prefiere una mesa con gente del mismo tipo (Familia, Pareja, Soltero) y la que
+// confirmó y los más grandes. La mesa de los novios nunca se usa (ahí se sienta a mano). Se prefiere una mesa con gente del mismo tipo (Familia, Pareja, Soltero) y la que
 // quede más llena (así no se reparten unos pocos en muchas mesas). Las mesas sin límite se usan al final.
 // Antes de guardar se muestra la propuesta; después queda un botón para deshacerla.
 
 let ultimoAutoSentado = null; // [{ guest_id, table_id }] de la última vez, para «Deshacer»
 
 function propuestaDeAsientos() {
-  const libres = new Map(mesas.map((m) => [m.id, m.capacity === null ? Infinity : m.capacity - ocupacionDe(m)]));
+  // La mesa de los novios no se llena sola: ahí la pareja sienta a mano a quien quiera.
+  const libres = new Map(mesas.map((m) => [m.id, m.head ? 0 : m.capacity === null ? Infinity : m.capacity - ocupacionDe(m)]));
   const ocupantes = new Map(mesas.map((m) => [m.id, invitados.filter((g) => g.table_id === m.id)]));
 
   const grupos = [];
@@ -339,7 +433,7 @@ function propuestaDeAsientos() {
     let mejorPuntaje = Infinity;
     for (const mesa of mesas) {
       const quedan = libres.get(mesa.id);
-      if (quedan < n) continue;
+      if (mesa.head || quedan < n) continue;
       const gente = ocupantes.get(mesa.id);
       let puntaje = quedan === Infinity ? 100000 + gente.length : quedan - n; // la que quede más llena
       if (familia !== null && gente.some((g) => g.family_id === familia)) puntaje -= 10000;
@@ -388,7 +482,7 @@ function dibujarBarraAutoSentar() {
   const deshacer = document.getElementById("autoseat-undo");
   deshacer.hidden = !ultimoAutoSentado;
   document.getElementById("autoseat-btn").hidden = sinMesa === 0;
-  barra.hidden = mesas.length === 0 || (sinMesa === 0 && !ultimoAutoSentado);
+  barra.hidden = !mesas.some((m) => !m.head) || (sinMesa === 0 && !ultimoAutoSentado);
   document.getElementById("autoseat-count").textContent =
     sinMesa === 0 ? "Todos tienen mesa." : plural(sinMesa, "persona", "personas") + " sin mesa";
 }

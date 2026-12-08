@@ -6,6 +6,12 @@
 // y una esquina para estirar; con dos dedos (o pellizcando el trackpad) también cambia de tamaño. Todo se guarda en el servidor.
 // Las posiciones son porcentajes del plano (0 a 100), así se ve parecido en el celular, en la computadora y en la hoja impresa.
 
+// Las mesas que se dibujan como círculos: todas menos la de los novios, que va en el rectángulo de los novios
+// (con su lugar, tamaño y giro de plan_extras.head). Sin la migración 012 no hay rectángulo: va como una mesa más.
+function mesasDelPlano() {
+  return planoExtrasListos ? mesas.filter((m) => !m.head) : mesas;
+}
+
 let planoElegida = null; // lo que se tocó: id de una mesa, "stage", "head" o "dance" (de una mesa, abajo se ve quién está sentado)
 let planoPosiciones = {}; // id de mesa (y "stage", "head", "dance", "door") -> { x, y } tal como se ve ahora
 let planoGiro = { stage: 0, head: 0, dance: 0 }; // grados (0, 45, 90 o 135) del escenario, de la mesa de los novios y de la pista de baile
@@ -52,13 +58,13 @@ function hayChoque(posiciones, candidato, toleranciaX, toleranciaY) {
 // Mesas en filas ordenadas (también sirve de punto de partida cuando todavía no se movió nada).
 // Con el escenario y los novios arriba, las filas empiezan más abajo, y abajo se deja lugar para la entrada.
 function posicionesEnFilas() {
-  const n = mesas.length;
+  const n = mesasDelPlano().length;
   const arriba = planoExtrasListos ? 40 : 0;
   const alto = 100 - arriba - (planoExtrasListos ? 14 : 0);
   const columnas = Math.max(1, Math.min(6, Math.ceil(Math.sqrt(n * 1.6))));
   const filas = Math.ceil(n / columnas);
   const posiciones = {};
-  mesas.forEach((mesa, i) => {
+  mesasDelPlano().forEach((mesa, i) => {
     posiciones[mesa.id] = {
       x: Math.round(((i % columnas) + 0.5) * (1000 / columnas)) / 10,
       y: Math.round((arriba + (Math.floor(i / columnas) + 0.5) * (alto / filas)) * 10) / 10,
@@ -90,13 +96,13 @@ function pistaDelPlano(posiciones) {
 function posicionesDelPlano() {
   const posiciones = {};
   const sinUbicar = [];
-  for (const mesa of mesas) {
+  for (const mesa of mesasDelPlano()) {
     if (typeof mesa.pos_x === "number" && typeof mesa.pos_y === "number") posiciones[mesa.id] = { x: mesa.pos_x, y: mesa.pos_y };
     else sinUbicar.push(mesa);
   }
 
   // Todavía no se movió ninguna mesa: filas ordenadas, y el escenario y los novios arriba.
-  if (sinUbicar.length === mesas.length) {
+  if (sinUbicar.length === mesasDelPlano().length) {
     Object.assign(posiciones, posicionesEnFilas());
     if (planoExtrasListos) {
       posiciones.stage = { ...(planoExtras ? planoExtras.stage : PLANO_EXTRAS_DE_FABRICA.stage) };
@@ -219,7 +225,7 @@ function aplicarEscalaAlPlano(suelo) {
 
 // Cuánto del plano (en %) ocupa la mitad de un elemento, ya girado; las mesas suman sus sillas.
 function margenesDe(elemento, caja) {
-  const sillas = elemento.classList.contains("plan-mesa") ? 34 : 0;
+  const sillas = elemento.classList.contains("plan-mesa") || elemento.classList.contains("con-sillas") ? 34 : 0;
   const w = elemento.offsetWidth + sillas;
   const h = elemento.offsetHeight + sillas;
   const angulo = ((parseFloat(elemento.style.getPropertyValue("--giro")) || 0) * Math.PI) / 180;
@@ -266,12 +272,12 @@ function cambiarForma(id) {
 // La mesa elegida le pasa su tamaño, forma y giro a todas las demás.
 function igualEnTodas(id) {
   const modelo = { ...ajustesDeMesa(id) };
-  for (const mesa of mesas) planoMesas[mesa.id] = { ...modelo };
-  for (const mesa of mesas) {
+  for (const mesa of mesasDelPlano()) planoMesas[mesa.id] = { ...modelo };
+  for (const mesa of mesasDelPlano()) {
     const elemento = elementoDelPlano(mesa.id);
     if (elemento) aplicarFormaAlElemento(elemento, mesa.id);
   }
-  for (const mesa of mesas) acomodarAdentro(mesa.id);
+  for (const mesa of mesasDelPlano()) acomodarAdentro(mesa.id);
   colocarMenu();
   guardarLuego();
   mostrar(document.getElementById("plan-feedback"), "Todas las mesas quedaron igual.", "ok");
@@ -283,7 +289,7 @@ function terminarCambio(clave) {
   if (elemento) aplicarFormaAlElemento(elemento, clave);
   if (esMesa(clave) && elemento) {
     for (const silla of elemento.querySelectorAll(".plan-silla")) silla.remove();
-    const mesa = mesas.find((m) => m.id === clave);
+    const mesa = mesasDelPlano().find((m) => m.id === clave);
     for (const silla of sillasDeLaMesa(mesa)) elemento.appendChild(silla);
   }
   acomodarAdentro(clave);
@@ -295,7 +301,7 @@ function terminarCambio(clave) {
 
 function recordarPosicion(id, p) {
   planoPosiciones[id] = p;
-  const mesa = mesas.find((m) => m.id === id);
+  const mesa = mesasDelPlano().find((m) => m.id === id);
   if (mesa) {
     mesa.pos_x = Math.round(p.x * 10) / 10;
     mesa.pos_y = Math.round(p.y * 10) / 10;
@@ -305,7 +311,7 @@ function recordarPosicion(id, p) {
 function extrasParaGuardar() {
   const redondo = (p) => ({ x: Math.round(p.x * 10) / 10, y: Math.round(p.y * 10) / 10 });
   const propias = {};
-  for (const mesa of mesas) {
+  for (const mesa of mesasDelPlano()) {
     const a = planoMesas[mesa.id];
     if (a && (a.scale !== undefined || a.turn !== undefined || a.shape !== undefined)) propias[mesa.id] = { ...a };
   }
@@ -314,7 +320,7 @@ function extrasParaGuardar() {
 
 async function guardarPlano() {
   const aviso = document.getElementById("plan-feedback");
-  const positions = mesas.map((m) => ({
+  const positions = mesasDelPlano().map((m) => ({
     id: m.id,
     x: Math.round(planoPosiciones[m.id].x * 10) / 10,
     y: Math.round(planoPosiciones[m.id].y * 10) / 10,
@@ -324,14 +330,14 @@ async function guardarPlano() {
   const { ok, datos } = await pedir("/api/table-layout", "PUT", cuerpo);
   if (!ok) return mostrar(aviso, mensajeDe(datos), "bad");
   // Lo que se guardó queda también en memoria, para que un redibujo no mueva nada.
-  for (const m of mesas) recordarPosicion(m.id, planoPosiciones[m.id]);
+  for (const m of mesasDelPlano()) recordarPosicion(m.id, planoPosiciones[m.id]);
   if (planoExtrasListos) planoExtras = extrasParaGuardar();
   mostrar(aviso, "", "ok");
 }
 
 // Varios cambios seguidos se guardan juntos. Lo nuevo queda en memoria desde ya, por si algo redibuja el plano antes.
 function guardarLuego() {
-  for (const m of mesas) if (planoPosiciones[m.id]) recordarPosicion(m.id, planoPosiciones[m.id]);
+  for (const m of mesasDelPlano()) if (planoPosiciones[m.id]) recordarPosicion(m.id, planoPosiciones[m.id]);
   if (planoExtrasListos && planoPosiciones.stage) planoExtras = extrasParaGuardar();
   clearTimeout(planoTemporizador);
   planoTemporizador = setTimeout(guardarPlano, 500);
@@ -386,7 +392,7 @@ function dibujarMenu() {
     document.getElementById("plan-marco").appendChild(menu);
   }
   const clave = planoElegida;
-  const mesa = esMesa(clave) ? mesas.find((m) => m.id === clave) : null;
+  const mesa = esMesa(clave) ? mesasDelPlano().find((m) => m.id === clave) : null;
   const nombre = mesa ? mesa.name : PLANO_NOMBRES[clave];
   menu.setAttribute("aria-label", "Opciones de " + nombre);
   menu.replaceChildren();
@@ -405,7 +411,7 @@ function dibujarMenu() {
     menu.appendChild(botonDelMenu(larga ? "◯ Redonda" : "▭ Larga", larga ? "Hacerla redonda" : "Hacerla larga", () => cambiarForma(clave)));
   }
   if (!mesa || formaDe(clave) === "long") menu.appendChild(botonDelMenu("↻ Girar", "Girar", () => girar(clave)));
-  if (mesa && mesas.length > 1) menu.appendChild(botonDelMenu("Igual en todas", "Que todas las mesas tengan este tamaño y forma", () => igualEnTodas(clave)));
+  if (mesa && mesasDelPlano().length > 1) menu.appendChild(botonDelMenu("Igual en todas", "Que todas las mesas tengan este tamaño y forma", () => igualEnTodas(clave)));
   menu.appendChild(
     botonDelMenu("✕", "Cerrar", () => {
       planoElegida = null;
@@ -421,7 +427,7 @@ function colocarMenu() {
   if (!menu || !elemento) return;
   const caja = document.getElementById("plan-marco").getBoundingClientRect();
   const r = elemento.getBoundingClientRect();
-  const sillas = (esMesa(planoElegida) ? 18 : 6) * planoEscalaEnPantalla;
+  const sillas = (esMesa(planoElegida) || (planoElegida === "head" && mesaDeLosNovios()) ? 18 : 6) * planoEscalaEnPantalla;
   const ancho = menu.offsetWidth;
   const alto = menu.offsetHeight;
   // En el celular el plano puede ser más ancho que la pantalla: el menú se queda en la parte que se ve.
@@ -523,7 +529,7 @@ activarPlanoVacio();
 
 function dibujarDetalleDelPlano() {
   const caja = document.getElementById("plan-detail");
-  const mesa = esMesa(planoElegida) ? mesas.find((m) => m.id === planoElegida) : null;
+  const mesa = esMesa(planoElegida) ? mesasDelPlano().find((m) => m.id === planoElegida) : planoElegida === "head" ? mesaDeLosNovios() : null;
   caja.hidden = !mesa;
   if (!mesa) return;
 
@@ -536,15 +542,25 @@ function dibujarDetalleDelPlano() {
   caja.appendChild(titulo);
 
   const sentados = invitados.filter((g) => g.table_id === mesa.id);
+  if (mesa.head) {
+    const lista = document.createElement("ul");
+    lista.className = "seat-list";
+    lista.appendChild(filaDeLosNovios());
+    caja.appendChild(lista);
+  }
   if (sentados.length === 0) {
+    if (mesa.head) return; // solo la pareja
     const vacia = document.createElement("p");
     vacia.className = "muted";
     vacia.textContent = "Nadie sentado todavía.";
     caja.appendChild(vacia);
     return;
   }
-  const lista = document.createElement("ul");
-  lista.className = "seat-list";
+  let lista = mesa.head ? caja.querySelector(".seat-list") : null; // en la de los novios, debajo de la pareja
+  if (!lista) {
+    lista = document.createElement("ul");
+    lista.className = "seat-list";
+  }
   for (const g of sentados) {
     const li = document.createElement("li");
     const punto = document.createElement("i");
@@ -722,6 +738,39 @@ function sillasDeLaMesa(mesa) {
   });
 }
 
+// Las sillas de la mesa de los novios: en el lado de atrás (arriba, mirando al salón) la pareja al centro y su gente
+// a los costados; si no entran (más de 12), las que sobran van al frente.
+function sillasDeLosNovios(mesa) {
+  const estados = [];
+  const sentados = invitados.filter((g) => g.table_id === mesa.id);
+  for (const estado of ["confirmed", "pending"]) {
+    for (const g of sentados) if (g.status === estado) for (let i = 0; i < lugaresQueOcupa(g); i++) estados.push(estado);
+  }
+  const libres = Math.max(0, mesa.capacity - LUGARES_DE_LOS_NOVIOS - estados.length);
+  for (let i = 0; i < libres; i++) estados.push("libre");
+  for (const g of sentados) if (g.status === "declined") estados.push("declined");
+
+  const otros = estados.slice(0, 22);
+  const atras = otros.slice(0, 10);
+  const frente = otros.slice(10);
+  const mitad = Math.floor(atras.length / 2); // cada grupo queda junto: la primera mitad a la izquierda, el resto a la derecha
+  const izquierda = atras.slice(0, mitad);
+  const derecha = atras.slice(mitad);
+  const filas = [[...izquierda, "novios", "novios", ...derecha], frente];
+  const sillas = [];
+  filas.forEach((fila, lado) => {
+    fila.forEach((estado, n) => {
+      const silla = document.createElement("i");
+      silla.className = "plan-silla " + estado;
+      silla.setAttribute("aria-hidden", "true");
+      silla.style.left = ((n + 0.5) * 100) / fila.length + "%";
+      silla.style.top = lado === 0 ? "calc(0% - var(--silla-sep) - var(--silla) / 2)" : "calc(100% + var(--silla-sep) + var(--silla) / 2)";
+      sillas.push(silla);
+    });
+  });
+  return sillas;
+}
+
 function crearMesaDelPlano(mesa, interactiva) {
   const ocupados = ocupacionDe(mesa);
   const sePasa = mesa.capacity !== null && ocupados > mesa.capacity;
@@ -774,13 +823,23 @@ function crearExtraDelPlano(clave, interactivo) {
     detalle.textContent = clave === "stage" ? "Música y banda" : nombresPareja;
     elemento.appendChild(detalle);
   }
+  // La mesa de los novios con lugares (migración 017): sus sillas y cuántos son.
+  const conLugares = clave === "head" ? mesaDeLosNovios() : null;
+  if (conLugares) {
+    const ocupados = ocupacionDe(conLugares);
+    elemento.classList.add("con-sillas");
+    if (ocupados > conLugares.capacity) elemento.classList.add("over");
+    elemento.lastChild.textContent = `${nombresPareja} · ${ocupados}/${conLugares.capacity}`;
+    for (const silla of sillasDeLosNovios(conLugares)) elemento.appendChild(silla);
+  }
 
   colocarEnPlano(elemento, planoPosiciones[clave]);
   if (interactivo) {
     elemento.tabIndex = 0;
     elemento.setAttribute("role", "button");
-    const etiqueta = { stage: "Escenario de la música y la banda", head: "Mesa de los novios, " + nombresPareja, dance: "Pista de baile" }[clave];
-    elemento.setAttribute("aria-label", etiqueta + ". Arrástralo o usa las flechas para moverlo; Enter para girarlo o cambiar su tamaño.");
+    let etiqueta = { stage: "Escenario de la música y la banda", head: "Mesa de los novios, " + nombresPareja, dance: "Pista de baile" }[clave];
+    if (conLugares) etiqueta += `, ${ocupacionDe(conLugares)} de ${conLugares.capacity}`;
+    elemento.setAttribute("aria-label", etiqueta + ". Arrástralo o usa las flechas para moverlo; Enter para girarlo o cambiar su tamaño" + (conLugares ? " y ver quién está sentado." : "."));
     activarMovimiento(elemento, clave, () => elegirEnElPlano(clave));
     crearAsa(elemento, clave);
   }
@@ -820,7 +879,7 @@ function rellenarPlano(suelo, interactivo) {
     suelo.appendChild(crearExtraDelPlano("head", interactivo));
     suelo.appendChild(crearExtraDelPlano("door", interactivo));
   }
-  for (const mesa of mesas) suelo.appendChild(crearMesaDelPlano(mesa, interactivo));
+  for (const mesa of mesasDelPlano()) suelo.appendChild(crearMesaDelPlano(mesa, interactivo));
 }
 
 let planoEscalaEnPantalla = 1;
@@ -846,15 +905,16 @@ window.addEventListener("resize", () => {
 
 function dibujarPlano() {
   const caja = document.getElementById("plan-box");
-  caja.hidden = !(mesasListas && planoListo && mesas.length > 0);
+  caja.hidden = !(mesasListas && planoListo && mesasDelPlano().length > 0);
   if (caja.hidden) return;
 
+  document.getElementById("plan-legend-novios").hidden = !(planoExtrasListos && mesaDeLosNovios());
   planoPosiciones = posicionesDelPlano();
   planoEscala = { ...PLANO_ESCALA_NORMAL, ...(planoExtras && planoExtras.scale ? planoExtras.scale : {}) };
   planoGiro = { ...PLANO_GIRO_NORMAL, ...(planoExtras && planoExtras.turn ? planoExtras.turn : {}) };
   planoMesas = {};
   if (planoExtras && planoExtras.tables) for (const [id, a] of Object.entries(planoExtras.tables)) planoMesas[Number(id)] = { ...a };
-  if (esMesa(planoElegida) && !mesas.some((m) => m.id === planoElegida)) planoElegida = null;
+  if (esMesa(planoElegida) && !mesasDelPlano().some((m) => m.id === planoElegida)) planoElegida = null;
   if (!esMesa(planoElegida) && !planoExtrasListos) planoElegida = null;
 
   const sueloPlano = document.getElementById("plan-floor");
@@ -906,7 +966,7 @@ function prepararImpresion() {
   const titulo = document.createElement("h1");
   titulo.textContent = "Plano del salón · " + nombresPareja;
   const subtitulo = document.createElement("p");
-  subtitulo.textContent = plural(mesas.length, "mesa", "mesas") + " · borrador";
+  subtitulo.textContent = plural(mesasDelPlano().length, "mesa", "mesas") + " · borrador";
   const suelo = document.createElement("div");
   suelo.className = "plan-floor";
   rellenarPlano(suelo, false);
@@ -936,7 +996,7 @@ document.getElementById("plan-print-btn").addEventListener("click", imprimirPlan
 
 document.getElementById("plan-reset").addEventListener("click", async () => {
   clearTimeout(planoTemporizador);
-  const yaUbicadas = mesas.some((m) => typeof m.pos_x === "number") || planoExtras !== null;
+  const yaUbicadas = mesasDelPlano().some((m) => typeof m.pos_x === "number") || planoExtras !== null;
   if (yaUbicadas) {
     const seguro = await confirmar({
       titulo: "Acomodar en filas",

@@ -210,6 +210,7 @@ npx wrangler d1 execute jotapg-db --remote --file=migrations/013-tipo-de-invitad
 npx wrangler d1 execute jotapg-db --remote --file=migrations/014-edades.sql
 npx wrangler d1 execute jotapg-db --remote --file=migrations/015-whatsapp-enviados.sql
 npx wrangler d1 execute jotapg-db --remote --file=migrations/016-paquete.sql
+npx wrangler d1 execute jotapg-db --remote --file=migrations/017-mesa-de-los-novios.sql
 ```
 
 - La `001` crea la lista de invitados y carga dos de la muestra (`muestra-3`, la boda de la invitación de ejemplo).
@@ -229,6 +230,7 @@ npx wrangler d1 execute jotapg-db --remote --file=migrations/016-paquete.sql
 - La `014` agrega, de los pases de cada invitado, cuántos son niños y cuántos bebés (`guests.children` y `guests.infants`; el resto son adultos). Es opcional. Mientras no se corra, el sitio sigue funcionando igual y el panel esconde esos campos.
 - La `015` guarda en la base a quién ya se le mandó la invitación y el recordatorio por WhatsApp (`guests.invite_sent_at` y `guests.reminder_sent_at`), así se ve igual desde cualquier aparato. Mientras no se corra, eso se guarda solo en el navegador, como antes.
 - La `016` agrega el paquete de cada boda (`couples.package`: `clasico`, `boutique` o `a_medida`), que se elige en `/admin`. Con Clásico la pareja ve un panel simple: su lista, el link de cada invitado y quién confirmó. Las bodas que ya existen quedan en Boutique (panel completo). Mientras no se corra, todas tienen el panel completo.
+- La `017` marca la mesa de los novios (`seating_tables.is_head`). Con ella la pareja puede sentar a familia o amigos con ellos: la mesa siempre tiene sus 2 lugares y se le agregan más desde «Mesas». «Sentar automáticamente» no la usa. Mientras no se corra, la mesa de los novios del plano es solo un dibujo, como antes.
 
 También se pueden pegar en la consola de `jotapg-db` en Cloudflare, una por una.
 

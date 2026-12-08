@@ -1,10 +1,11 @@
 // PUT    /api/tables/:id — cambia el nombre y/o los lugares de una mesa ({ name, capacity }; capacity vacío = sin límite).
+//        La mesa de los novios no cambia de nombre y recibe { extra } (lugares además de la pareja, 0 a 20).
 // DELETE /api/tables/:id — borra la mesa; sus invitados quedan sin mesa (no se borran).
 // Siempre se busca dentro de la boda de quien pide: nadie puede tocar mesas de otra.
 
 import { jsonResponse } from "../../../lib/session.js";
 import { resolveInvite } from "../../../lib/auth.js";
-import { cleanTableName, parseCapacity, listTables, findTable } from "../../../lib/tables.js";
+import { cleanTableName, parseCapacity, parseHeadExtra, listTables, findTable } from "../../../lib/tables.js";
 
 function tableId(params) {
   const id = Number(params.id);
@@ -32,6 +33,16 @@ export async function onRequestPut({ request, env, params }) {
 
   let name = current.name;
   let capacity = current.capacity;
+
+  if (current.head) {
+    const parsed = parseHeadExtra(data.extra);
+    if (parsed.error) return jsonResponse({ error: parsed.error }, 400);
+    await env.DB
+      .prepare("UPDATE seating_tables SET capacity = ? WHERE id = ? AND invite_id = ?")
+      .bind(parsed.value, id, couple.invite_id)
+      .run();
+    return jsonResponse({ id, name, capacity: parsed.value, head: true });
+  }
 
   if (data.name !== undefined) {
     name = cleanTableName(data.name);

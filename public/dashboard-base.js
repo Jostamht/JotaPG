@@ -27,6 +27,10 @@ const MENSAJES = {
   forbidden: "No tienes permiso para hacer eso.",
   invalid_table_name: "Escribe el nombre de la mesa (hasta 40 letras).",
   table_name_taken: "Ya hay una mesa con ese nombre.",
+  head_table_exists: "La mesa de los novios ya existe.",
+  head_table_name_taken: "Ya tienes otra mesa llamada «Mesa de los novios». Cámbiale el nombre para usar la mesa de los novios.",
+  invalid_head_seats: "Los lugares para familia o amigos deben ser de 0 a 20.",
+  head_table_migration_needed: "Para sentar gente con los novios falta un paso en la base de datos (la migración 017). Avisa a quien administra JotaPG.",
   table_limit: "Se llegó al máximo de 100 mesas por boda.",
   table_not_found: "Esa mesa ya no existe.",
   invalid_capacity: "Los lugares deben ser un número del 1 al 100 (o déjalo vacío si no hay límite).",
@@ -54,7 +58,8 @@ let idBoda = "";
 let panelSimple = false; // true = paquete Clásico: solo la lista, el link de cada invitado y quién confirmó
 let whatsappListo = false;
 let whatsappEnBase = false; // true = la migración 015 ya se corrió: lo enviado por WhatsApp se guarda en la base (y se ve desde cualquier aparato)
-let mesas = []; // las mesas de la boda: { id, name, capacity }
+let mesas = []; // las mesas de la boda: { id, name, capacity, head } (head = la mesa de los novios, va primero)
+let mesaNoviosLista = false; // false = la migración 017 todavía no se corrió: la mesa de los novios es solo un dibujo del plano
 let familias = []; // las familias de la boda: { id, name }
 let edadesListas = false; // false = la migración 014 todavía no se corrió: se esconden niños y bebés
 let hogaresListos = false; // false = la migración 013 todavía no se corrió: se esconde el tipo (Familia, Pareja, Soltero)
