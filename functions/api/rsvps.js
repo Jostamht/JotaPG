@@ -8,6 +8,7 @@ import { resolveInvite } from "../../lib/auth.js";
 import { listTables, layoutReady, headReady, parseExtras } from "../../lib/tables.js";
 import { listFamilies } from "../../lib/families.js";
 import { agesReady, householdReady, whatsappReady } from "../../lib/guests.js";
+import { tableFinderAllowed, tableFinderPath } from "../../lib/table-finder.js";
 
 export async function onRequestGet({ request, env }) {
   const { error, auth, couple } = await resolveInvite(request, env);
@@ -94,6 +95,8 @@ export async function onRequestGet({ request, env }) {
     layout_ready: tables !== null && layout,
     extras_ready: "plan_extras" in couple, // false = la migración 012 todavía no se corrió: el plano no muestra escenario ni novios
     plan_extras: parseExtras(couple.plan_extras),
+    // «Busca tu mesa»: la dirección del QR de la entrada (sin el dominio); null en el Clásico o sin la migración 009.
+    table_finder_path: tables !== null && tableFinderAllowed(couple) ? await tableFinderPath(env, inviteId) : null,
     tables: tables ?? [], // cada una con head: true si es la mesa de los novios
     head_ready: tables !== null && head, // false = la migración 017 todavía no se corrió: no hay mesa de los novios con lugares
     ages_ready: ages, // false = la migración 014 todavía no se corrió: el panel esconde niños y bebés

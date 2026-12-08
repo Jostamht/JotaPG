@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Busca tu mesa</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="mesa.css">
+</head>
+<!-- «Busca tu mesa»: la abre el QR impreso en la entrada del salón (mesa.js). Solo modo claro. -->
+<body class="busca-mesa">
+  <main class="bm">
+    <header class="bm-cabeza">
+      <p class="bm-antetitulo">Bienvenidos a la boda de</p>
+      <h1 id="bm-nombres" class="bm-nombres">&nbsp;</h1>
+      <p class="bm-titulo">Busca tu mesa</p>
+    </header>
+
+    <form id="bm-form" class="bm-form" hidden>
+      <label for="bm-q">Escribe tu nombre y apellido</label>
+      <div class="bm-fila">
+        <input id="bm-q" type="search" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="80" placeholder="Ej.: Ana Quispe" required>
+        <button type="submit">Buscar</button>
+      </div>
+    </form>
+
+    <p id="bm-aviso" class="bm-aviso" role="status"></p>
+    <ul id="bm-opciones" class="bm-opciones" hidden></ul>
+
+    <section id="bm-resultado" class="bm-resultado" hidden aria-live="polite">
+      <p id="bm-quien" class="bm-quien"></p>
+      <p class="bm-tu-mesa">Tu mesa</p>
+      <p id="bm-mesa" class="bm-mesa"></p>
+      <p id="bm-ayuda" class="bm-ayuda" hidden>Pregunta en la entrada, te ayudamos.</p>
+      <div id="bm-plano" class="bm-plano" hidden>
+        <div id="bm-marco" class="plan-marco">
+          <div id="bm-suelo" class="plan-floor" role="img" aria-label="Plano del salón"></div>
+        </div>
+      </div>
+      <button id="bm-otra" class="btn-ghost bm-otra" type="button">Buscar a otra persona</button>
+    </section>
+  </main>
+  <footer class="bm-pie"><span class="dot">.</span>JotaPG</footer>
+  <script src="mesa.js"></script>
+</body>
+</html>

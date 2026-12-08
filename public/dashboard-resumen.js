@@ -307,6 +307,7 @@ async function cargar() {
   dibujarFamilias();
   dibujarMesas();
   dibujarPlano();
+  dibujarQrMesa(datos.table_finder_path, datos.wedding_date);
   llenarSelectoresDeMesa();
   llenarSelectoresDeFamilia();
   prepararMesaYFamiliaNuevas();

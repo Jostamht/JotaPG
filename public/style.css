@@ -23,6 +23,15 @@
   src: url("/fonts/plus-jakarta-sans-latin-600-normal.woff2") format("woff2");
 }
 
+/* Playfair cursiva: los nombres de la pareja en «Busca tu mesa» (la tarjeta del QR y mesa.html). Solo se descarga donde se usa. */
+@font-face {
+  font-family: "Playfair Display";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/playfair-display-latin-400-italic.woff2") format("woff2");
+}
+
 /* ---------- Colores y tipografías (cámbialos aquí) ---------- */
 :root {
   --negro: #0a0a0a;
@@ -69,6 +78,11 @@
   --sombra-dialogo: 0 20px 60px rgba(0, 0, 0, 0.25);
   --papel-invitacion: #f2eee9; --tinta-invitacion: #171514; --confirmado: #3f6b4f; /* portada: la invitación de muestra (igual en claro y oscuro) */
   --banda-fondo: #2d2443; --banda-texto: #f5f2fa; --banda-suave: #c9bfdd; --banda-linea: rgba(255, 255, 255, 0.16); /* portada: franja violeta oscuro */
+  /* Tarjeta impresa del QR «Busca tu mesa»: papel, tinta y detalle de cada estilo (iguales en claro y oscuro, es papel) */
+  --qr-blanco-papel: #ffffff; --qr-blanco-tinta: #171514; --qr-blanco-detalle: #6a5793;
+  --qr-marfil-papel: #f2eee9; --qr-marfil-tinta: #2b2622; --qr-marfil-detalle: #a07d3b;
+  --qr-noche-papel: #2d2443; --qr-noche-tinta: #f5f2fa; --qr-noche-detalle: #d9c58f;
+  --qr-punto: #000000; /* los puntos del QR, siempre negro sobre blanco para que lo lea cualquier celular */
   color-scheme: light;
 }
 
@@ -921,4 +935,42 @@ dialog.autoseat-dialog { max-width: 640px; }
 @media (min-width: 1280px) {
   .panel-simple .shell { grid-template-columns: minmax(0, 1fr); }
   .panel-simple .stage { grid-column: 1; }
+}
+
+/* ---------- QR «Busca tu mesa» (pestaña Mesas, dashboard-qr.js) ---------- */
+.qr-box { margin-top: 20px; }
+.qr-estilos { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 14px 0; }
+.qr-estilos .chip[aria-checked="true"] { background: var(--violeta-claro); border-color: var(--violeta); color: var(--violeta); }
+a.qr-probar { background: none; color: var(--negro); border: 1px solid var(--campo); }
+a.qr-probar:hover { background: var(--violeta-claro); color: var(--negro); }
+.qr-preview { display: flex; justify-content: center; font-size: 13px; }
+/* La tarjeta se mide en em: en pantalla es chica y al imprimir se agranda con la letra. */
+.qr-tarjeta {
+  --papel: var(--qr-blanco-papel); --tinta: var(--qr-blanco-tinta); --detalle: var(--qr-blanco-detalle);
+  width: 24em; padding: 2.4em 2em 2.2em; border-radius: 0.6em; text-align: center; line-height: 1.3;
+  background: var(--papel); color: var(--tinta); border: 1px solid var(--linea);
+  outline: 1px solid var(--detalle); outline-offset: -0.9em;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+.qr-tarjeta.qr-marfil { --papel: var(--qr-marfil-papel); --tinta: var(--qr-marfil-tinta); --detalle: var(--qr-marfil-detalle); }
+.qr-tarjeta.qr-noche { --papel: var(--qr-noche-papel); --tinta: var(--qr-noche-tinta); --detalle: var(--qr-noche-detalle); }
+.qr-tarjeta p { margin: 0; }
+.qr-ante { font-size: 0.75em; letter-spacing: 0.18em; text-transform: uppercase; opacity: 0.75; }
+.qr-nombres { margin-top: 0.3em !important; font-family: "Playfair Display", Georgia, serif; font-style: italic; font-size: 2.3em; line-height: 1.1; overflow-wrap: anywhere; }
+.qr-fecha { margin-top: 0.4em !important; font-size: 0.85em; opacity: 0.8; }
+.qr-titulo { margin-top: 1.3em !important; color: var(--detalle); font-weight: 600; font-size: 1.15em; letter-spacing: 0.16em; text-transform: uppercase; }
+.qr-codigo { width: 13em; margin: 0.8em auto 0.9em; padding: 0.4em; border-radius: 0.5em; background: var(--qr-blanco-papel); }
+.qr-svg { display: block; width: 100%; height: auto; }
+.qr-fondo { fill: var(--qr-blanco-papel); }
+.qr-puntos { fill: var(--qr-punto); }
+.qr-texto { font-size: 0.85em; max-width: 18em; margin: 0 auto !important; opacity: 0.85; }
+
+/* Hoja impresa: carta parada con la tarjeta al centro, grande. */
+.qr-print { display: none; }
+@media print {
+  html.imprimir-qr body > *:not(.qr-print) { display: none !important; }
+  html.imprimir-qr, html.imprimir-qr[data-theme] { background: #ffffff !important; color-scheme: light !important; }
+  html.imprimir-qr body { background: #ffffff; margin: 0; }
+  .qr-print { display: flex; justify-content: center; padding-top: 0.2in; font-size: 21pt; --linea: #e8e8e8; }
+  .qr-print .qr-tarjeta { break-inside: avoid; }
 }

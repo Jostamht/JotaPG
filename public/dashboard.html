@@ -323,6 +323,29 @@
         <p id="plan-feedback" class="feedback" role="status"></p>
         <div id="plan-detail" class="plan-detail" hidden></div>
       </div>
+
+      <!-- «Busca tu mesa»: el QR para la entrada del salón (dashboard-qr.js). Solo Boutique y A medida, con al menos una mesa. -->
+      <section id="qr-box" class="qr-box caja" aria-labelledby="qr-title" hidden>
+        <div class="plan-cabeza">
+          <div>
+            <h2 id="qr-title">QR «Busca tu mesa»</h2>
+            <p class="muted">Imprímelo para la entrada del salón. Cada invitado lo escanea, escribe su nombre y ve su mesa en el plano. Solo ve su nombre y su mesa.</p>
+          </div>
+          <div class="plan-acciones">
+            <button id="qr-print" class="btn-small" type="button">Imprimir (carta)</button>
+            <button id="qr-copy" class="btn-ghost btn-small" type="button">Copiar link</button>
+            <a id="qr-open" class="btn-ghost btn-small qr-probar" target="_blank" rel="noopener">Probar</a>
+          </div>
+        </div>
+        <div class="qr-estilos" role="radiogroup" aria-label="Estilo de la tarjeta">
+          <span class="muted">Estilo:</span>
+          <button class="chip" type="button" role="radio" data-estilo="blanco">Blanco</button>
+          <button class="chip" type="button" role="radio" data-estilo="marfil">Marfil</button>
+          <button class="chip" type="button" role="radio" data-estilo="noche">Noche</button>
+        </div>
+        <div id="qr-preview" class="qr-preview"></div>
+        <p id="qr-feedback" class="feedback" role="status"></p>
+      </section>
     </div>
     </div>
 
@@ -461,6 +484,8 @@
   <script src="dashboard-familias.js"></script>
   <script src="dashboard-mesas.js"></script>
   <script src="dashboard-plano.js"></script>
+  <script src="qrcode.js"></script>
+  <script src="dashboard-qr.js"></script>
   <script src="dashboard-pestanas.js"></script>
   <script src="dashboard.js"></script>
 </body>

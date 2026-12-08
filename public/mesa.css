@@ -1,0 +1,42 @@
+/* «Busca tu mesa» (mesa.html): la página pública del QR de la entrada. Solo modo claro. La letra Playfair está en style.css. */
+
+.busca-mesa { background: var(--fondo-panel); min-height: 100vh; display: flex; flex-direction: column; }
+.bm { flex: 1; width: 100%; max-width: 760px; padding: 40px 20px 24px; text-align: center; }
+.bm-cabeza { margin-bottom: 24px; }
+.bm-antetitulo { margin: 0; color: var(--gris); font-size: 0.85rem; letter-spacing: 0.14em; text-transform: uppercase; }
+.bm-nombres { margin: 4px 0 6px; font-family: "Playfair Display", Georgia, serif; font-style: italic; font-weight: 400; font-size: clamp(2.1rem, 9vw, 3.2rem); line-height: 1.1; }
+.bm-titulo { margin: 0; color: var(--violeta); font-weight: 600; font-size: 1.1rem; }
+
+.bm-form { max-width: 460px; margin: 0 auto; padding: 20px; border-radius: 16px; background: var(--blanco); box-shadow: var(--sombra-tarjeta); text-align: left; }
+.bm-form label { display: block; margin-bottom: 8px; font-weight: 600; }
+.bm-fila { display: flex; gap: 8px; }
+.bm-fila input { flex: 1; min-width: 0; height: 48px; padding: 0 14px; border-radius: 10px; font-size: 1.05rem; }
+.bm-fila button { height: 48px; padding: 0 18px; border-radius: 10px; font-size: 1rem; }
+
+.bm-aviso { min-height: 1.6em; margin: 14px 0 8px; color: var(--gris); }
+.bm-opciones { list-style: none; max-width: 460px; margin: 0 auto; padding: 0; display: grid; gap: 8px; }
+.bm-opciones button { width: 100%; min-height: 48px; padding: 10px 14px; border-radius: 10px; background: var(--blanco); font-size: 1rem; text-align: left; }
+
+.bm-resultado { padding: 24px 16px 20px; border-radius: 16px; background: var(--blanco); box-shadow: var(--sombra-tarjeta); }
+.bm-quien { margin: 0; color: var(--gris); }
+.bm-tu-mesa { margin: 14px 0 0; color: var(--violeta); font-size: 0.85rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; }
+.bm-mesa { margin: 2px 0 18px; font-family: "Manrope", sans-serif; font-weight: 800; font-size: clamp(2.4rem, 12vw, 3.6rem); line-height: 1.1; letter-spacing: -0.02em; }
+.bm-resultado.sin-mesa .bm-mesa { margin-bottom: 6px; font-size: 1.8rem; }
+.bm-ayuda { margin: 0 0 18px; color: var(--gris); }
+.bm-plano { margin: 0 auto 18px; }
+.bm-plano .plan-marco { position: relative; }
+.bm-plano .plan-mesa, .bm-plano .plan-extra { cursor: default; box-shadow: none; }
+.bm-otra { padding: 10px 18px; border-radius: 10px; }
+
+/* La mesa del invitado: más grande, con un anillo violeta que late; las demás, apagadas. */
+.bm-plano .bm-apagada { opacity: 0.35; }
+.bm-plano .bm-buscada { z-index: 4; scale: 1.5; border-width: 4px; box-shadow: 0 0 0 10px color-mix(in srgb, var(--violeta) 35%, transparent); animation: bm-late 1.4s ease-in-out infinite; }
+.bm-plano .bm-buscada .plan-nombre { font-size: 0.95rem; }
+@keyframes bm-late {
+  0%, 100% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--violeta) 45%, transparent); }
+  50% { box-shadow: 0 0 0 22px color-mix(in srgb, var(--violeta) 10%, transparent); }
+}
+@media (prefers-reduced-motion: reduce) { .bm-plano .bm-buscada { animation: none; } }
+
+.bm-pie { padding: 16px; text-align: center; color: var(--gris); font-family: "Manrope", sans-serif; font-weight: 800; font-size: 0.95rem; }
+.bm-pie .dot { color: var(--violeta); }

@@ -39,6 +39,8 @@ public/                 Lo que se ve en el navegador
   favicon.svg / .ico    El ícono de la pestaña del navegador (y apple-touch-icon.png, el del celular)
   xlsx.js               Arma el archivo de Excel de la lista de invitados y lee el que sube la pareja
   pdf.js                Arma el PDF de la lista de invitados (hoja carta horizontal)
+  mesa.html / .js / .css   «Busca tu mesa»: la página que abre el QR de la entrada del salón
+  qrcode.js             Arma los códigos QR (qrcode-generator de Kazuhiko Arase, licencia MIT)
   _headers              Reglas de seguridad que el servidor manda con cada página
 functions/api/          La recepción (código que corre en Cloudflare)
   login.js              Revisa el código y da la cookie
@@ -46,6 +48,7 @@ functions/api/          La recepción (código que corre en Cloudflare)
   rsvps.js              Devuelve los invitados de la pareja con su estado
   rsvp.js               Recibe la confirmación de un invitado (la usan las invitaciones)
   guest-lookup.js       Busca a un invitado por su nombre o por el código de su link personal (la usan las invitaciones)
+  mesa.js               «Busca tu mesa»: el plano y la búsqueda por nombre (solo nombre y mesa)
   guests/               Agregar, editar y borrar invitados (panel de la pareja y del administrador)
   tables/ y seat.js     Crear, editar y borrar mesas, y sentar a los invitados (panel de la pareja y del administrador)
   table-layout.js       Guarda dónde está cada mesa en el plano del salón (y el escenario, la mesa de los novios, la entrada y los tamaños)
@@ -58,6 +61,7 @@ lib/guests.js           Reglas de los invitados (nombre y apellido, pases, celul
 lib/couples.js          Códigos de acceso, nombres cortos y direcciones de las bodas
 lib/tables.js           Reglas de las mesas (nombre, lugares, sin repetidas, su lugar en el plano)
 lib/families.js         Reglas de las familias (nombre, sin repetidas)
+lib/table-finder.js     «Busca tu mesa»: la llave del QR de cada boda y la búsqueda por nombre
 lib/turnstile.js        Le pregunta a Cloudflare si la verificación anti-spam de una confirmación es verdadera
 lib/attempts.js         Cuenta los celulares equivocados de cada invitado (bloqueo de 15 minutos)
 lib/login-attempts.js   Cuenta los códigos equivocados en /login (pausa de 15 minutos)
@@ -166,6 +170,11 @@ Los agrega la pareja (o tú) desde el panel, sin tocar la base de datos:
   Tres controles cambian el tamaño de las mesas, del escenario y de la mesa de los novios, y dos botones, «Girar el escenario» y «Girar la mesa de los novios», los paran o los acuestan (también en la hoja impresa). Tocar una mesa muestra quiénes están sentados, y «Acomodar en filas» ordena todo de nuevo.
   El botón «Imprimir o guardar PDF (carta)» arma una hoja carta horizontal solo con el plano (en colores claros aunque el sitio esté en
   modo oscuro); en el cuadro de impresión se elige la impresora o «Guardar como PDF». Lo ven solo la pareja y el administrador.
+- **Busca tu mesa (Boutique y A medida):** debajo del plano está la tarjeta «QR «Busca tu mesa»» con los nombres de la pareja,
+  la fecha y un código QR, en tres estilos (Blanco, Marfil y Noche). Se imprime en una hoja carta para la entrada del salón.
+  El invitado lo escanea, escribe su nombre y ve su mesa, con el plano y su mesa resaltada. Solo ve su nombre y su mesa:
+  nunca celulares, pases ni respuestas, y quien dijo que no viene no aparece. Cada QR lleva una llave firmada con
+  `SESSION_SECRET` (no hace falta ninguna migración); si algún día se cambia ese secreto, hay que imprimir los QR de nuevo.
 - **Familias:** la sección «Familias» del panel (la ven la pareja y el administrador, nunca los invitados) junta a los
   invitados de una misma familia. Es solo para organizarse: cada invitado conserva sus pases, su celular y su respuesta.
   Se puede poner la familia al agregar o editar un invitado, como quinta columna al agregar varios (si no existe, se
