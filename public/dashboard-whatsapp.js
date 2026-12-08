@@ -129,7 +129,7 @@ function botonWhatsApp(g) {
 
   const pintar = () => {
     const enviado = enviados().has(g.id);
-    const recordar = enviado && g.status === "pending";
+    const recordar = !panelSimple && enviado && g.status === "pending"; // el panel simple (Clásico) no tiene recordatorio
     a.href = `https://wa.me/${numero}?text=${encodeURIComponent(mensajePara(g, recordar))}`;
     a.dataset.paso = recordar ? "recordar" : "invitar";
     if (recordar) {

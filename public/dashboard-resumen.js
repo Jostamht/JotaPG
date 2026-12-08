@@ -251,7 +251,7 @@ async function cargar() {
   nombresPareja = names;
   idBoda = datos.invite_id;
   // Paquete Clásico: panel simple. Sin mesas, familias ni plano (como si no existieran) y, con la clase
-  // panel-simple, style.css esconde el resumen, WhatsApp, las ideas, las descargas y la barra de pestañas.
+  // panel-simple, style.css esconde las tarjetas de edades y tipos, las ideas, el Excel, el recordatorio y la barra de pestañas.
   panelSimple = datos.package === "clasico";
   document.body.classList.toggle("panel-simple", panelSimple);
   mesasListas = !panelSimple && datos.seating_ready === true;

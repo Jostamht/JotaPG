@@ -123,7 +123,7 @@ function dibujarTabla() {
     caja.className = "acciones";
     const enviar = document.createElement("div");
     enviar.className = "acciones-grupo";
-    const wa = panelSimple ? null : botonWhatsApp(g); // el botón de WhatsApp es del panel completo
+    const wa = botonWhatsApp(g);
     if (wa) enviar.appendChild(wa);
     const copiarLink = botonCopiarLink(g);
     if (copiarLink) enviar.appendChild(copiarLink);

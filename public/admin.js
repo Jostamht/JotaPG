@@ -19,7 +19,7 @@ const MENSAJES = {
 
 const PAQUETES = {
   clasico: "Clásico (panel simple)",
-  boutique: "Boutique (panel completo)",
+  boutique: "Boutique, o Clásico + panel completo",
   a_medida: "A medida (panel completo)",
 };
 const GENERICO = "Algo salió mal. Inténtalo otra vez en un momento.";
