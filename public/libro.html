@@ -17,6 +17,7 @@
   <main class="libro-hoja">
     <p class="libro-arriba">Libro de recuerdos</p>
     <h1 id="libro-nombres" class="libro-nombres">&nbsp;</h1>
+    <p class="libro-adorno" aria-hidden="true">♙&nbsp;♗&nbsp;♙</p>
     <p id="libro-cargando" class="libro-texto">Abriendo el libro…</p>
 
     <p id="libro-cerrado" class="libro-texto" hidden></p>
@@ -31,16 +32,16 @@
       </label>
       <p id="libro-cuenta" class="libro-cuenta" aria-live="polite">0 / 800</p>
       <div id="libro-turnstile" class="libro-turnstile" hidden></div>
-      <button id="libro-enviar" type="submit">Dejar mi mensaje</button>
+      <button id="libro-enviar" class="libro-boton" type="submit">Dejar mi mensaje <span aria-hidden="true">→</span></button>
       <p id="libro-error" class="feedback bad" role="alert"></p>
       <p class="libro-privado">Solo los novios leen lo que escribas.</p>
     </form>
 
     <div id="libro-gracias" class="libro-gracias" hidden>
-      <p class="libro-corazon" aria-hidden="true">♥</p>
-      <h2>¡Gracias!</h2>
+      <p id="libro-sello" class="libro-sello" aria-hidden="true"></p>
+      <h2>Gracias</h2>
       <p id="libro-gracias-texto" class="libro-texto"></p>
-      <button id="libro-otro" class="btn-ghost" type="button">Escribir otro mensaje</button>
+      <button id="libro-otro" class="libro-boton-linea" type="button">Escribir otro mensaje</button>
     </div>
   </main>
   <footer id="libro-marca" class="libro-marca" hidden>

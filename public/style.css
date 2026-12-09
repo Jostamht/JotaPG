@@ -943,104 +943,111 @@ dialog.autoseat-dialog { max-width: 640px; }
 .stack .check input { width: 18px; height: 18px; padding: 0; margin: 0; accent-color: var(--violeta); flex: none; }
 
 /* ---------- Libro de recuerdos (pestaña Recuerdos del panel) ----------
-   Se ve como un libro de regalo: una tapa violeta con los nombres y páginas de papel con cada mensaje como una notita.
+   Con el estilo de la invitación (diseño «Carta»): papel crema, tinta negra, detalles dorados, Playfair y DM Sans.
    El libro es un objeto: mismos colores en modo claro y oscuro (--libro-*). */
-@font-face {
-  font-family: "Playfair Display";
-  font-style: normal;
-  font-weight: 500;
-  font-display: swap;
-  src: url("/fonts/playfair-display-latin-500-normal.woff2") format("woff2");
-}
-@font-face {
-  font-family: "Playfair Display";
-  font-style: italic;
-  font-weight: 400;
-  font-display: swap;
-  src: url("/fonts/playfair-display-latin-400-italic.woff2") format("woff2");
-}
+@font-face { font-family: "Playfair Display"; font-style: normal; font-weight: 500; font-display: swap; src: url("/fonts/playfair-display-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Playfair Display"; font-style: italic; font-weight: 400; font-display: swap; src: url("/fonts/playfair-display-latin-400-italic.woff2") format("woff2"); }
+@font-face { font-family: "DM Sans"; font-style: normal; font-weight: 100 1000; font-display: swap; src: url("/fonts/dm-sans-latin-opsz-normal.woff2") format("woff2"); }
+@font-face { font-family: "Chess"; font-style: normal; font-weight: 400; font-display: swap; src: url("/fonts/chess-symbols.woff2") format("woff2"); unicode-range: U+25F7, U+2654-265F; }
 :root {
-  --libro-tapa: #2f2547; --libro-tapa-2: #4a3b6e; --libro-tapa-texto: #f6f1e8; --libro-tapa-suave: #cfc3e4; --libro-dorado: #d9b97a;
-  --libro-papel: #f2eee9; --libro-nota: #fffdf8; --libro-tinta: #2a2420; --libro-tinta-suave: #8a7f76; --libro-violeta: #6a5793; --libro-borde: #e6ddd2;
-  --libro-sombra: 0 1px 2px rgba(60, 40, 20, 0.06), 0 6px 18px rgba(60, 40, 20, 0.07);
+  --libro-tinta: #171514; --libro-papel: #f2eee9; --libro-papel-hondo: #e5ded5; --libro-nota: #faf8f4; --libro-suave: #625d57;
+  --libro-claro: #ece8e2; --libro-oro: #b8975a; --libro-oro-hondo: #96763a; --libro-borde: #ddd4c8;
+  --libro-serif: "Playfair Display", Georgia, serif; --libro-sans: "DM Sans", Arial, sans-serif;
+  --libro-sombra: 0 1px 2px rgba(23, 21, 20, 0.05), 0 8px 22px rgba(23, 21, 20, 0.07);
+  --libro-ajedrez: "Chess", "Noto Sans Symbols 2", "Segoe UI Symbol", serif;
 }
-.libro-regalo { border-radius: 18px; overflow: hidden; box-shadow: var(--sombra-tarjeta); margin-bottom: 24px; background: var(--libro-papel); }
-.libro-tapa {
-  position: relative; text-align: center; color: var(--libro-tapa-texto); padding: 44px 24px 30px;
-  background: radial-gradient(ellipse at top, var(--libro-tapa-2), var(--libro-tapa) 70%);
+.libro-regalo, .libro-qr-caja { font-family: var(--libro-sans); color: var(--libro-tinta); }
+.libro-regalo { overflow: hidden; margin-bottom: 24px; background: var(--libro-papel); box-shadow: var(--sombra-tarjeta); }
+
+/* El QR para las mesas: arriba de todo, para que la pareja sepa que lo tiene que imprimir. */
+.libro-qr-caja {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); gap: clamp(20px, 4vw, 44px); align-items: center;
+  margin-bottom: 24px; padding: clamp(20px, 3vw, 32px); background: var(--libro-papel-hondo); border: 1px dashed var(--libro-oro-hondo);
 }
-.libro-tapa::after { content: ""; position: absolute; inset: 12px; border: 1px solid var(--libro-dorado); border-radius: 10px; opacity: 0.45; pointer-events: none; }
-.libro-tapa-arriba { margin: 0; font-size: 0.78rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--libro-dorado); font-weight: 600; }
-.libro-tapa-nombres { font-family: "Playfair Display", Georgia, serif; font-weight: 500; font-size: clamp(2.1rem, 5vw, 3.2rem); line-height: 1.1; margin: 14px 0 6px; color: var(--libro-tapa-texto); }
-.libro-adorno { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 6px auto 10px; color: var(--libro-dorado); max-width: 260px; }
-.libro-adorno::before, .libro-adorno::after { content: ""; flex: 1; height: 1px; background: var(--libro-dorado); opacity: 0.6; }
-.libro-tapa-texto { margin: 0 0 18px; font-family: "Playfair Display", Georgia, serif; font-style: italic; font-size: 1.1rem; color: var(--libro-tapa-suave); }
-.libro-tapa-pie { position: relative; z-index: 1; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px 14px; }
-.libro-estado { display: inline-block; padding: 5px 12px; border-radius: 999px; font-size: 0.82rem; font-weight: 600; background: rgba(255, 255, 255, 0.12); color: var(--libro-tapa-texto); }
-.libro-estado.cerrado { color: var(--libro-tapa-suave); }
-button.libro-tapa-boton { background: var(--libro-dorado); color: var(--libro-tapa); padding: 9px 18px; font-size: 0.9rem; border-radius: 999px; }
-button.libro-tapa-boton:hover { background: var(--libro-tapa-texto); }
-.libro-paginas { padding: 28px 28px 32px; color: var(--libro-tinta); }
+.libro-qr-marco { background: #ffffff; padding: 12px; box-shadow: 0 0 0 6px var(--libro-papel-hondo), 0 0 0 7.5px var(--libro-oro); }
+.libro-qr { display: block; width: 180px; height: 180px; }
+.libro-qr-aviso { margin: 0 0 8px; font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--libro-oro-hondo); }
+.libro-qr-texto h2 { margin: 0 0 14px; font: 500 clamp(28px, 3.4vw, 42px)/1 var(--libro-serif); letter-spacing: -0.04em; color: var(--libro-tinta); }
+.libro-qr-pasos { margin: 0 0 18px; padding-left: 1.3em; color: var(--libro-suave); line-height: 1.6; }
+.libro-qr-pasos li::marker { font-family: var(--libro-serif); color: var(--libro-oro-hondo); }
+.libro-qr-link { margin: 14px 0 0; font-size: 13px; color: var(--libro-suave); }
+.libro-qr-link a { color: var(--libro-tinta); word-break: break-all; }
+.libro-botones { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
+button.libro-boton-tinta { border-radius: 0; background: var(--libro-tinta); color: var(--libro-claro); padding: 14px 20px; font: 700 14px var(--libro-sans); }
+button.libro-boton-tinta:hover { background: #3b3733; }
+button.libro-boton-linea { border-radius: 0; background: none; color: var(--libro-tinta); padding: 6px 0; border-bottom: 2px solid var(--libro-oro); font: 700 14px var(--libro-sans); }
+button.libro-boton-linea:hover { background: none; color: var(--libro-oro-hondo); }
+
+/* La tapa: negra como la portada de la invitación, con marco dorado. */
+.libro-tapa { position: relative; text-align: center; color: var(--libro-claro); padding: clamp(44px, 6vw, 72px) 24px clamp(34px, 5vw, 52px); background: var(--libro-tinta); }
+.libro-tapa::after { content: ""; position: absolute; inset: 14px; border: 1px solid var(--libro-oro); opacity: 0.55; pointer-events: none; }
+.libro-tapa-arriba { margin: 0; font-size: 13px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--libro-claro); }
+.libro-tapa-nombres { margin: 18px 0 14px; font: 500 clamp(52px, 8vw, 104px)/0.9 var(--libro-serif); letter-spacing: -0.06em; color: var(--libro-claro); }
+.libro-tapa-nombres em { font-size: 0.62em; font-weight: 400; letter-spacing: -0.03em; }
+.libro-adorno { margin: 0 0 16px; font: 400 24px/1 var(--libro-ajedrez); letter-spacing: 0.3em; text-indent: 0.3em; color: var(--libro-oro); font-variant-emoji: text; }
+.libro-tapa-texto { margin: 0 0 22px; font: italic 400 19px/1.4 var(--libro-serif); color: #cfc6ba; }
+.libro-tapa-pie { position: relative; z-index: 1; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px 18px; }
+.libro-estado { font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--libro-oro); }
+.libro-estado.cerrado { color: #a39a8f; }
+button.libro-tapa-boton { border-radius: 0; background: var(--libro-claro); color: var(--libro-tinta); padding: 13px 20px; font: 700 14px var(--libro-sans); }
+button.libro-tapa-boton:hover { background: #ffffff; }
+
+/* Las páginas: cada mensaje es una notita de papel firmada. */
+.libro-paginas { padding: clamp(22px, 3.5vw, 40px); }
 .libro-paginas .feedback:empty { display: none; }
 .libro-paginas .feedback { margin: 0 0 14px; }
-.recuerdos { columns: 3 260px; column-gap: 20px; }
+.recuerdos { columns: 3 260px; column-gap: 22px; }
 .recuerdo {
-  position: relative; display: inline-block; width: 100%; break-inside: avoid; margin: 0 0 20px;
-  padding: 26px 22px 16px; border-radius: 4px; background: var(--libro-nota); border: 1px solid var(--libro-borde);
-  box-shadow: var(--libro-sombra); color: var(--libro-tinta);
+  position: relative; display: inline-block; width: 100%; break-inside: avoid; margin: 0 0 22px;
+  padding: 30px 24px 16px; background: var(--libro-nota); border: 1px solid var(--libro-borde); box-shadow: var(--libro-sombra); color: var(--libro-tinta);
 }
-.recuerdo:nth-child(3n + 1) { transform: rotate(-0.6deg); }
-.recuerdo:nth-child(3n + 2) { transform: rotate(0.5deg); }
-.recuerdo::before { content: "\201C"; position: absolute; top: 2px; left: 14px; font: 500 2.6rem/1 "Playfair Display", Georgia, serif; color: var(--libro-violeta); opacity: 0.35; }
-.recuerdo-texto { margin: 0 0 14px; white-space: pre-wrap; overflow-wrap: anywhere; font-family: "Playfair Display", Georgia, serif; font-style: italic; font-size: 1.12rem; line-height: 1.6; }
-.recuerdo-firma { margin: 0; text-align: right; font-family: "Playfair Display", Georgia, serif; font-size: 1.02rem; color: var(--libro-violeta); }
-.recuerdo-fecha { margin: 2px 0 0; text-align: right; font-size: 0.78rem; color: var(--libro-tinta-suave); }
-.recuerdo-acciones { display: flex; justify-content: flex-end; gap: 4px; margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--libro-borde); opacity: 0.55; transition: opacity 0.15s; }
+.recuerdo:nth-child(3n + 1) { transform: rotate(-0.5deg); }
+.recuerdo:nth-child(3n + 2) { transform: rotate(0.4deg); }
+.recuerdo::before { content: "\201C"; position: absolute; top: 6px; left: 18px; font: 500 2.6rem/1 var(--libro-serif); color: var(--libro-oro); }
+.recuerdo-texto { margin: 0 0 16px; white-space: pre-wrap; overflow-wrap: anywhere; font: italic 400 1.15rem/1.6 var(--libro-serif); }
+.recuerdo-firma { margin: 0; text-align: right; font: 500 1.05rem var(--libro-serif); letter-spacing: -0.01em; }
+.recuerdo-fecha { margin: 3px 0 0; text-align: right; font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--libro-oro-hondo); }
+.recuerdo-acciones { display: flex; justify-content: flex-end; gap: 4px; margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--libro-borde); opacity: 0.5; transition: opacity 0.15s; }
 .recuerdo:hover .recuerdo-acciones, .recuerdo:focus-within .recuerdo-acciones { opacity: 1; }
 @media (hover: none) { .recuerdo-acciones { opacity: 1; } }
-button.recuerdo-accion { background: none; color: var(--libro-tinta-suave); padding: 4px 8px; font-size: 0.8rem; border-radius: 6px; }
+button.recuerdo-accion { border-radius: 0; background: none; color: var(--libro-suave); padding: 4px 8px; font: 600 12px var(--libro-sans); letter-spacing: 0.04em; }
 button.recuerdo-accion:hover { background: var(--libro-papel); color: var(--libro-tinta); }
-.libro-vacio { text-align: center; max-width: 30em; margin: 12px auto; color: var(--libro-tinta-suave); }
-.libro-vacio-titulo { font-family: "Playfair Display", Georgia, serif; font-style: italic; font-size: 1.35rem; color: var(--libro-tinta); margin: 0 0 6px; }
-.libro-escondidos { margin-top: 10px; padding-top: 14px; border-top: 1px solid var(--libro-borde); }
-.libro-escondidos summary { cursor: pointer; color: var(--libro-tinta-suave); font-weight: 600; }
-.libro-escondidos .muted { color: var(--libro-tinta-suave); }
+.libro-vacio { text-align: center; max-width: 32em; margin: 16px auto; color: var(--libro-suave); }
+.libro-vacio-titulo { font: italic 400 1.5rem/1.3 var(--libro-serif); color: var(--libro-tinta); margin: 0 0 8px; }
+.libro-escondidos { margin-top: 10px; padding-top: 16px; border-top: 1px solid var(--libro-borde); }
+.libro-escondidos summary { cursor: pointer; color: var(--libro-suave); font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.libro-escondidos .muted { color: var(--libro-suave); }
 .libro-escondidos .recuerdos { margin-top: 14px; }
 .libro-escondidos .recuerdo { opacity: 0.6; transform: none; }
-.libro-compartir { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 20px; align-items: center; }
-.libro-qr { width: 132px; height: 132px; border-radius: 8px; background: #ffffff; padding: 6px; display: block; border: 1px solid var(--linea); }
-.libro-compartir h3 { margin: 0 0 6px; font-size: 1rem; }
-.libro-compartir p { margin: 0 0 10px; }
-.libro-link { display: block; font-size: 0.9rem; word-break: break-all; color: var(--violeta); margin-bottom: 10px; }
-.libro-botones { display: flex; flex-wrap: wrap; gap: 8px; }
 @media (max-width: 600px) {
-  .libro-tapa { padding: 36px 18px 26px; }
-  .libro-paginas { padding: 20px 14px 22px; }
-  .libro-compartir { grid-template-columns: minmax(0, 1fr); justify-items: start; }
+  .libro-qr-caja { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; }
+  .libro-qr-pasos { text-align: left; }
+  .libro-botones { justify-content: center; }
+  .libro-tapa::after { inset: 10px; }
 }
 
-/* El libro impreso (o guardado en PDF): una tapa en la primera hoja y los mensajes en dos columnas. Siempre en colores claros. */
+/* El libro impreso (o guardado en PDF): una tapa negra en la primera hoja y los mensajes en dos columnas. */
 .libro-impreso { display: none; }
 @media print {
   html.imprimir-libro body > *:not(.libro-impreso) { display: none !important; }
   html.imprimir-libro, html.imprimir-libro[data-theme] { background: #ffffff !important; color-scheme: light !important; }
   html.imprimir-libro body { background: #ffffff; margin: 0; }
-  .libro-impreso { display: block; color: #2a2420; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .libro-impreso { display: block; font-family: var(--libro-sans); color: #171514; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   .libro-impreso-tapa {
-    height: 9.4in; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
-    break-after: page; border: 1.5pt solid #d9b97a; border-radius: 8pt; background: #2f2547; color: #f6f1e8;
+    position: relative; height: 9.6in; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+    break-after: page; background: #171514; color: #ece8e2;
   }
-  .libro-impreso-tapa .libro-tapa-arriba { font-size: 11pt; }
-  .libro-impreso-tapa .libro-tapa-nombres { font-size: 44pt; color: #f6f1e8; margin: 18pt 0 10pt; }
-  .libro-impreso-tapa .libro-tapa-texto { font-size: 15pt; color: #cfc3e4; }
+  .libro-impreso-tapa::after { content: ""; position: absolute; inset: 14pt; border: 1pt solid #b8975a; }
+  .libro-impreso-tapa .libro-tapa-nombres { font-size: 64pt; }
   .libro-impreso .recuerdos { columns: 2; column-gap: 22pt; }
-  .libro-impreso .recuerdo { box-shadow: none; transform: none; background: #fffdf8; border-color: #e6ddd2; margin-bottom: 16pt; }
-  .libro-impreso .recuerdo-texto { font-size: 12.5pt; }
-  .libro-impreso-pie { text-align: center; margin-top: 18pt; font-size: 9pt; color: #8a7f76; }
+  .libro-impreso .recuerdo { box-shadow: none; transform: none; margin-bottom: 16pt; }
+  .libro-impreso .recuerdo-texto { font-size: 13pt; }
+  .libro-impreso-pie { text-align: center; margin-top: 18pt; font-size: 9pt; letter-spacing: 0.12em; text-transform: uppercase; color: #96763a; }
 }
 
 /* ---------- QR «Busca tu mesa» (pestaña Mesas, dashboard-qr.js) ---------- */
-.qr-box { margin-top: 20px; }
+.qr-box { margin-top: 0; }
+.qr-aviso { margin: 0 0 6px; font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--violeta); }
 .qr-estilos { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 14px 0; }
 .qr-estilos .chip[aria-checked="true"] { background: var(--violeta-claro); border-color: var(--violeta); color: var(--violeta); }
 a.qr-probar { background: none; color: var(--negro); border: 1px solid var(--campo); }

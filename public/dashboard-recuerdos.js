@@ -7,9 +7,20 @@
 
 let libro = null; // { open, closes_at, memories: [...] }, o null si la boda no tiene el libro o falta la migración 018
 
-// Colores de la tarjeta y del PDF: los del papel de la invitación y el violeta de JotaPG en modo claro
-// (la tarjeta se imprime, así que no cambia con el modo oscuro). Los mismos de --papel-invitacion, --tinta-invitacion y --violeta.
-const TARJETA = { papel: "#f2eee9", tinta: "#171514", violeta: "#6a5793", gris: "#6b6b6b" };
+// Colores de la tarjeta para imprimir: los de la invitación (diseño «Carta»), los mismos de --libro-* en style.css.
+const TARJETA = { papel: "#f2eee9", hondo: "#e5ded5", tinta: "#171514", suave: "#625d57", oro: "#b8975a", oroHondo: "#96763a" };
+
+// "Ana y Luis" -> Ana <em>y</em> Luis, como en la invitación.
+function ponerNombresLibro(el, texto) {
+  el.textContent = "";
+  String(texto).split(/ (y|&) /).forEach((parte, i) => {
+    if (i % 2 === 1) {
+      const em = document.createElement("em");
+      em.textContent = parte;
+      el.append(" ", em, " ");
+    } else el.append(parte);
+  });
+}
 
 // El link del libro para el QR del salón (sin código: quien lo abre escribe su nombre).
 function enlaceDelLibro() {
@@ -63,7 +74,7 @@ function dibujarRecuerdos() {
   document.body.classList.toggle("con-libro", hay);
   if (!hay) return;
 
-  document.getElementById("book-title").textContent = nombresPareja;
+  ponerNombresLibro(document.getElementById("book-title"), nombresPareja);
 
   // Abierto o cerrado (se cierra solo 1 mes después de la boda).
   const estado = document.getElementById("book-state");
@@ -169,8 +180,18 @@ document.getElementById("book-copy").addEventListener("click", async (evento) =>
   }
 });
 
-// Tarjeta para imprimir y poner en las mesas: nombres, «Déjanos un recuerdo» y el QR (imagen PNG de 1200 × 1600, 3:4).
-function dibujarTarjetaQr() {
+// Tarjeta para imprimir y poner en cada mesa (PNG de 1200 × 1600, 3:4), con el estilo de la invitación:
+// papel crema, «Libro de recuerdos», los nombres, el adorno dorado, el QR con marco dorado y cómo usarlo.
+async function dibujarTarjetaQr() {
+  // Las letras tienen que estar cargadas antes de dibujar en el lienzo.
+  try {
+    await Promise.all([
+      document.fonts.load('500 100px "Playfair Display"'),
+      document.fonts.load('italic 400 100px "Playfair Display"'),
+      document.fonts.load('700 40px "DM Sans"'),
+      document.fonts.load('400 40px "Chess"', "♙♗"),
+    ]);
+  } catch {}
   const ANCHO = 1200, ALTO = 1600;
   const lienzo = document.createElement("canvas");
   lienzo.width = ANCHO;
@@ -178,51 +199,76 @@ function dibujarTarjetaQr() {
   const c = lienzo.getContext("2d");
   c.fillStyle = TARJETA.papel;
   c.fillRect(0, 0, ANCHO, ALTO);
-  c.strokeStyle = TARJETA.violeta;
-  c.lineWidth = 4;
-  c.strokeRect(48, 48, ANCHO - 96, ALTO - 96);
+  c.strokeStyle = TARJETA.oro;
+  c.lineWidth = 3;
+  c.strokeRect(46, 46, ANCHO - 92, ALTO - 92);
 
   c.textAlign = "center";
-  c.fillStyle = TARJETA.violeta;
-  c.font = "600 40px 'Plus Jakarta Sans', Arial, sans-serif";
-  c.fillText("L I B R O   D E   R E C U E R D O S", ANCHO / 2, 190);
-
-  // Los nombres: se achican si no caben.
+  c.textBaseline = "alphabetic";
   c.fillStyle = TARJETA.tinta;
-  let tam = 104;
-  do {
-    c.font = tam + "px Georgia, 'Times New Roman', serif";
-    tam -= 4;
-  } while (c.measureText(nombresPareja).width > ANCHO - 200 && tam > 40);
-  c.fillText(nombresPareja, ANCHO / 2, 330);
+  // «LIBRO DE RECUERDOS» con letras separadas, como los títulos chicos de la invitación.
+  c.font = "700 34px 'DM Sans', Arial, sans-serif";
+  if ("letterSpacing" in c) c.letterSpacing = "6px";
+  c.fillText("LIBRO DE RECUERDOS", ANCHO / 2, 175);
+  if ("letterSpacing" in c) c.letterSpacing = "0px";
 
-  c.font = "italic 50px Georgia, 'Times New Roman', serif";
-  c.fillText("Déjanos un recuerdo", ANCHO / 2, 440);
+  // Los nombres, con la «y» en cursiva más chica; se achican si no caben.
+  const partes = String(nombresPareja).split(/ (y|&) /);
+  let tam = 132;
+  const medir = () => {
+    let w = 0;
+    partes.forEach((p, i) => {
+      c.font = i % 2 ? `italic 400 ${tam * 0.62}px 'Playfair Display', Georgia, serif` : `500 ${tam}px 'Playfair Display', Georgia, serif`;
+      w += c.measureText(i % 2 ? " " + p + " " : p).width;
+    });
+    return w;
+  };
+  while (medir() > ANCHO - 200 && tam > 50) tam -= 4;
+  let x = (ANCHO - medir()) / 2;
+  c.textAlign = "left";
+  partes.forEach((p, i) => {
+    c.font = i % 2 ? `italic 400 ${tam * 0.62}px 'Playfair Display', Georgia, serif` : `500 ${tam}px 'Playfair Display', Georgia, serif`;
+    const t = i % 2 ? " " + p + " " : p;
+    c.fillText(t, x, 335);
+    x += c.measureText(t).width;
+  });
+  c.textAlign = "center";
 
-  // El QR, con su borde blanco.
+  c.fillStyle = TARJETA.oro;
+  c.font = "400 44px Chess, 'Segoe UI Symbol', serif";
+  c.fillText("♙  ♗  ♙", ANCHO / 2, 420);
+
+  // El QR con marco blanco y anillo dorado.
   const { tam: n, modulos } = matrizLibroQr(enlaceDelLibro());
-  const lado = 760;
-  const x0 = (ANCHO - lado) / 2, y0 = 510;
-  const margen = 4;
-  const celda = lado / (n + margen * 2);
+  const lado = 640;
+  const x0 = (ANCHO - lado) / 2, y0 = 500;
+  c.fillStyle = TARJETA.oro;
+  c.fillRect(x0 - 18, y0 - 18, lado + 36, lado + 36);
+  c.fillStyle = TARJETA.papel;
+  c.fillRect(x0 - 15, y0 - 15, lado + 30, lado + 30);
   c.fillStyle = "#ffffff";
   c.fillRect(x0, y0, lado, lado);
+  const margen = 3;
+  const celda = lado / (n + margen * 2);
   c.fillStyle = TARJETA.tinta;
   for (let y = 0; y < n; y++) {
-    for (let x = 0; x < n; x++) {
-      if (modulos[y][x]) c.fillRect(x0 + (x + margen) * celda, y0 + (y + margen) * celda, Math.ceil(celda), Math.ceil(celda));
+    for (let xx = 0; xx < n; xx++) {
+      if (modulos[y][xx]) c.fillRect(x0 + (xx + margen) * celda, y0 + (y + margen) * celda, Math.ceil(celda), Math.ceil(celda));
     }
   }
 
-  c.fillStyle = TARJETA.gris;
-  c.font = "40px 'Plus Jakarta Sans', Arial, sans-serif";
-  c.fillText("Escanea con la cámara de tu celular", ANCHO / 2, 1360);
-  c.fillText("y escríbenos un mensaje", ANCHO / 2, 1414);
+  c.fillStyle = TARJETA.tinta;
+  c.font = "italic 400 64px 'Playfair Display', Georgia, serif";
+  c.fillText("Déjanos un recuerdo", ANCHO / 2, 1290);
+  c.fillStyle = TARJETA.suave;
+  c.font = "400 36px 'DM Sans', Arial, sans-serif";
+  c.fillText("Escanea el código con la cámara de tu celular", ANCHO / 2, 1375);
+  c.fillText("y escríbenos unas palabras.", ANCHO / 2, 1425);
   return lienzo;
 }
 
-document.getElementById("book-card").addEventListener("click", () => {
-  const lienzo = dibujarTarjetaQr();
+document.getElementById("book-card").addEventListener("click", async () => {
+  const lienzo = await dibujarTarjetaQr();
   lienzo.toBlob((archivo) => {
     if (!archivo) return avisoLibro(GENERICO, false);
     const enlace = document.createElement("a");
@@ -264,12 +310,10 @@ function imprimirLibro() {
   arriba.textContent = "Libro de recuerdos";
   const nombres = document.createElement("h1");
   nombres.className = "libro-tapa-nombres";
-  nombres.textContent = nombresPareja;
+  ponerNombresLibro(nombres, nombresPareja);
   const adorno = document.createElement("p");
   adorno.className = "libro-adorno";
-  const corazon = document.createElement("span");
-  corazon.textContent = "♥";
-  adorno.appendChild(corazon);
+  adorno.textContent = "♙\u00a0♗\u00a0♙";
   const texto = document.createElement("p");
   texto.className = "libro-tapa-texto";
   texto.textContent = cuantosMensajes(recuerdos.length) + " de quienes los quieren";

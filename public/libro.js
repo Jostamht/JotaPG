@@ -28,6 +28,24 @@
     not_found: "No encontramos este libro de recuerdos.",
   };
 
+  // "Ana y Luis" -> Ana <em>y</em> Luis, como en la invitación.
+  function ponerNombres(el, texto) {
+    el.textContent = "";
+    const partes = texto.split(/ (y|&) /);
+    partes.forEach((parte, i) => {
+      if (i % 2 === 1) {
+        const em = document.createElement("em");
+        em.textContent = parte;
+        el.append(" ", em, " ");
+      } else el.append(parte);
+    });
+  }
+  // Iniciales para el sello: "Ana y Luis" -> "A & L".
+  function iniciales(texto) {
+    const lados = texto.split(/ (?:y|&) /).map((t) => t.trim()[0]).filter(Boolean);
+    return lados.length >= 2 ? lados[0].toUpperCase() + " & " + lados[1].toUpperCase() : (texto.trim()[0] || "♥").toUpperCase();
+  }
+
   function mostrar(id) {
     for (const parte of ["libro-cargando", "libro-cerrado", "libro-form", "libro-gracias"]) $(parte).hidden = parte !== id;
   }
@@ -83,7 +101,8 @@
     if (!res.ok) return aviso(MENSAJES.not_found);
 
     nombres = datos.names;
-    $("libro-nombres").textContent = nombres;
+    ponerNombres($("libro-nombres"), nombres);
+    $("libro-sello").textContent = iniciales(nombres);
     document.title = "Libro de recuerdos · " + nombres;
     $("libro-marca").hidden = !datos.brand;
 
@@ -127,7 +146,7 @@
 
     const boton = $("libro-enviar");
     boton.disabled = true;
-    boton.textContent = "Enviando…";
+    boton.firstChild.textContent = "Enviando… ";
     let res, datos;
     try {
       res = await fetch("/api/libro", {
@@ -140,7 +159,7 @@
       datos = null;
     }
     boton.disabled = false;
-    boton.textContent = "Dejar mi mensaje";
+    boton.firstChild.textContent = "Dejar mi mensaje ";
     if (!codigo) reiniciarTurnstile(); // cada revisión sirve para un solo mensaje
 
     if (!res || !res.ok) {

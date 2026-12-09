@@ -40,7 +40,7 @@ public/                 Lo que se ve en el navegador
   libro.html / .js/.css Libro de recuerdos: donde los invitados dejan su mensaje
   dashboard-recuerdos.js  Pestaña «Recuerdos» del panel (mensajes, tarjeta con QR, PDF)
   style.css             Colores y tipografías (las letras se declaran aquí)
-  fonts/                Los archivos de las letras (Manrope y Plus Jakarta Sans) con su licencia
+  fonts/                Los archivos de las letras (Manrope, Plus Jakarta Sans y, para el libro de recuerdos, Playfair Display, DM Sans y los símbolos de ajedrez de la invitación) con su licencia
   dialog.js             Las ventanas de confirmación del panel (borrar, código nuevo)
   theme.js              El botón de modo claro y oscuro
   year.js               Pone el año en el pie de la página principal

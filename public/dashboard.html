@@ -264,6 +264,29 @@
     </div>
 
     <div id="panel-mesas" class="tab-panel" role="tabpanel" aria-labelledby="tab-mesas" data-panel="mesas" hidden>
+    <!-- «Busca tu mesa»: el QR para la entrada del salón (dashboard-qr.js). Solo Boutique y A medida, con al menos una mesa. -->
+      <section id="qr-box" class="qr-box caja" aria-labelledby="qr-title" hidden>
+        <div class="plan-cabeza">
+          <div>
+            <p class="qr-aviso">Imprímelo y ponlo en la entrada del salón</p>
+            <h2 id="qr-title">QR «Busca tu mesa»</h2>
+            <p class="muted">Cada invitado lo escanea, escribe su nombre y ve su mesa en el plano. Solo ve su nombre y su mesa.</p>
+          </div>
+          <div class="plan-acciones">
+            <button id="qr-print" class="btn-small" type="button">Imprimir (carta)</button>
+            <button id="qr-copy" class="btn-ghost btn-small" type="button">Copiar link</button>
+            <a id="qr-open" class="btn-ghost btn-small qr-probar" target="_blank" rel="noopener">Probar</a>
+          </div>
+        </div>
+        <div class="qr-estilos" role="radiogroup" aria-label="Estilo de la tarjeta">
+          <span class="muted">Estilo:</span>
+          <button class="chip" type="button" role="radio" data-estilo="blanco">Blanco</button>
+          <button class="chip" type="button" role="radio" data-estilo="marfil">Marfil</button>
+          <button class="chip" type="button" role="radio" data-estilo="noche">Noche</button>
+        </div>
+        <div id="qr-preview" class="qr-preview"></div>
+        <p id="qr-feedback" class="feedback" role="status"></p>
+      </section>
     <!-- Arriba la lista de mesas (para sentar a cada uno) y abajo el plano a todo el ancho. El plano aparece cuando la migración 011 ya se corrió. -->
     <div id="mesas-cols" class="mesas-cols">
     <!-- Mesas de la fiesta: solo las ve la pareja (y el administrador). Aparece cuando la migración 009 ya se corrió. -->
@@ -325,28 +348,6 @@
         <div id="plan-detail" class="plan-detail" hidden></div>
       </div>
 
-      <!-- «Busca tu mesa»: el QR para la entrada del salón (dashboard-qr.js). Solo Boutique y A medida, con al menos una mesa. -->
-      <section id="qr-box" class="qr-box caja" aria-labelledby="qr-title" hidden>
-        <div class="plan-cabeza">
-          <div>
-            <h2 id="qr-title">QR «Busca tu mesa»</h2>
-            <p class="muted">Imprímelo para la entrada del salón. Cada invitado lo escanea, escribe su nombre y ve su mesa en el plano. Solo ve su nombre y su mesa.</p>
-          </div>
-          <div class="plan-acciones">
-            <button id="qr-print" class="btn-small" type="button">Imprimir (carta)</button>
-            <button id="qr-copy" class="btn-ghost btn-small" type="button">Copiar link</button>
-            <a id="qr-open" class="btn-ghost btn-small qr-probar" target="_blank" rel="noopener">Probar</a>
-          </div>
-        </div>
-        <div class="qr-estilos" role="radiogroup" aria-label="Estilo de la tarjeta">
-          <span class="muted">Estilo:</span>
-          <button class="chip" type="button" role="radio" data-estilo="blanco">Blanco</button>
-          <button class="chip" type="button" role="radio" data-estilo="marfil">Marfil</button>
-          <button class="chip" type="button" role="radio" data-estilo="noche">Noche</button>
-        </div>
-        <div id="qr-preview" class="qr-preview"></div>
-        <p id="qr-feedback" class="feedback" role="status"></p>
-      </section>
     </div>
     </div>
 
@@ -369,12 +370,33 @@
     <div id="panel-recuerdos" class="tab-panel" role="tabpanel" aria-labelledby="tab-recuerdos" data-panel="recuerdos" hidden>
     <!-- Libro de recuerdos: mensajes que dejan los invitados (desde su link personal o el QR del salón). Solo lo ve la pareja.
          Aparece si la boda lo tiene (Boutique, A medida o Clásico con el extra) y la migración 018 ya se corrió. Lo maneja dashboard-recuerdos.js. -->
+    <!-- El QR del libro para las mesas (arriba, bien visible). Bloque independiente: se puede mover o repetir en otra pestaña. -->
+    <section id="book-share" class="libro-qr-caja" aria-labelledby="book-share-title" hidden>
+      <div class="libro-qr-marco">
+        <img id="book-qr" class="libro-qr" alt="Código QR del libro de recuerdos" width="180" height="180">
+      </div>
+      <div class="libro-qr-texto">
+        <p class="libro-qr-aviso">Para el día de la boda</p>
+        <h2 id="book-share-title">Imprime este QR y ponlo en cada mesa</h2>
+        <ol class="libro-qr-pasos">
+          <li>Descarga la tarjeta con el QR.</li>
+          <li>Imprime una por mesa.</li>
+          <li>Sus invitados la escanean y les dejan un mensaje en este libro.</li>
+        </ol>
+        <div class="libro-botones">
+          <button id="book-card" class="libro-boton-tinta" type="button">Descargar la tarjeta para imprimir</button>
+          <button id="book-copy" class="libro-boton-linea" type="button">Copiar link</button>
+        </div>
+        <p class="libro-qr-link">Desde la invitación, cada invitado entra con su propio link. Link del salón: <a id="book-link" target="_blank" rel="noopener"></a></p>
+      </div>
+    </section>
+
     <section id="book-section" class="libro-regalo" aria-labelledby="book-title" hidden>
       <!-- La tapa del libro: los nombres de la pareja, cuántos mensajes hay y el botón para guardarlo. -->
       <div class="libro-tapa">
         <p class="libro-tapa-arriba">Libro de recuerdos</p>
         <h2 id="book-title" class="libro-tapa-nombres"></h2>
-        <p class="libro-adorno" aria-hidden="true"><span>♥</span></p>
+        <p class="libro-adorno" aria-hidden="true">♙&nbsp;♗&nbsp;♙</p>
         <p id="book-subtitle" class="libro-tapa-texto"></p>
         <div class="libro-tapa-pie">
           <span id="book-state" class="libro-estado"></span>
@@ -397,21 +419,6 @@
       </div>
     </section>
 
-    <!-- Cómo reciben mensajes: el QR para el salón y el link. -->
-    <section id="book-share" class="caja libro-compartir-caja" aria-labelledby="book-share-title" hidden>
-      <div class="libro-compartir">
-        <img id="book-qr" class="libro-qr" alt="Código QR del libro de recuerdos" width="132" height="132">
-        <div>
-          <h3 id="book-share-title">Para recibir mensajes</h3>
-          <p class="muted">Impriman la tarjeta con el QR y pónganla en las mesas: quien la escanee escribe su nombre y su mensaje. Desde la invitación, cada invitado entra con su propio link.</p>
-          <a id="book-link" class="libro-link" target="_blank" rel="noopener"></a>
-          <div class="libro-botones">
-            <button id="book-copy" class="btn-ghost btn-small" type="button">Copiar link</button>
-            <button id="book-card" class="btn-small" type="button">Descargar tarjeta con QR</button>
-          </div>
-        </div>
-      </div>
-    </section>
     </div>
     </div>
     </div>

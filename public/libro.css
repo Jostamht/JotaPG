@@ -1,76 +1,53 @@
-/* Libro de recuerdos (libro.html): una hoja de papel con los nombres de la pareja y el formulario. Solo modo claro. */
-@font-face {
-  font-family: "Playfair Display";
-  font-style: normal;
-  font-weight: 500;
-  font-display: swap;
-  src: url("/fonts/playfair-display-latin-500-normal.woff2") format("woff2");
-}
-@font-face {
-  font-family: "Playfair Display";
-  font-style: italic;
-  font-weight: 400;
-  font-display: swap;
-  src: url("/fonts/playfair-display-latin-400-italic.woff2") format("woff2");
-}
+/* Libro de recuerdos (libro.html), con el estilo de la invitación (diseño «Carta» de Muestra 1):
+   papel crema, tinta negra, detalles dorados, Playfair para los títulos y DM Sans para el resto. Solo modo claro. */
+@font-face { font-family: "Playfair Display"; font-style: normal; font-weight: 500; font-display: swap; src: url("/fonts/playfair-display-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Playfair Display"; font-style: italic; font-weight: 400; font-display: swap; src: url("/fonts/playfair-display-latin-400-italic.woff2") format("woff2"); }
+@font-face { font-family: "DM Sans"; font-style: normal; font-weight: 100 1000; font-display: swap; src: url("/fonts/dm-sans-latin-opsz-normal.woff2") format("woff2"); }
+@font-face { font-family: "Chess"; font-style: normal; font-weight: 400; font-display: swap; src: url("/fonts/chess-symbols.woff2") format("woff2"); unicode-range: U+25F7, U+2654-265F; }
 
 body.libro {
-  background: var(--fondo-panel);
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 24px 16px;
+  --tinta: #171514; --papel: #f2eee9; --papel-hondo: #e5ded5; --suave: #625d57; --claro: #ece8e2; --oro: #b8975a; --oro-hondo: #96763a;
+  --serif: "Playfair Display", Georgia, serif; --sans: "DM Sans", Arial, sans-serif;
+  margin: 0; min-height: 100vh; display: flex; flex-direction: column; align-items: center;
+  padding: clamp(20px, 6vw, 64px) 16px 28px; background: var(--papel); color: var(--tinta); font: 16px/1.5 var(--sans);
 }
-.libro-hoja {
-  width: 100%;
-  max-width: 520px;
-  margin: 0 auto;
-  background: var(--papel-invitacion);
-  color: var(--tinta-invitacion);
-  border-radius: 18px;
-  box-shadow: var(--sombra-tarjeta);
-  padding: 40px 28px 32px;
-  text-align: center;
-}
-.libro-arriba {
-  margin: 0;
-  font-size: 0.75rem;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--violeta);
-  font-weight: 600;
-}
-.libro-nombres {
-  font-family: "Playfair Display", Georgia, serif;
-  font-weight: 500;
-  font-size: clamp(2rem, 8vw, 2.75rem);
-  line-height: 1.15;
-  margin: 10px 0 18px;
-}
-.libro-texto { margin: 0 0 18px; color: var(--tinta-invitacion); line-height: 1.55; }
-.libro-texto em { font-family: "Playfair Display", Georgia, serif; font-style: italic; font-size: 1.1em; }
-.libro-form { display: grid; gap: 10px; text-align: left; }
-.libro-form label { display: grid; gap: 6px; font-weight: 600; }
+.libro-hoja { width: 100%; max-width: 560px; margin: 0 auto; text-align: center; }
+.libro-arriba { margin: 0; font-size: 13px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
+.libro-nombres { margin: 18px 0 14px; font: 500 clamp(56px, 15vw, 96px)/0.9 var(--serif); letter-spacing: -0.06em; }
+.libro-nombres em { font-size: 0.62em; font-weight: 400; letter-spacing: -0.03em; }
+.libro-adorno { margin: 0 0 30px; font: 400 24px/1 "Chess", "Noto Sans Symbols 2", "Segoe UI Symbol", serif; letter-spacing: 0.3em; text-indent: 0.3em; color: var(--oro); font-variant-emoji: text; }
+.libro-texto { margin: 0 0 22px; color: var(--suave); font-size: 17px; line-height: 1.55; }
+.libro-texto em { font: italic 400 1.12em var(--serif); color: var(--tinta); }
+.libro-form { display: grid; gap: 18px; text-align: left; }
+.libro-form label { display: grid; gap: 7px; font-size: 13px; font-weight: 700; letter-spacing: 0.04em; }
 .libro-form input, .libro-form textarea {
-  width: 100%;
-  border: 1px solid var(--campo);
-  border-radius: 10px;
-  padding: 12px;
-  font: inherit;
+  width: 100%; min-width: 0; padding: 12px 0; border: 0; border-bottom: 2px solid var(--tinta); border-radius: 0;
+  background: transparent; color: var(--tinta); font: 17px/1.45 var(--sans); outline-offset: 6px;
 }
-.libro-form textarea { min-height: 170px; }
-.libro-form button { width: 100%; }
-.libro-cuenta { margin: -4px 0 0; font-size: 0.8rem; color: var(--gris); text-align: right; }
+.libro-form textarea { min-height: 150px; resize: vertical; font: italic 400 19px/1.5 var(--serif); }
+.libro-form ::placeholder { color: var(--suave); opacity: 0.7; }
+.libro-cuenta { margin: -10px 0 0; font-size: 12px; color: var(--suave); text-align: right; letter-spacing: 0.06em; }
 .libro-turnstile { display: flex; justify-content: center; min-height: 65px; }
-.libro-privado { margin: 4px 0 0; font-size: 0.85rem; color: var(--gris); text-align: center; }
-.libro-gracias h2 { font-family: "Playfair Display", Georgia, serif; font-weight: 500; font-size: 1.8rem; margin: 0 0 8px; }
-.libro-corazon { margin: 0; font-size: 2rem; color: var(--violeta); }
-.libro-marca { margin-top: 20px; font-family: "Manrope", sans-serif; font-weight: 800; font-size: 0.9rem; }
-.libro-marca a { color: var(--gris); text-decoration: none; }
-.libro-marca .dot { color: var(--violeta); }
-@media (max-width: 420px) {
-  .libro-hoja { padding: 32px 18px 24px; }
+.libro-boton {
+  justify-self: start; display: inline-flex; gap: 10px; align-items: center; border: 0; border-radius: 0; padding: 16px 22px;
+  background: var(--tinta); color: var(--claro); font: 700 14px var(--sans); letter-spacing: 0.02em; cursor: pointer; transition: transform 0.2s, background 0.2s;
 }
-.libro-form .feedback { margin: 0; min-height: 0; }
+.libro-boton:hover { transform: translateY(-3px); background: #3b3733; }
+.libro-boton:disabled { opacity: 0.5; transform: none; cursor: wait; }
+.libro-boton span { font-size: 18px; }
+.libro-boton-linea { border: 0; border-bottom: 2px solid var(--oro); border-radius: 0; background: none; color: var(--tinta); padding: 6px 0; font: 700 14px var(--sans); cursor: pointer; }
+.libro-form .feedback { margin: 0; color: #9b2c2c; font-size: 14px; }
 .libro-form .feedback:empty { display: none; }
+.libro-privado { margin: 4px 0 0; font-size: 13px; color: var(--suave); }
+.libro-gracias h2 { margin: 26px 0 10px; font: 500 clamp(48px, 12vw, 72px)/0.9 var(--serif); letter-spacing: -0.05em; }
+/* El sello de la invitación, con las iniciales de la pareja. */
+.libro-sello {
+  display: grid; place-items: center; width: 118px; height: 118px; margin: 10px auto 0; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #51453b, #201b18 66%); color: var(--claro);
+  font: 500 26px var(--serif); letter-spacing: -0.02em; box-shadow: 0 0 0 6px var(--papel), 0 0 0 7.5px var(--oro);
+}
+.libro-marca { margin-top: 36px; font-size: 13px; font-weight: 700; letter-spacing: 0.1em; }
+.libro-marca a { color: var(--suave); text-decoration: none; }
+.libro-marca .dot { color: var(--oro); }
+@media (prefers-reduced-motion: reduce) { .libro-boton { transition: none; } }
+.libro-form input:focus-visible, .libro-form textarea:focus-visible, .libro-boton:focus-visible, .libro-boton-linea:focus-visible { outline: 2px solid var(--oro); outline-offset: 6px; }
