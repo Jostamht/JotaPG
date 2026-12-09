@@ -1,19 +1,23 @@
-// Panel: pestañas (Invitados, Familias, Mesas y Recuerdos). Mesas muestra juntas la lista de mesas y el plano.
-// Familias, Mesas y Recuerdos aparecen solo cuando lo que muestran está listo (su migración ya se corrió; Recuerdos, si la boda tiene el libro).
-// La última pestaña se recuerda en este equipo. Usa guardado() y guardar() de dashboard-whatsapp.js.
-// La cuenta regresiva y las tarjetas del resumen van arriba, fuera de las pestañas, así se ven en todas.
+// Panel: pestañas (Inicio, Invitados, Familias, Mesas y Recuerdos). Mesas muestra juntas la lista de mesas y el plano.
+// Inicio (la cuenta regresiva, los pendientes, los QR y las tarjetas del resumen) está siempre; Familias, Mesas y Recuerdos
+// aparecen solo cuando lo que muestran está listo (su migración ya se corrió; Recuerdos, si la boda tiene el libro).
+// Al abrir el panel se ve Inicio; al recargar la página se queda en la pestaña de antes (sessionStorage, solo mientras la pestaña del navegador siga abierta).
 // En computadora las pestañas son una columna a la izquierda; en pantallas chicas, una barra que se queda arriba al bajar la página.
 
-const PESTANAS = ["invitados", "familias", "mesas", "recuerdos"];
+const PESTANAS = ["inicio", "invitados", "familias", "mesas", "recuerdos"];
 const CLAVE_PESTANA = "jp-pestana";
 // Mismo ancho que usa style.css para pasar las pestañas a la columna de la izquierda (mantener los dos iguales).
 const PESTANAS_A_UN_LADO = window.matchMedia("(min-width: 1280px)");
 
-// Lo guardado por versiones anteriores: "resumen" ya no es pestaña (se ve siempre) y "plano" ahora se ve dentro de Mesas.
-let pestanaGuardada = guardado(CLAVE_PESTANA, "");
-if (pestanaGuardada === "plano") pestanaGuardada = "mesas";
-// La que la persona eligió la última vez (puede no estar disponible todavía: mientras no lleguen los datos solo se ve Invitados).
-let pestanaPedida = PESTANAS.includes(pestanaGuardada) ? pestanaGuardada : "invitados";
+function pestanaDeEstaVisita() {
+  try {
+    return sessionStorage.getItem(CLAVE_PESTANA) || "";
+  } catch {
+    return "";
+  }
+}
+// La que la persona eligió antes de recargar (puede no estar disponible todavía: mientras no lleguen los datos se ve Inicio).
+let pestanaPedida = PESTANAS.includes(pestanaDeEstaVisita()) ? pestanaDeEstaVisita() : "inicio";
 let pestanaActiva = pestanaPedida;
 
 // Cada pestaña está disponible según lo mismo que decide si su contenido se ve, así nunca se contradicen.
@@ -52,6 +56,7 @@ function actualizarPestanas() {
     mesas: mesas.length,
     familias: familias.length,
     recuerdos: libro ? todosLosRecuerdos().filter((r) => !r.escondido).length : 0,
+    inicio: pendientesInicio.length,
   };
   for (const boton of document.querySelectorAll(".tabs [role=tab]")) {
     const nombre = boton.dataset.tab;
@@ -64,14 +69,16 @@ function actualizarPestanas() {
   }
   // Marca si Mesas tiene plano (migración 011); el plano va debajo de la lista, a todo el ancho.
   document.getElementById("mesas-cols").classList.toggle("con-plano", planoDisponible());
-  mostrarPestana(pestanaDisponible(pestanaPedida) ? pestanaPedida : "invitados");
+  mostrarPestana(pestanaDisponible(pestanaPedida) ? pestanaPedida : "inicio");
   if (pestanaActiva === "mesas") dibujarPlano();
   centrarPestana(document.querySelector(".tabs [aria-selected=true]"));
 }
 
 function elegirPestana(nombre) {
   pestanaPedida = nombre;
-  guardar(CLAVE_PESTANA, nombre);
+  try {
+    sessionStorage.setItem(CLAVE_PESTANA, nombre);
+  } catch {}
   mostrarPestana(nombre);
   centrarPestana(document.getElementById("tab-" + nombre));
   // Si la página estaba bajada, la pestaña nueva empieza arriba: al borde de la pantalla, o debajo de la barra de pestañas en pantallas chicas.

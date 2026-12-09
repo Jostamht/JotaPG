@@ -628,6 +628,46 @@ body.dashboard { background: var(--fondo-panel); }
   .stat-cifras i { margin-right: 4px; }
 }
 
+/* ---------- Pestaña Inicio: cuenta regresiva, pendientes, QR para imprimir y el resumen ----------
+   Pendientes y QR lado a lado en pantallas anchas (si hay QR), uno debajo del otro en el celular. */
+.dashboard #panel-inicio .countdown { max-width: none; margin: 0 0 24px; }
+.inicio-cols { display: grid; gap: 0 24px; }
+@media (min-width: 1100px) { .inicio-cols.con-qr { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; } }
+.dashboard .inicio-cols .caja > h2:first-child { margin: 0 0 14px; font-size: 1.2rem; }
+.pendientes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.pendiente {
+  display: flex; align-items: center; gap: 14px; padding: 14px 16px;
+  border: 1px solid var(--linea); border-radius: 12px; background: var(--violeta-fondo);
+}
+.pendiente.urgente { background: var(--ambar-fondo); border-color: var(--ambar-borde); }
+.pendiente-marca { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--violeta); }
+.pendiente.urgente .pendiente-marca { background: var(--ambar-grafica); }
+.pendiente-texto { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.pendiente-texto strong { font-weight: 600; line-height: 1.3; }
+.pendiente-texto span { color: var(--gris); font-size: 0.88rem; line-height: 1.4; }
+.pendiente .btn-small { flex: none; }
+.inicio-listo { margin: 0; padding: 14px 16px; border-radius: 12px; background: var(--verde-fondo); color: var(--verde); font-weight: 600; }
+.inicio-qrs { display: flex; flex-direction: column; gap: 12px; }
+.inicio-qr {
+  display: flex; align-items: center; gap: 18px; padding: 14px;
+  border: 2px dashed var(--violeta); border-radius: 14px; background: var(--violeta-fondo);
+}
+.inicio-qr-img { flex: none; width: 112px; height: 112px; padding: 6px; background: var(--qr-blanco-papel); border-radius: 8px; }
+.inicio-qr-texto { min-width: 0; }
+.inicio-qr-nombre { margin: 0; color: var(--violeta); font-size: 0.78rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+.inicio-qr h3 { margin: 4px 0 4px; font-size: 1.05rem; line-height: 1.3; }
+.inicio-qr .muted { margin: 0 0 10px; font-size: 0.88rem; }
+@media (max-width: 600px) {
+  .pendiente { flex-wrap: wrap; gap: 8px 14px; padding: 12px 14px; }
+  .pendiente-texto { flex-basis: calc(100% - 24px); }
+  .pendiente .btn-small { margin-left: 24px; }
+  .inicio-qr { gap: 14px; padding: 12px; }
+  .inicio-qr-img { width: 92px; height: 92px; }
+}
+/* Al llegar desde un atajo de Inicio, el bloque se marca un momento. */
+@keyframes resaltar { from { box-shadow: 0 0 0 4px var(--violeta); } to { box-shadow: 0 0 0 4px transparent; } }
+.resaltado { animation: resaltar 1.6s ease-out; }
+
 /* Filtro por respuesta arriba de la lista: Todos, Confirmaron, No vienen, Sin responder (con cuántos hay) */
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
 .chip {
@@ -929,14 +969,10 @@ dialog.autoseat-dialog { max-width: 640px; }
 }
 
 /* Paquete Clásico (panel simple, clase panel-simple en <body>): la lista, dos gráficas (Vienen e Invitaciones),
-   WhatsApp sin recordatorio, «Copiar link» y el PDF. Sin edades, tipos, ideas, Excel ni pestañas (no hay familias ni mesas).
-   Si pagó el extra del libro de recuerdos (clase con-libro) sí tiene pestañas: Invitados y Recuerdos. */
+   WhatsApp sin recordatorio, «Copiar link» y el PDF. Sin edades, tipos, ideas ni Excel. Pestañas: Inicio e Invitados
+   (y Recuerdos si pagó el extra del libro; no hay familias ni mesas). */
 .panel-simple #edades, .panel-simple #hogares, .panel-simple #ideas, .panel-simple #download-xlsx,
-.panel-simple #wa-reminder-label, .panel-simple:not(.con-libro) .sidebar { display: none !important; }
-@media (min-width: 1280px) {
-  .panel-simple:not(.con-libro) .shell { grid-template-columns: minmax(0, 1fr); }
-  .panel-simple:not(.con-libro) .stage { grid-column: 1; }
-}
+.panel-simple #wa-reminder-label { display: none !important; }
 
 /* Casilla con su texto dentro de un diálogo (en /admin: el extra «Libro de recuerdos») */
 .stack .check { display: flex; align-items: center; gap: 10px; font-weight: 400; cursor: pointer; }

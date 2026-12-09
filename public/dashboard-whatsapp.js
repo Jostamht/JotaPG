@@ -152,6 +152,7 @@ function botonWhatsApp(g) {
     anotarEnvio(g, a.dataset.paso);
     setTimeout(pintar, 0);
     dibujarInvitaciones(); // pasa de «Por enviar» a «Esperando» en la tarjeta de Invitaciones
+    dibujarPendientes(); // y en los pendientes de Inicio
   });
   return a;
 }

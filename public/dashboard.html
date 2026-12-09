@@ -23,10 +23,11 @@
 
     <div class="shell">
     <!-- Pestañas: en computadora una columna a la izquierda que se queda a la vista; en el celular una barra arriba (se queda arriba al bajar).
-         Familias y Mesas aparecen solo cuando su migración ya se corrió. -->
+         Inicio va primero y está siempre; Familias y Mesas aparecen solo cuando su migración ya se corrió. -->
     <nav class="sidebar" aria-label="Menú del panel">
       <div class="tabs" role="tablist" aria-label="Partes del panel">
-        <button id="tab-invitados" class="tab" type="button" role="tab" data-tab="invitados" aria-controls="panel-invitados" aria-selected="true">Invitados <span id="tab-count-invitados" class="tab-count" hidden></span></button>
+        <button id="tab-inicio" class="tab" type="button" role="tab" data-tab="inicio" aria-controls="panel-inicio" aria-selected="true">Inicio <span id="tab-count-inicio" class="tab-count" hidden></span></button>
+        <button id="tab-invitados" class="tab" type="button" role="tab" data-tab="invitados" aria-controls="panel-invitados" aria-selected="false" tabindex="-1">Invitados <span id="tab-count-invitados" class="tab-count" hidden></span></button>
         <button id="tab-familias" class="tab" type="button" role="tab" data-tab="familias" aria-controls="panel-familias" aria-selected="false" tabindex="-1" hidden>Familias <span id="tab-count-familias" class="tab-count" hidden></span></button>
         <button id="tab-mesas" class="tab" type="button" role="tab" data-tab="mesas" aria-controls="panel-mesas" aria-selected="false" tabindex="-1" hidden>Mesas <span id="tab-count-mesas" class="tab-count" hidden></span></button>
         <button id="tab-recuerdos" class="tab" type="button" role="tab" data-tab="recuerdos" aria-controls="panel-recuerdos" aria-selected="false" tabindex="-1" hidden>Recuerdos <span id="tab-count-recuerdos" class="tab-count" hidden></span></button>
@@ -34,27 +35,41 @@
     </nav>
 
     <div class="stage">
-    <!-- Arriba, al centro: los nombres y la cuenta regresiva. Están fuera de las pestañas, así se ven en todas. -->
+    <!-- Arriba, al centro: los nombres. Están fuera de las pestañas, así se ven en todas. -->
     <div class="top-row">
       <section class="hero small">
         <h1><span id="hello" class="hello">Bienvenidos</span><span id="title">Tu panel</span></h1>
       </section>
-      <!-- Cuenta regresiva: solo aparece si en /admin se puso la fecha de la boda -->
-      <section id="countdown" class="countdown" aria-label="Cuenta regresiva para la boda" hidden>
-        <div class="cd-text">
-          <p class="cd-kicker" id="cd-kicker">Faltan para la boda</p>
-          <p class="cd-date" id="cd-date"></p>
-        </div>
-        <div class="cd-grid" id="cd-grid" role="timer">
-          <div><strong id="cd-d">0</strong><span id="cd-d-l">días</span></div>
-          <div><strong id="cd-h">00</strong><span>horas</span></div>
-          <div><strong id="cd-m">00</strong><span>minutos</span></div>
-          <div><strong id="cd-s">00</strong><span>segundos</span></div>
-        </div>
-        <p class="cd-message" id="cd-message" hidden></p>
-      </section>
     </div>
 
+    <!-- Inicio: lo importante junto. La cuenta regresiva, los pendientes (dashboard-inicio.js), los QR para imprimir y las tarjetas del resumen. -->
+    <div id="panel-inicio" class="tab-panel" role="tabpanel" aria-labelledby="tab-inicio" data-panel="inicio">
+    <!-- Cuenta regresiva: solo aparece si en /admin se puso la fecha de la boda -->
+    <section id="countdown" class="countdown" aria-label="Cuenta regresiva para la boda" hidden>
+      <div class="cd-text">
+        <p class="cd-kicker" id="cd-kicker">Faltan para la boda</p>
+        <p class="cd-date" id="cd-date"></p>
+      </div>
+      <div class="cd-grid" id="cd-grid" role="timer">
+        <div><strong id="cd-d">0</strong><span id="cd-d-l">días</span></div>
+        <div><strong id="cd-h">00</strong><span>horas</span></div>
+        <div><strong id="cd-m">00</strong><span>minutos</span></div>
+        <div><strong id="cd-s">00</strong><span>segundos</span></div>
+      </div>
+      <p class="cd-message" id="cd-message" hidden></p>
+    </section>
+    <div class="inicio-cols">
+      <section class="caja inicio-pendientes" aria-labelledby="pend-title">
+        <h2 id="pend-title">Pendientes</h2>
+        <ul id="pend-list" class="pendientes"></ul>
+        <p id="pend-listo" class="inicio-listo" hidden><span aria-hidden="true">✓</span> Todo al día. Aquí les avisamos cuando haya algo por hacer.</p>
+      </section>
+      <!-- Atajos a los QR: el del libro (pestaña Recuerdos) y el de «Busca tu mesa». Se imprimen en su pestaña. -->
+      <section id="inicio-qr" class="caja inicio-qr-caja" aria-labelledby="inicio-qr-title" hidden>
+        <h2 id="inicio-qr-title">QR para imprimir</h2>
+        <div id="inicio-qr-list" class="inicio-qrs"></div>
+      </section>
+    </div>
     <!-- Resumen: tres tarjetas con gráfica circular. En el celular se corren de lado. -->
     <section class="stats" aria-label="Resumen">
       <!-- Invitaciones (una por invitado de la lista): por enviar, confirmaron, esperando respuesta y no vienen.
@@ -115,6 +130,7 @@
         <p id="hogares-sin" class="stat-nota" hidden></p>
       </article>
     </section>
+    </div>
 
     <div id="panel-invitados" class="tab-panel" role="tabpanel" aria-labelledby="tab-invitados" data-panel="invitados" hidden>
     <div class="cols">
@@ -543,6 +559,7 @@
   <script src="qrcode.js"></script>
   <script src="dashboard-qr.js"></script>
   <script src="dashboard-recuerdos.js"></script>
+  <script src="dashboard-inicio.js"></script>
   <script src="dashboard-pestanas.js"></script>
   <script src="dashboard.js"></script>
 </body>

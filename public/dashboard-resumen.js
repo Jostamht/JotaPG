@@ -241,7 +241,7 @@ async function cargar() {
   if (!ok) {
     document.getElementById("hello").hidden = true;
     document.getElementById("title").textContent = "No pudimos cargar tus respuestas";
-    actualizarPestanas(); // si lo recordado no está disponible, se ve Resumen
+    actualizarPestanas(); // si lo recordado no está disponible, se ve Inicio
     return;
   }
 
@@ -313,6 +313,7 @@ async function cargar() {
   llenarSelectoresDeMesa();
   llenarSelectoresDeFamilia();
   prepararMesaYFamiliaNuevas();
+  dibujarInicio();
   actualizarPestanas();
 
   // Respuestas sueltas (no están en la lista)
