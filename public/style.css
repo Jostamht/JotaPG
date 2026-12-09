@@ -942,33 +942,101 @@ dialog.autoseat-dialog { max-width: 640px; }
 .stack .check { display: flex; align-items: center; gap: 10px; font-weight: 400; cursor: pointer; }
 .stack .check input { width: 18px; height: 18px; padding: 0; margin: 0; accent-color: var(--violeta); flex: none; }
 
-/* ---------- Libro de recuerdos (pestaña Recuerdos del panel) ---------- */
-.libro-cabeza { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px 24px; }
-.libro-cabeza h2 { margin: 0 0 4px; }
-.libro-estado { display: inline-block; padding: 4px 12px; border-radius: 999px; font-size: 0.85rem; font-weight: 600; background: var(--verde-fondo); color: var(--verde); }
-.libro-estado.cerrado { background: var(--suave); color: var(--gris); }
-.libro-compartir { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 20px; align-items: center; margin-top: 16px; padding: 16px; border-radius: 12px; background: var(--violeta-fondo); border: 1px solid var(--violeta-claro); }
-.libro-qr { width: 132px; height: 132px; border-radius: 8px; background: var(--blanco); padding: 6px; display: block; }
+/* ---------- Libro de recuerdos (pestaña Recuerdos del panel) ----------
+   Se ve como un libro de regalo: una tapa violeta con los nombres y páginas de papel con cada mensaje como una notita.
+   El libro es un objeto: mismos colores en modo claro y oscuro (--libro-*). */
+@font-face {
+  font-family: "Playfair Display";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/playfair-display-latin-500-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Playfair Display";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/playfair-display-latin-400-italic.woff2") format("woff2");
+}
+:root {
+  --libro-tapa: #2f2547; --libro-tapa-2: #4a3b6e; --libro-tapa-texto: #f6f1e8; --libro-tapa-suave: #cfc3e4; --libro-dorado: #d9b97a;
+  --libro-papel: #f2eee9; --libro-nota: #fffdf8; --libro-tinta: #2a2420; --libro-tinta-suave: #8a7f76; --libro-violeta: #6a5793; --libro-borde: #e6ddd2;
+  --libro-sombra: 0 1px 2px rgba(60, 40, 20, 0.06), 0 6px 18px rgba(60, 40, 20, 0.07);
+}
+.libro-regalo { border-radius: 18px; overflow: hidden; box-shadow: var(--sombra-tarjeta); margin-bottom: 24px; background: var(--libro-papel); }
+.libro-tapa {
+  position: relative; text-align: center; color: var(--libro-tapa-texto); padding: 44px 24px 30px;
+  background: radial-gradient(ellipse at top, var(--libro-tapa-2), var(--libro-tapa) 70%);
+}
+.libro-tapa::after { content: ""; position: absolute; inset: 12px; border: 1px solid var(--libro-dorado); border-radius: 10px; opacity: 0.45; pointer-events: none; }
+.libro-tapa-arriba { margin: 0; font-size: 0.78rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--libro-dorado); font-weight: 600; }
+.libro-tapa-nombres { font-family: "Playfair Display", Georgia, serif; font-weight: 500; font-size: clamp(2.1rem, 5vw, 3.2rem); line-height: 1.1; margin: 14px 0 6px; color: var(--libro-tapa-texto); }
+.libro-adorno { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 6px auto 10px; color: var(--libro-dorado); max-width: 260px; }
+.libro-adorno::before, .libro-adorno::after { content: ""; flex: 1; height: 1px; background: var(--libro-dorado); opacity: 0.6; }
+.libro-tapa-texto { margin: 0 0 18px; font-family: "Playfair Display", Georgia, serif; font-style: italic; font-size: 1.1rem; color: var(--libro-tapa-suave); }
+.libro-tapa-pie { position: relative; z-index: 1; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px 14px; }
+.libro-estado { display: inline-block; padding: 5px 12px; border-radius: 999px; font-size: 0.82rem; font-weight: 600; background: rgba(255, 255, 255, 0.12); color: var(--libro-tapa-texto); }
+.libro-estado.cerrado { color: var(--libro-tapa-suave); }
+button.libro-tapa-boton { background: var(--libro-dorado); color: var(--libro-tapa); padding: 9px 18px; font-size: 0.9rem; border-radius: 999px; }
+button.libro-tapa-boton:hover { background: var(--libro-tapa-texto); }
+.libro-paginas { padding: 28px 28px 32px; color: var(--libro-tinta); }
+.libro-paginas .feedback:empty { display: none; }
+.libro-paginas .feedback { margin: 0 0 14px; }
+.recuerdos { columns: 3 260px; column-gap: 20px; }
+.recuerdo {
+  position: relative; display: inline-block; width: 100%; break-inside: avoid; margin: 0 0 20px;
+  padding: 26px 22px 16px; border-radius: 4px; background: var(--libro-nota); border: 1px solid var(--libro-borde);
+  box-shadow: var(--libro-sombra); color: var(--libro-tinta);
+}
+.recuerdo:nth-child(3n + 1) { transform: rotate(-0.6deg); }
+.recuerdo:nth-child(3n + 2) { transform: rotate(0.5deg); }
+.recuerdo::before { content: "\201C"; position: absolute; top: 2px; left: 14px; font: 500 2.6rem/1 "Playfair Display", Georgia, serif; color: var(--libro-violeta); opacity: 0.35; }
+.recuerdo-texto { margin: 0 0 14px; white-space: pre-wrap; overflow-wrap: anywhere; font-family: "Playfair Display", Georgia, serif; font-style: italic; font-size: 1.12rem; line-height: 1.6; }
+.recuerdo-firma { margin: 0; text-align: right; font-family: "Playfair Display", Georgia, serif; font-size: 1.02rem; color: var(--libro-violeta); }
+.recuerdo-fecha { margin: 2px 0 0; text-align: right; font-size: 0.78rem; color: var(--libro-tinta-suave); }
+.recuerdo-acciones { display: flex; justify-content: flex-end; gap: 4px; margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--libro-borde); opacity: 0.55; transition: opacity 0.15s; }
+.recuerdo:hover .recuerdo-acciones, .recuerdo:focus-within .recuerdo-acciones { opacity: 1; }
+@media (hover: none) { .recuerdo-acciones { opacity: 1; } }
+button.recuerdo-accion { background: none; color: var(--libro-tinta-suave); padding: 4px 8px; font-size: 0.8rem; border-radius: 6px; }
+button.recuerdo-accion:hover { background: var(--libro-papel); color: var(--libro-tinta); }
+.libro-vacio { text-align: center; max-width: 30em; margin: 12px auto; color: var(--libro-tinta-suave); }
+.libro-vacio-titulo { font-family: "Playfair Display", Georgia, serif; font-style: italic; font-size: 1.35rem; color: var(--libro-tinta); margin: 0 0 6px; }
+.libro-escondidos { margin-top: 10px; padding-top: 14px; border-top: 1px solid var(--libro-borde); }
+.libro-escondidos summary { cursor: pointer; color: var(--libro-tinta-suave); font-weight: 600; }
+.libro-escondidos .muted { color: var(--libro-tinta-suave); }
+.libro-escondidos .recuerdos { margin-top: 14px; }
+.libro-escondidos .recuerdo { opacity: 0.6; transform: none; }
+.libro-compartir { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 20px; align-items: center; }
+.libro-qr { width: 132px; height: 132px; border-radius: 8px; background: #ffffff; padding: 6px; display: block; border: 1px solid var(--linea); }
 .libro-compartir h3 { margin: 0 0 6px; font-size: 1rem; }
 .libro-compartir p { margin: 0 0 10px; }
 .libro-link { display: block; font-size: 0.9rem; word-break: break-all; color: var(--violeta); margin-bottom: 10px; }
 .libro-botones { display: flex; flex-wrap: wrap; gap: 8px; }
-.libro-barra { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin: 20px 0 12px; }
-.libro-barra p { margin: 0; }
-.libro-filtros { display: flex; flex-wrap: wrap; gap: 6px; }
-.recuerdos { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
-.recuerdo { position: relative; padding: 16px 18px 14px; border-radius: 12px; border: 1px solid var(--linea); background: var(--blanco); display: flex; flex-direction: column; gap: 8px; }
-.recuerdo::before { content: "\201C"; position: absolute; top: 2px; right: 14px; font-size: 2.6rem; line-height: 1; color: var(--violeta-claro); font-family: Georgia, serif; }
-.recuerdo-texto { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.55; }
-.recuerdo-pie { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 0.85rem; color: var(--gris); margin-top: auto; }
-.recuerdo-autor { font-weight: 600; color: var(--negro); }
-.recuerdo-origen { padding: 1px 8px; border-radius: 999px; background: var(--violeta-claro); color: var(--violeta); font-size: 0.75rem; font-weight: 600; }
-.recuerdo-acciones { display: flex; gap: 6px; }
-.recuerdo.escondido { background: var(--suave); border-style: dashed; }
-.recuerdo.escondido .recuerdo-texto { color: var(--gris); }
 @media (max-width: 600px) {
+  .libro-tapa { padding: 36px 18px 26px; }
+  .libro-paginas { padding: 20px 14px 22px; }
   .libro-compartir { grid-template-columns: minmax(0, 1fr); justify-items: start; }
-  .recuerdos { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* El libro impreso (o guardado en PDF): una tapa en la primera hoja y los mensajes en dos columnas. Siempre en colores claros. */
+.libro-impreso { display: none; }
+@media print {
+  html.imprimir-libro body > *:not(.libro-impreso) { display: none !important; }
+  html.imprimir-libro, html.imprimir-libro[data-theme] { background: #ffffff !important; color-scheme: light !important; }
+  html.imprimir-libro body { background: #ffffff; margin: 0; }
+  .libro-impreso { display: block; color: #2a2420; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .libro-impreso-tapa {
+    height: 9.4in; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+    break-after: page; border: 1.5pt solid #d9b97a; border-radius: 8pt; background: #2f2547; color: #f6f1e8;
+  }
+  .libro-impreso-tapa .libro-tapa-arriba { font-size: 11pt; }
+  .libro-impreso-tapa .libro-tapa-nombres { font-size: 44pt; color: #f6f1e8; margin: 18pt 0 10pt; }
+  .libro-impreso-tapa .libro-tapa-texto { font-size: 15pt; color: #cfc3e4; }
+  .libro-impreso .recuerdos { columns: 2; column-gap: 22pt; }
+  .libro-impreso .recuerdo { box-shadow: none; transform: none; background: #fffdf8; border-color: #e6ddd2; margin-bottom: 16pt; }
+  .libro-impreso .recuerdo-texto { font-size: 12.5pt; }
+  .libro-impreso-pie { text-align: center; margin-top: 18pt; font-size: 9pt; color: #8a7f76; }
 }
 
 /* ---------- QR «Busca tu mesa» (pestaña Mesas, dashboard-qr.js) ---------- */

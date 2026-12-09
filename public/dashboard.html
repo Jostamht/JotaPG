@@ -369,19 +369,41 @@
     <div id="panel-recuerdos" class="tab-panel" role="tabpanel" aria-labelledby="tab-recuerdos" data-panel="recuerdos" hidden>
     <!-- Libro de recuerdos: mensajes que dejan los invitados (desde su link personal o el QR del salón). Solo lo ve la pareja.
          Aparece si la boda lo tiene (Boutique, A medida o Clásico con el extra) y la migración 018 ya se corrió. Lo maneja dashboard-recuerdos.js. -->
-    <section id="book-section" class="caja" aria-labelledby="book-title" hidden>
-      <div class="libro-cabeza">
-        <div>
-          <h2 id="book-title">Libro de recuerdos</h2>
-          <p class="muted">Los mensajes que les dejan sus invitados. Solo ustedes los leen.</p>
+    <section id="book-section" class="libro-regalo" aria-labelledby="book-title" hidden>
+      <!-- La tapa del libro: los nombres de la pareja, cuántos mensajes hay y el botón para guardarlo. -->
+      <div class="libro-tapa">
+        <p class="libro-tapa-arriba">Libro de recuerdos</p>
+        <h2 id="book-title" class="libro-tapa-nombres"></h2>
+        <p class="libro-adorno" aria-hidden="true"><span>♥</span></p>
+        <p id="book-subtitle" class="libro-tapa-texto"></p>
+        <div class="libro-tapa-pie">
+          <span id="book-state" class="libro-estado"></span>
+          <button id="book-pdf" class="libro-tapa-boton" type="button">Guardar el libro en PDF</button>
         </div>
-        <span id="book-state" class="libro-estado"></span>
       </div>
+      <!-- Las páginas: solo los mensajes que dejaron en el libro (no los de la confirmación, esos están en la lista de invitados). -->
+      <div class="libro-paginas">
+        <p id="book-feedback" class="feedback" role="status"></p>
+        <div id="book-empty" class="libro-vacio" hidden>
+          <p class="libro-vacio-titulo">Su libro está esperando el primer mensaje</p>
+          <p>Compartan el QR de abajo en el salón o el link en la invitación. Cada mensaje que les dejen aparecerá aquí.</p>
+        </div>
+        <div id="book-list" class="recuerdos"></div>
+        <details id="book-hidden" class="libro-escondidos" hidden>
+          <summary>Mensajes escondidos (<span id="book-hidden-count">0</span>)</summary>
+          <p class="muted">No salen en el libro ni en el PDF. Pueden volver a mostrarlos cuando quieran.</p>
+          <div id="book-hidden-list" class="recuerdos"></div>
+        </details>
+      </div>
+    </section>
+
+    <!-- Cómo reciben mensajes: el QR para el salón y el link. -->
+    <section id="book-share" class="caja libro-compartir-caja" aria-labelledby="book-share-title" hidden>
       <div class="libro-compartir">
         <img id="book-qr" class="libro-qr" alt="Código QR del libro de recuerdos" width="132" height="132">
         <div>
-          <h3>Para el salón</h3>
-          <p class="muted">Imprime el QR y ponlo en las mesas: quien lo escanee escribe su nombre y su mensaje. Desde la invitación, cada invitado entra con su link y ya sabemos quién es.</p>
+          <h3 id="book-share-title">Para recibir mensajes</h3>
+          <p class="muted">Impriman la tarjeta con el QR y pónganla en las mesas: quien la escanee escribe su nombre y su mensaje. Desde la invitación, cada invitado entra con su propio link.</p>
           <a id="book-link" class="libro-link" target="_blank" rel="noopener"></a>
           <div class="libro-botones">
             <button id="book-copy" class="btn-ghost btn-small" type="button">Copiar link</button>
@@ -389,15 +411,6 @@
           </div>
         </div>
       </div>
-      <div class="libro-barra">
-        <p id="book-count" class="muted"></p>
-        <div class="libro-botones">
-          <button id="book-pdf" class="btn-small" type="button">Descargar el libro (PDF)</button>
-        </div>
-      </div>
-      <p id="book-feedback" class="feedback" role="status"></p>
-      <p id="book-empty" class="muted" hidden>Todavía no hay mensajes. Cuando sus invitados escriban, los verán aquí.</p>
-      <div id="book-list" class="recuerdos"></div>
     </section>
     </div>
     </div>
