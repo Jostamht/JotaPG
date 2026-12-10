@@ -1,0 +1,5 @@
+# Google y los otros buscadores pueden ver la portada. Las paginas privadas ya tienen "noindex".
+User-agent: *
+Disallow: /api/
+
+Sitemap: https://jotapg.pages.dev/sitemap.xml

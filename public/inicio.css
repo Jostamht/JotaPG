@@ -498,3 +498,7 @@
   .carrusel-boutique li[data-pos="0"] .diseno-celular::after { animation: none; }
   .boton-lleno, .boton-linea, .preguntas summary::after { transition: none; }
 }
+
+/* Página 404 */
+.inicio main.no-encontrada { max-width: 34rem; margin: 18vh auto; padding: 0 1.5rem; text-align: center; }
+.no-encontrada p { margin: 1rem 0 2rem; color: var(--gris); }
