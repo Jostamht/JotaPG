@@ -2,11 +2,14 @@
 // Inicio (la cuenta regresiva, los pendientes, los QR y las tarjetas del resumen) está siempre; Familias, Mesas y Recuerdos
 // aparecen solo cuando lo que muestran está listo (su migración ya se corrió; Recuerdos, si la boda tiene el libro).
 // Al abrir el panel se ve Inicio; al recargar la página se queda en la pestaña de antes (sessionStorage, solo mientras la pestaña del navegador siga abierta).
-// En computadora las pestañas son una columna a la izquierda; en pantallas chicas, una barra que se queda arriba al bajar la página.
+// Las pestañas van en un menú a la izquierda que se abre y se cierra con el botón de las tres rayitas (#menu-toggle, arriba a la izquierda).
+// En computadora (1280 px o más) el menú queda abierto al costado y empuja la página; si se cierra, se recuerda en este navegador.
+// En pantallas chicas se abre encima de la página (con un fondo oscuro detrás) y se cierra solo al elegir una pestaña, con Escape o tocando afuera.
 
 const PESTANAS = ["inicio", "invitados", "familias", "mesas", "recuerdos"];
 const CLAVE_PESTANA = "jp-pestana";
-// Mismo ancho que usa style.css para pasar las pestañas a la columna de la izquierda (mantener los dos iguales).
+const CLAVE_MENU = "jp-menu";
+// Mismo ancho que usa style.css para dejar el menú abierto al costado (mantener los dos iguales).
 const PESTANAS_A_UN_LADO = window.matchMedia("(min-width: 1280px)");
 
 function pestanaDeEstaVisita() {
@@ -38,15 +41,42 @@ function mostrarPestana(nombre) {
     boton.tabIndex = activa ? 0 : -1;
   }
   for (const panel of document.querySelectorAll(".tab-panel")) panel.hidden = panel.dataset.panel !== nombre;
+  // En el celular el botón del menú dice en qué parte están.
+  const actual = document.querySelector("#tab-" + nombre + " .tab-nombre");
+  if (actual) document.getElementById("menu-actual").textContent = actual.textContent;
   // El plano mide su espacio para acomodar el escenario y la entrada: escondido no puede, así que se redibuja al mostrarlo.
   if (nombre === "mesas" && anterior !== "mesas") dibujarPlano();
 }
 
-// En el celular las pestañas se corren de lado: la activa se trae al centro de la barra.
-function centrarPestana(boton) {
-  const barra = document.querySelector(".tabs");
-  if (!boton || barra.scrollWidth <= barra.clientWidth) return;
-  barra.scrollLeft = Math.max(0, boton.offsetLeft - (barra.clientWidth - boton.offsetWidth) / 2);
+// El menú: abierto o cerrado. En computadora se recuerda lo que eligió la persona; en pantallas chicas empieza cerrado.
+function menuAbiertoEnComputadora() {
+  try {
+    return localStorage.getItem(CLAVE_MENU) !== "cerrado";
+  } catch {
+    return true;
+  }
+}
+function ponerMenu(abierto) {
+  document.body.classList.toggle("menu-abierto", abierto);
+  const boton = document.getElementById("menu-toggle");
+  boton.setAttribute("aria-expanded", String(abierto));
+  boton.setAttribute("aria-label", abierto ? "Cerrar el menú" : "Abrir el menú");
+  // El fondo oscuro detrás del menú solo existe en pantallas chicas.
+  document.getElementById("menu-fondo").hidden = !abierto || PESTANAS_A_UN_LADO.matches;
+}
+function cambiarMenu(abierto) {
+  ponerMenu(abierto);
+  if (PESTANAS_A_UN_LADO.matches) {
+    try {
+      localStorage.setItem(CLAVE_MENU, abierto ? "abierto" : "cerrado");
+    } catch {}
+    // El plano mide su espacio: con el menú abierto o cerrado cambia el ancho.
+    if (pestanaActiva === "mesas") requestAnimationFrame(() => dibujarPlano());
+  }
+  if (abierto && !PESTANAS_A_UN_LADO.matches) {
+    const activa = document.querySelector(".tabs [aria-selected=true]");
+    if (activa) activa.focus();
+  }
 }
 
 // Se llama después de cada carga de datos (y si la carga falla): muestra u oculta las pestañas y los conteos.
@@ -71,27 +101,29 @@ function actualizarPestanas() {
   document.getElementById("mesas-cols").classList.toggle("con-plano", planoDisponible());
   mostrarPestana(pestanaDisponible(pestanaPedida) ? pestanaPedida : "inicio");
   if (pestanaActiva === "mesas") dibujarPlano();
-  centrarPestana(document.querySelector(".tabs [aria-selected=true]"));
 }
 
-function elegirPestana(nombre) {
+function elegirPestana(nombre, cerrarMenu = true) {
   pestanaPedida = nombre;
   try {
     sessionStorage.setItem(CLAVE_PESTANA, nombre);
   } catch {}
   mostrarPestana(nombre);
-  centrarPestana(document.getElementById("tab-" + nombre));
-  // Si la página estaba bajada, la pestaña nueva empieza arriba: al borde de la pantalla, o debajo de la barra de pestañas en pantallas chicas.
+  // En pantallas chicas el menú tapa la página: se cierra al elegir.
+  if (cerrarMenu && !PESTANAS_A_UN_LADO.matches && document.body.classList.contains("menu-abierto")) {
+    ponerMenu(false);
+    document.getElementById("menu-toggle").focus();
+  }
+  // Si la página estaba bajada, la pestaña nueva empieza arriba.
   const arriba = document.getElementById("panel-" + nombre).getBoundingClientRect().top;
-  const barra = PESTANAS_A_UN_LADO.matches ? 0 : document.querySelector(".tabs").offsetHeight;
-  if (arriba < barra) window.scrollTo(0, Math.max(0, window.scrollY + arriba - barra - 8));
+  if (arriba < 0) window.scrollTo(0, Math.max(0, window.scrollY + arriba - 8));
 }
 
 for (const boton of document.querySelectorAll(".tabs [role=tab]")) {
   boton.addEventListener("click", () => elegirPestana(boton.dataset.tab));
 }
 
-// Teclado: flechas (de lado o arriba y abajo) y Inicio/Fin pasan de una pestaña a otra.
+// Teclado: flechas (de lado o arriba y abajo) y Inicio/Fin pasan de una pestaña a otra (sin cerrar el menú; Enter o Espacio eligen y lo cierran en pantallas chicas).
 document.querySelector(".tabs").addEventListener("keydown", (e) => {
   const visibles = [...document.querySelectorAll(".tabs [role=tab]")].filter((b) => !b.hidden);
   const i = visibles.indexOf(document.activeElement);
@@ -102,8 +134,26 @@ document.querySelector(".tabs").addEventListener("keydown", (e) => {
   if (destino === undefined) return;
   e.preventDefault();
   visibles[destino].focus();
-  elegirPestana(visibles[destino].dataset.tab);
+  elegirPestana(visibles[destino].dataset.tab, false);
 });
 
-// Arranque: se muestra ya la pestaña recordada, para que no salte a otra cuando lleguen los datos.
+document.getElementById("menu-toggle").addEventListener("click", () => {
+  cambiarMenu(!document.body.classList.contains("menu-abierto"));
+});
+document.getElementById("menu-close").addEventListener("click", () => {
+  cambiarMenu(false);
+  document.getElementById("menu-toggle").focus();
+});
+document.getElementById("menu-fondo").addEventListener("click", () => cambiarMenu(false));
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape" || PESTANAS_A_UN_LADO.matches || !document.body.classList.contains("menu-abierto")) return;
+  ponerMenu(false);
+  document.getElementById("menu-toggle").focus();
+});
+// Al pasar de computadora a pantalla chica (o al revés), el menú vuelve a como empieza en cada una.
+PESTANAS_A_UN_LADO.addEventListener("change", () => ponerMenu(PESTANAS_A_UN_LADO.matches && menuAbiertoEnComputadora()));
+
+// Arranque: el menú como corresponde (sin animación al cargar) y la pestaña recordada, para que no salte a otra cuando lleguen los datos.
+ponerMenu(PESTANAS_A_UN_LADO.matches && menuAbiertoEnComputadora());
 mostrarPestana(pestanaActiva);
+requestAnimationFrame(() => document.body.classList.add("menu-listo"));

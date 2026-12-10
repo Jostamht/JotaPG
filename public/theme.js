@@ -41,13 +41,13 @@
     var encabezado = document.querySelector(".header");
     if (!encabezado) return;
 
-    // El botón va junto a lo que ya hay a la derecha (Entrar / Salir).
+    // El botón va junto a lo que ya hay a la derecha (Entrar / Salir). El logo (o, en el panel, el menú con el logo) se queda a la izquierda.
     var acciones = document.createElement("div");
     acciones.className = "header-actions";
     Array.prototype.slice
       .call(encabezado.children)
       .filter(function (el) {
-        return !el.classList.contains("logo");
+        return !el.classList.contains("logo") && !el.classList.contains("header-izq");
       })
       .forEach(function (el) {
         acciones.appendChild(el);

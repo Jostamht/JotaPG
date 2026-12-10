@@ -95,6 +95,7 @@ for (const b of document.querySelectorAll(".qr-estilos .chip")) {
     } catch {}
     for (const otro of document.querySelectorAll(".qr-estilos .chip")) otro.setAttribute("aria-checked", String(otro === b));
     document.getElementById("qr-preview").replaceChildren(qrTarjeta());
+    dibujarQrsInicio(); // la tarjeta de Inicio usa el mismo estilo
   });
 }
 

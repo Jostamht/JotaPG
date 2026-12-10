@@ -82,6 +82,7 @@
   --qr-blanco-papel: #ffffff; --qr-blanco-tinta: #171514; --qr-blanco-detalle: #6a5793;
   --qr-marfil-papel: #f2eee9; --qr-marfil-tinta: #2b2622; --qr-marfil-detalle: #a07d3b;
   --qr-noche-papel: #2d2443; --qr-noche-tinta: #f5f2fa; --qr-noche-detalle: #d9c58f;
+  --nota-urgente: #fde9a6; --nota-sugerencia: #e8e0f6; --nota-cinta: rgba(255, 255, 255, 0.6); --nota-sombra: 0 1px 1px rgba(60, 45, 20, 0.08), 0 10px 18px -8px rgba(60, 45, 20, 0.28); /* notitas de Pendientes */
   --qr-punto: #000000; /* los puntos del QR, siempre negro sobre blanco para que lo lea cualquier celular */
   color-scheme: light;
 }
@@ -113,6 +114,7 @@
   --ambar-borde: #6b4d1c;
   --ambar-grafica: #f0b44a;
   --ambar-hecho: #4a3714; --ambar-hecho-borde: #8a6528; --ambar-hecho-hover: #5a431a;
+  --nota-urgente: #4a3c16; --nota-sugerencia: #2f2842; --nota-cinta: rgba(255, 255, 255, 0.14); --nota-sombra: 0 10px 18px -8px rgba(0, 0, 0, 0.6);
   --mesa-0: #8aa6dc; --mesa-1: #e3a77a; --mesa-2: #8fc29d; --mesa-3: #dc9bb8; --mesa-4: #b09ce0;
   --mesa-5: #d9bd6e; --mesa-6: #82c1cc; --mesa-7: #e08e8e; --mesa-8: #c09a7c; --mesa-9: #a3adbb;
   --plano-fondo: #17161b; --plano-borde: #b3a1d6; --plano-cielo: #2c263b; --plano-oscuro: #5d4c85; --plano-sobre-oscuro: #ffffff;
@@ -504,7 +506,7 @@ body.dashboard { background: var(--fondo-panel); }
 .pc.dashboard .header, .pc.dashboard main { max-width: none; padding-left: 32px; padding-right: 32px; }
 @media (max-width: 600px) { .pc.dashboard .header, .pc.dashboard main { padding-left: 16px; padding-right: 16px; } }
 .pc.dashboard .header { padding-top: 20px; }
-.dashboard .panel, .dashboard .caja, .stat-card, .sidebar {
+.dashboard .panel, .dashboard .caja, .stat-card {
   background: var(--blanco); border: 1px solid var(--linea); border-radius: 16px; box-shadow: var(--sombra-tarjeta);
 }
 .dashboard .caja { padding: 20px 24px; margin-bottom: 24px; }
@@ -513,49 +515,77 @@ body.dashboard { background: var(--fondo-panel); }
 @media (max-width: 600px) { .dashboard .caja { padding: 16px; } }
 @media (min-width: 601px) and (max-width: 1279.98px) { .dashboard .caja { padding: 20px; } }
 
-/* Columna de pestañas y contenido. En pantallas chicas .stage no arma caja: así la barra de pestañas puede ir entre las tarjetas y el contenido. */
-.shell { display: flex; flex-direction: column; }
-.stage { display: contents; }
-.stage > .top-row { order: 0; }
-.stage > .stats { order: 1; }
-.sidebar { order: 2; }
-.stage > .tab-panel { order: 3; }
+/* ---------- Menú de la izquierda con las pestañas ----------
+   Se abre y se cierra con el botón de las tres rayitas (arriba a la izquierda). En computadora (1280 px o más, igual que
+   PESTANAS_A_UN_LADO en dashboard-pestanas.js) queda al costado y empuja la página; en pantallas chicas se abre encima, con un fondo
+   oscuro detrás. Cerrado, solo queda el botón. La clase menu-listo (después de cargar) activa la animación, así no se ve al abrir la página. */
+.dashboard { --menu-ancho: 248px; }
+.shell, .stage { display: block; min-width: 0; }
+.header-izq { display: flex; align-items: center; gap: 14px; min-width: 0; }
+button.menu-toggle {
+  display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px 0 10px;
+  border: 1px solid var(--campo); border-radius: 999px; background: var(--blanco); color: var(--negro);
+  font-size: 0.95rem; font-weight: 600; white-space: nowrap;
+}
+button.menu-toggle:hover { background: var(--violeta-claro); border-color: var(--violeta); color: var(--negro); }
+.menu-rayas { flex: none; width: 20px; height: 20px; display: block; }
 .sidebar {
-  position: sticky; top: 0; z-index: 10; margin: 0 -16px 20px; padding: 0 8px;
-  border-width: 0 0 1px; border-radius: 0;
+  position: fixed; top: 0; bottom: 0; left: 0; z-index: 40;
+  width: min(var(--menu-ancho), 84vw); padding: 20px 14px; overflow-y: auto;
+  display: flex; flex-direction: column; gap: 14px;
+  background: var(--blanco); border-right: 1px solid var(--linea);
+  transform: translateX(-100%); visibility: hidden;
 }
-.tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; margin: 0; }
-.tabs::-webkit-scrollbar { display: none; }
+.menu-abierto .sidebar { transform: none; visibility: visible; }
+.menu-listo .sidebar { transition: transform 0.25s ease, visibility 0s linear 0.25s; }
+.menu-listo.menu-abierto .sidebar { transition: transform 0.25s ease, visibility 0s; }
+.menu-cabeza { display: flex; align-items: center; justify-content: space-between; min-height: 40px; padding: 0 4px 0 12px; }
+.menu-titulo { color: var(--gris); font-size: 0.78rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
+button.menu-cerrar {
+  display: grid; place-items: center; width: 36px; height: 36px; padding: 0;
+  border: 0; border-radius: 10px; background: none; color: var(--gris);
+}
+button.menu-cerrar:hover { background: var(--violeta-claro); color: var(--negro); }
+.menu-cerrar svg { width: 20px; height: 20px; display: block; }
+.menu-fondo { position: fixed; inset: 0; z-index: 35; background: rgba(15, 10, 30, 0.45); }
+.menu-fondo[hidden] { display: none; }
+.tabs { display: flex; flex-direction: column; gap: 4px; margin: 0; }
 .tab {
-  flex: none; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap;
-  padding: 14px 16px 11px; border-radius: 0; border-bottom: 3px solid transparent;
-  background: none; color: var(--gris); font-size: 1.05rem;
+  width: 100%; display: flex; align-items: center; gap: 12px; white-space: nowrap;
+  padding: 11px 12px; border: 0; border-radius: 10px;
+  background: none; color: var(--negro); font-size: 1rem; font-weight: 600; text-align: left;
 }
-.tab:hover { background: var(--violeta-claro); color: var(--negro); }
-.tab[aria-selected="true"] { color: var(--violeta); border-bottom-color: var(--violeta); }
-.tab:focus-visible { outline-offset: -3px; }
+.tab:hover { background: var(--suave); color: var(--negro); }
+.tab[aria-selected="true"] { background: var(--violeta-claro); color: var(--violeta); }
+.tab:focus-visible { outline-offset: 0; }
+.tab-icono { flex: none; width: 20px; height: 20px; color: var(--gris); }
+.tab[aria-selected="true"] .tab-icono { color: var(--violeta); }
+.tab-nombre { flex: 1; min-width: 0; }
 .tab-count { padding: 0 8px; border-radius: 999px; background: var(--suave); color: var(--gris); font-size: 0.8rem; font-weight: 600; line-height: 1.5; }
-.tab[aria-selected="true"] .tab-count { background: var(--violeta-claro); color: var(--violeta); }
+.tab[aria-selected="true"] .tab-count { background: var(--violeta); color: var(--blanco); }
+@media (max-width: 1279.98px) {
+  .menu-abierto .sidebar { box-shadow: 0 0 40px rgba(15, 10, 30, 0.25); }
+}
 @media (min-width: 1280px) {
-  .shell { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 28px; align-items: start; }
-  /* Cada una en su columna (el "order" de las pantallas chicas también movería las columnas). */
-  .sidebar { grid-column: 1; grid-row: 1; }
-  .stage { grid-column: 2; grid-row: 1; display: block; min-width: 0; }
-  .sidebar { position: sticky; top: 20px; margin: 20px 0 0; padding: 10px; border-width: 1px; border-radius: 16px; }
-  .sidebar .tabs { flex-direction: column; overflow: visible; }
-  .sidebar .tab {
-    width: 100%; justify-content: space-between; padding: 12px 14px; border: 0; border-radius: 10px;
-    color: var(--negro); font-weight: 600;
-  }
-  .sidebar .tab[aria-selected="true"] { background: var(--violeta); color: var(--blanco); }
-  .sidebar .tab[aria-selected="true"] .tab-count { background: var(--blanco); color: var(--violeta); }
-  .sidebar .tab:focus-visible { outline-offset: 2px; }
+  /* Abierto, el menú empuja la página; cerrado, la página usa todo el ancho. En computadora el botón no dice la pestaña: ya se ve en el menú. */
+  body.dashboard.menu-abierto { padding-left: var(--menu-ancho); }
+  body.dashboard.menu-listo { transition: padding-left 0.25s ease; }
+  .menu-actual { display: none; }
+  button.menu-toggle { width: 40px; padding: 0; justify-content: center; }
+}
+@media (max-width: 420px) {
+  .header-izq { gap: 10px; }
+  .pc.dashboard .header .logo { font-size: 1.25rem; }
+}
+@media print {
+  .sidebar, .menu-fondo, .menu-toggle { display: none !important; }
+  body.dashboard.menu-abierto { padding-left: 0; }
 }
 
-/* Laptops (1280 a 1439 px): columna un poco más angosta y el nombre del invitado puede bajar a dos líneas, así la lista no necesita correrse de lado. */
+/* Laptops (1280 a 1439 px): menú un poco más angosto y el nombre del invitado puede bajar a dos líneas, así la lista no necesita correrse de lado. */
 @media (min-width: 1280px) and (max-width: 1439.98px) {
+  .dashboard { --menu-ancho: 220px; }
   .pc.dashboard .header, .pc.dashboard main { padding-left: 24px; padding-right: 24px; }
-  .shell { grid-template-columns: 196px minmax(0, 1fr); gap: 24px; }
   .pc.dashboard .guests td:first-child { min-width: 13ch; }
   .dashboard .caja { padding: 20px; }
 }
@@ -628,41 +658,89 @@ body.dashboard { background: var(--fondo-panel); }
   .stat-cifras i { margin-right: 4px; }
 }
 
-/* ---------- Pestaña Inicio: cuenta regresiva, pendientes, QR para imprimir y el resumen ----------
-   Pendientes y QR lado a lado en pantallas anchas (si hay QR), uno debajo del otro en el celular. */
+/* ---------- Pestaña Inicio: cuenta regresiva, pendientes, QR para imprimir, el resumen y las ideas ----------
+   Pendientes y QR lado a lado en pantallas anchas (si hay QR), uno debajo del otro en el celular.
+   Los pendientes son notitas de papel casi cuadradas (amarilla = por hacer, lila = sugerencia), en rejilla; en el celular, una debajo de otra.
+   Los QR son tarjetas casi cuadradas, una al lado de la otra, cada una con el aspecto de lo que se imprime. */
 .dashboard #panel-inicio .countdown { max-width: none; margin: 0 0 24px; }
-.inicio-cols { display: grid; gap: 0 24px; }
-@media (min-width: 1100px) { .inicio-cols.con-qr { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; } }
+.inicio-cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 24px; }
+@media (min-width: 1100px) { .inicio-cols.con-qr { grid-template-columns: minmax(0, 1fr) auto; align-items: start; } }
 .dashboard .inicio-cols .caja > h2:first-child { margin: 0 0 14px; font-size: 1.2rem; }
-.pendientes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.pendientes { list-style: none; margin: 0; padding: 6px 2px 4px; display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 22px 18px; }
 .pendiente {
-  display: flex; align-items: center; gap: 14px; padding: 14px 16px;
-  border: 1px solid var(--linea); border-radius: 12px; background: var(--violeta-fondo);
+  position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 8px;
+  aspect-ratio: 1; padding: 22px 16px 14px; border-radius: 2px 2px 18px 2px;
+  background: var(--nota-sugerencia); color: var(--negro); box-shadow: var(--nota-sombra);
+  transform: rotate(-1.2deg); transition: transform 0.15s ease;
 }
-.pendiente.urgente { background: var(--ambar-fondo); border-color: var(--ambar-borde); }
-.pendiente-marca { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--violeta); }
-.pendiente.urgente .pendiente-marca { background: var(--ambar-grafica); }
-.pendiente-texto { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.pendiente-texto strong { font-weight: 600; line-height: 1.3; }
+.pendiente:nth-child(2n) { transform: rotate(1deg); }
+.pendiente:nth-child(3n) { transform: rotate(-0.4deg); }
+.pendiente:hover { transform: rotate(0) translateY(-2px); }
+.pendiente::before { /* la cinta que la pega */
+  content: ""; position: absolute; top: -9px; left: 50%; width: 64px; height: 20px; margin-left: -32px;
+  background: var(--nota-cinta); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08); transform: rotate(-3deg);
+}
+.pendiente.urgente { background: var(--nota-urgente); }
+.pendiente-marca { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--violeta); }
+.pendiente.urgente .pendiente-marca { color: var(--ambar); }
+.pendiente-texto { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.pendiente-texto strong { font-size: 1.05rem; font-weight: 600; line-height: 1.3; }
 .pendiente-texto span { color: var(--gris); font-size: 0.88rem; line-height: 1.4; }
-.pendiente .btn-small { flex: none; }
+.pendiente .btn-small { flex: none; margin-top: auto; }
 .inicio-listo { margin: 0; padding: 14px 16px; border-radius: 12px; background: var(--verde-fondo); color: var(--verde); font-weight: 600; }
-.inicio-qrs { display: flex; flex-direction: column; gap: 12px; }
+.inicio-qrs { display: flex; flex-wrap: wrap; gap: 20px; }
 .inicio-qr {
-  display: flex; align-items: center; gap: 18px; padding: 14px;
-  border: 2px dashed var(--violeta); border-radius: 14px; background: var(--violeta-fondo);
+  position: relative; width: 212px; min-height: 290px; padding: 22px 16px 18px;
+  display: flex; flex-direction: column; align-items: center; text-align: center;
 }
-.inicio-qr-img { flex: none; width: 112px; height: 112px; padding: 6px; background: var(--qr-blanco-papel); border-radius: 8px; }
-.inicio-qr-texto { min-width: 0; }
-.inicio-qr-nombre { margin: 0; color: var(--violeta); font-size: 0.78rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
-.inicio-qr h3 { margin: 4px 0 4px; font-size: 1.05rem; line-height: 1.3; }
-.inicio-qr .muted { margin: 0 0 10px; font-size: 0.88rem; }
+.inicio-qr p, .inicio-qr h3 { margin: 0; }
+.inicio-qr-nombre { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; }
+.inicio-qr-pareja { margin-top: 6px !important; max-width: 100%; font: 500 1.55rem/1.05 "Playfair Display", Georgia, serif; letter-spacing: -0.03em; overflow-wrap: anywhere; }
+.inicio-qr-pareja em { font-size: 0.7em; font-weight: 400; }
+.inicio-qr-marco { margin: 14px 0 10px; padding: 6px; background: var(--qr-blanco-papel); line-height: 0; }
+.inicio-qr-img { display: block; width: 104px; height: 104px; }
+.inicio-qr-donde { font-size: 0.82rem; }
+.inicio-qr .inicio-qr-boton { margin-top: auto; }
+.inicio-qr-donde + .inicio-qr-boton { margin-top: 14px; }
+/* El del libro: la tapa negra de la invitación «Carta», con su filete dorado, el adorno de ajedrez y el botón crema. */
+.inicio-qr.libro { font-family: var(--libro-sans); background: var(--libro-tinta); color: var(--libro-claro); border-radius: 3px; box-shadow: var(--libro-sombra), 0 0 0 1px var(--linea); }
+.inicio-qr.libro::after { content: ""; position: absolute; inset: 8px; border: 1px solid var(--libro-oro); opacity: 0.55; pointer-events: none; }
+.inicio-qr.libro .inicio-qr-nombre { color: var(--libro-oro); }
+.inicio-qr.libro .inicio-qr-pareja { font-family: var(--libro-serif); color: var(--libro-claro); }
+.inicio-qr-adorno { margin-top: 8px !important; font: 400 15px/1 var(--libro-ajedrez); letter-spacing: 0.3em; text-indent: 0.3em; color: var(--libro-oro); font-variant-emoji: text; }
+.inicio-qr.libro .inicio-qr-marco { margin-top: 12px; box-shadow: 0 0 0 4px var(--libro-tinta), 0 0 0 5px var(--libro-oro); }
+.inicio-qr.libro .inicio-qr-donde { color: #cfc6ba; font-style: italic; font-family: var(--libro-serif); font-size: 0.95rem; }
+.inicio-qr.libro .inicio-qr-boton { position: relative; z-index: 1; border-radius: 0; background: var(--libro-claro); color: var(--libro-tinta); font-family: var(--libro-sans); font-weight: 700; }
+.inicio-qr.libro .inicio-qr-boton:hover { background: #ffffff; }
+/* El de «Busca tu mesa»: su tarjeta impresa, con los colores del estilo elegido en Mesas. */
+.inicio-qr.mesa {
+  --papel: var(--qr-blanco-papel); --tinta: var(--qr-blanco-tinta); --detalle: var(--qr-blanco-detalle);
+  background: var(--papel); color: var(--tinta); border: 1px solid var(--linea); border-radius: 18px; box-shadow: var(--sombra-tarjeta);
+}
+.inicio-qr.mesa.qr-marfil { --papel: var(--qr-marfil-papel); --tinta: var(--qr-marfil-tinta); --detalle: var(--qr-marfil-detalle); border-color: transparent; }
+.inicio-qr.mesa.qr-noche { --papel: var(--qr-noche-papel); --tinta: var(--qr-noche-tinta); --detalle: var(--qr-noche-detalle); border-color: transparent; }
+.inicio-qr.mesa::after { content: ""; position: absolute; inset: 8px; border: 1px dashed var(--detalle); border-radius: 12px; opacity: 0.5; pointer-events: none; }
+.inicio-qr.mesa .inicio-qr-nombre { color: var(--detalle); }
+.inicio-qr.mesa .inicio-qr-pareja { font-style: italic; font-weight: 400; }
+.inicio-qr.mesa .inicio-qr-pareja em { font-size: 1em; }
+.inicio-qr.mesa .inicio-qr-marco { border-radius: 10px; }
+.inicio-qr.mesa .inicio-qr-donde { opacity: 0.8; }
+.inicio-qr.mesa .inicio-qr-boton { position: relative; z-index: 1; border-radius: 999px; background: var(--detalle); color: var(--papel); }
+.inicio-qr.mesa .inicio-qr-boton:hover { filter: brightness(1.1); }
+/* Ideas para la boda (debajo del resumen): en pantallas anchas, una al lado de la otra. */
+@media (min-width: 900px) {
+  #panel-inicio .ideas-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px 28px; }
+  #panel-inicio .ideas-list li + li { border-top: 0; padding-top: 0; }
+  #panel-inicio .ideas-list li { padding-left: 14px; border-left: 3px solid var(--violeta-claro); }
+  #panel-inicio .ideas-list .idea-pista { grid-column: 1 / -1; border-left: 0; padding-left: 0; }
+}
 @media (max-width: 600px) {
-  .pendiente { flex-wrap: wrap; gap: 8px 14px; padding: 12px 14px; }
-  .pendiente-texto { flex-basis: calc(100% - 24px); }
-  .pendiente .btn-small { margin-left: 24px; }
-  .inicio-qr { gap: 14px; padding: 12px; }
-  .inicio-qr-img { width: 92px; height: 92px; }
+  .pendientes { grid-template-columns: minmax(0, 1fr); gap: 18px; padding-top: 10px; }
+  .pendiente { aspect-ratio: auto; padding: 20px 16px 14px; }
+  .pendiente .btn-small { margin-top: 4px; }
+  .inicio-qrs { flex-wrap: nowrap; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 0 -16px; padding: 2px 16px 6px; gap: 14px; }
+  .inicio-qrs::-webkit-scrollbar { display: none; }
+  .inicio-qr { flex: none; width: min(220px, 72vw); scroll-snap-align: center; }
 }
 /* Al llegar desde un atajo de Inicio, el bloque se marca un momento. */
 @keyframes resaltar { from { box-shadow: 0 0 0 4px var(--violeta); } to { box-shadow: 0 0 0 4px transparent; } }

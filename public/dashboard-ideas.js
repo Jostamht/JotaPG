@@ -1,4 +1,4 @@
-// Panel: «Ideas para tu boda», debajo de WhatsApp. Sugiere ideas según la mezcla de invitados
+// Panel: «Ideas para tu boda», en la pestaña Inicio debajo del resumen. Sugiere ideas según la mezcla de invitados
 // (solteros, parejas, familias, niños, bebés y cuántas personas son). Usa los datos que ya trae cargar().
 // Cada grupo tiene varias ideas; el botón «Otras ideas» muestra la siguiente de cada grupo.
 

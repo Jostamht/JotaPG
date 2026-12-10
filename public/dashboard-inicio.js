@@ -13,8 +13,7 @@ function irAlBloque(id) {
   if (!panel) return;
   elegirPestana(panel.dataset.panel);
   requestAnimationFrame(() => {
-    const barra = PESTANAS_A_UN_LADO.matches ? 0 : document.querySelector(".tabs").offsetHeight;
-    window.scrollTo(0, Math.max(0, window.scrollY + bloque.getBoundingClientRect().top - barra - 12));
+    window.scrollTo(0, Math.max(0, window.scrollY + bloque.getBoundingClientRect().top - 12));
     bloque.classList.remove("resaltado");
     void bloque.offsetWidth; // vuelve a empezar la animación si se toca dos veces
     bloque.classList.add("resaltado");
@@ -103,9 +102,10 @@ function dibujarPendientes() {
     ...pendientesInicio.map((p) => {
       const li = document.createElement("li");
       li.className = "pendiente " + p.tono;
+      // Cada pendiente es una notita de papel: amarilla si es urgente, lila si es una sugerencia.
       const marca = document.createElement("span");
       marca.className = "pendiente-marca";
-      marca.setAttribute("aria-hidden", "true");
+      marca.textContent = p.tono === "urgente" ? "Por hacer" : "Sugerencia";
       const texto = document.createElement("div");
       texto.className = "pendiente-texto";
       const t = document.createElement("strong");
@@ -123,28 +123,41 @@ function dibujarPendientes() {
   contador.hidden = pendientesInicio.length === 0;
 }
 
-// Un QR para imprimir: el dibujo, para qué es, dónde va y el botón que lleva a su bloque (ahí se imprime o se descarga).
-function tarjetaQrInicio({ enlace, nombre, titulo, detalle, boton: textoBoton, bloque, clase }) {
+// Un QR para imprimir, como una tarjeta casi cuadrada que se parece a lo que se imprime:
+// el del libro, a la tapa negra de la invitación «Carta» (nombres en Playfair con la «y» en cursiva, adorno de ajedrez dorado);
+// el de «Busca tu mesa», a su tarjeta impresa, con el estilo elegido en Mesas (Blanco, Marfil o Noche).
+// El botón lleva a su bloque (ahí se imprime o se descarga).
+function tarjetaQrInicio({ enlace, nombre, antes, donde, detalle, boton: textoBoton, bloque, clase }) {
   const art = document.createElement("article");
   art.className = "inicio-qr " + clase;
+  art.title = detalle;
+  const n = document.createElement("p");
+  n.className = "inicio-qr-nombre";
+  n.textContent = antes;
+  const h = document.createElement("h3");
+  h.className = "inicio-qr-pareja";
+  ponerNombresLibro(h, nombresPareja);
+  const marco = document.createElement("div");
+  marco.className = "inicio-qr-marco";
   const img = document.createElement("img");
   img.className = "inicio-qr-img";
   img.alt = "Código QR: " + nombre;
-  img.width = 112;
-  img.height = 112;
-  img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgLibroQr(enlace, 2));
-  const texto = document.createElement("div");
-  texto.className = "inicio-qr-texto";
-  const n = document.createElement("p");
-  n.className = "inicio-qr-nombre";
-  n.textContent = nombre;
-  const h = document.createElement("h3");
-  h.textContent = titulo;
+  img.width = 104;
+  img.height = 104;
+  img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgLibroQr(enlace, 1));
+  marco.append(img);
   const d = document.createElement("p");
-  d.className = "muted";
-  d.textContent = detalle;
-  texto.append(n, h, d, boton(textoBoton, "btn-small", () => irAlBloque(bloque), textoBoton + ": " + nombre));
-  art.append(img, texto);
+  d.className = "inicio-qr-donde";
+  d.textContent = donde;
+  art.append(n, h);
+  if (clase === "libro") {
+    const adorno = document.createElement("p");
+    adorno.className = "inicio-qr-adorno";
+    adorno.setAttribute("aria-hidden", "true");
+    adorno.textContent = "♙\u00a0♗\u00a0♙";
+    art.append(adorno);
+  }
+  art.append(marco, d, boton(textoBoton, "btn-small inicio-qr-boton", () => irAlBloque(bloque), textoBoton + ": " + nombre));
   return art;
 }
 
@@ -154,7 +167,8 @@ function dibujarQrsInicio() {
     tarjetas.push(tarjetaQrInicio({
       enlace: enlaceDelLibro(),
       nombre: "Libro de recuerdos",
-      titulo: "Imprímanlo y pónganlo en cada mesa",
+      antes: "Libro de recuerdos",
+      donde: "Para cada mesa",
       detalle: "Los invitados lo escanean y les dejan un mensaje en su libro.",
       boton: "Ver e imprimir",
       bloque: "book-share",
@@ -165,11 +179,12 @@ function dibujarQrsInicio() {
     tarjetas.push(tarjetaQrInicio({
       enlace: qrEnlace,
       nombre: "Busca tu mesa",
-      titulo: "Imprímanlo para la entrada del salón",
+      antes: "Busca tu mesa",
+      donde: "Para la entrada del salón",
       detalle: "Cada invitado escribe su nombre y ve su mesa en el plano.",
       boton: "Ver e imprimir",
       bloque: "qr-box",
-      clase: "mesa",
+      clase: "mesa qr-" + qrEstilo(),
     }));
   }
   const caja = document.getElementById("inicio-qr");

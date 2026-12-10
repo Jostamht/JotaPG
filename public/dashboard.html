@@ -13,7 +13,14 @@
 </head>
 <body class="pc dashboard">
   <header class="header bar">
-    <a class="logo" href="/"><span class="dot">.</span>JotaPG</a>
+    <!-- Botón del menú (las tres rayitas): abre y cierra el menú de la izquierda. En el celular dice en qué parte del panel están. -->
+    <div class="header-izq">
+      <button id="menu-toggle" class="menu-toggle" type="button" aria-controls="menu" aria-expanded="false" aria-label="Abrir el menú">
+        <svg class="menu-rayas" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <span id="menu-actual" class="menu-actual">Inicio</span>
+      </button>
+      <a class="logo" href="/"><span class="dot">.</span>JotaPG</a>
+    </div>
     <button id="logout" class="link-button" type="button">Salir</button>
   </header>
 
@@ -22,17 +29,23 @@
     <p id="admin-banner" class="banner" hidden></p>
 
     <div class="shell">
-    <!-- Pestañas: en computadora una columna a la izquierda que se queda a la vista; en el celular una barra arriba (se queda arriba al bajar).
-         Inicio va primero y está siempre; Familias y Mesas aparecen solo cuando su migración ya se corrió. -->
-    <nav class="sidebar" aria-label="Menú del panel">
-      <div class="tabs" role="tablist" aria-label="Partes del panel">
-        <button id="tab-inicio" class="tab" type="button" role="tab" data-tab="inicio" aria-controls="panel-inicio" aria-selected="true">Inicio <span id="tab-count-inicio" class="tab-count" hidden></span></button>
-        <button id="tab-invitados" class="tab" type="button" role="tab" data-tab="invitados" aria-controls="panel-invitados" aria-selected="false" tabindex="-1">Invitados <span id="tab-count-invitados" class="tab-count" hidden></span></button>
-        <button id="tab-familias" class="tab" type="button" role="tab" data-tab="familias" aria-controls="panel-familias" aria-selected="false" tabindex="-1" hidden>Familias <span id="tab-count-familias" class="tab-count" hidden></span></button>
-        <button id="tab-mesas" class="tab" type="button" role="tab" data-tab="mesas" aria-controls="panel-mesas" aria-selected="false" tabindex="-1" hidden>Mesas <span id="tab-count-mesas" class="tab-count" hidden></span></button>
-        <button id="tab-recuerdos" class="tab" type="button" role="tab" data-tab="recuerdos" aria-controls="panel-recuerdos" aria-selected="false" tabindex="-1" hidden>Recuerdos <span id="tab-count-recuerdos" class="tab-count" hidden></span></button>
+    <!-- Menú de la izquierda con las pestañas. En computadora (1280 px o más) queda abierto al costado y se puede cerrar con el botón
+         de las tres rayitas (se recuerda en este navegador); en pantallas chicas se abre encima de la página y se cierra al elegir.
+         Inicio va primero y está siempre; Familias, Mesas y Recuerdos aparecen solo cuando lo que muestran está listo. -->
+    <nav id="menu" class="sidebar" aria-label="Menú del panel">
+      <div class="menu-cabeza">
+        <span class="menu-titulo">Menú</span>
+        <button id="menu-close" class="menu-cerrar" type="button" aria-label="Cerrar el menú"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg></button>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Partes del panel" aria-orientation="vertical">
+        <button id="tab-inicio" class="tab" type="button" role="tab" data-tab="inicio" aria-controls="panel-inicio" aria-selected="true"><svg class="tab-icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg><span class="tab-nombre">Inicio</span> <span id="tab-count-inicio" class="tab-count" hidden></span></button>
+        <button id="tab-invitados" class="tab" type="button" role="tab" data-tab="invitados" aria-controls="panel-invitados" aria-selected="false" tabindex="-1"><svg class="tab-icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9" r="2.4"/><path d="M16.5 14.2c2.6.2 4.5 2.2 4.5 5.3"/></svg><span class="tab-nombre">Invitados</span> <span id="tab-count-invitados" class="tab-count" hidden></span></button>
+        <button id="tab-familias" class="tab" type="button" role="tab" data-tab="familias" aria-controls="panel-familias" aria-selected="false" tabindex="-1" hidden><svg class="tab-icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.6 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/></svg><span class="tab-nombre">Familias</span> <span id="tab-count-familias" class="tab-count" hidden></span></button>
+        <button id="tab-mesas" class="tab" type="button" role="tab" data-tab="mesas" aria-controls="panel-mesas" aria-selected="false" tabindex="-1" hidden><svg class="tab-icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="3.8" r="1.3"/><circle cx="12" cy="20.2" r="1.3"/><circle cx="3.8" cy="12" r="1.3"/><circle cx="20.2" cy="12" r="1.3"/></svg><span class="tab-nombre">Mesas</span> <span id="tab-count-mesas" class="tab-count" hidden></span></button>
+        <button id="tab-recuerdos" class="tab" type="button" role="tab" data-tab="recuerdos" aria-controls="panel-recuerdos" aria-selected="false" tabindex="-1" hidden><svg class="tab-icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5h11.5a2 2 0 0 1 2 2V20H7a2 2 0 0 1-2-2z"/><path d="M5 18a2 2 0 0 1 2-2h11.5"/><path d="M9 8.5h6"/></svg><span class="tab-nombre">Recuerdos</span> <span id="tab-count-recuerdos" class="tab-count" hidden></span></button>
       </div>
     </nav>
+    <div id="menu-fondo" class="menu-fondo" hidden></div>
 
     <div class="stage">
     <!-- Arriba, al centro: los nombres. Están fuera de las pestañas, así se ven en todas. -->
@@ -130,6 +143,14 @@
         <p id="hogares-sin" class="stat-nota" hidden></p>
       </article>
     </section>
+    <!-- Ideas para la boda según la mezcla de invitados (solteros, parejas, familias, niños, bebés), debajo del resumen. Las arma dashboard-ideas.js. -->
+    <section id="ideas" class="caja ideas" aria-labelledby="ideas-title">
+      <div class="ideas-cabeza">
+        <h2 id="ideas-title">Ideas para tu boda</h2>
+        <button id="ideas-refresh" class="btn-ghost btn-small" type="button" hidden>↻ Otras ideas</button>
+      </div>
+      <ul id="ideas-list" class="ideas-list"></ul>
+    </section>
     </div>
 
     <div id="panel-invitados" class="tab-panel" role="tabpanel" aria-labelledby="tab-invitados" data-panel="invitados" hidden>
@@ -178,7 +199,7 @@
       </details>
     </section>
 
-    <!-- Columna izquierda en computadora: WhatsApp y, debajo, ideas para la boda según los invitados -->
+    <!-- Columna izquierda en computadora: WhatsApp (las ideas para la boda están en Inicio) -->
     <div class="side-col">
     <!-- Enviar las invitaciones por WhatsApp -->
     <section class="panel" aria-labelledby="wa-title">
@@ -201,14 +222,6 @@
       </details>
     </section>
 
-    <!-- Ideas para la boda según la mezcla de invitados (solteros, parejas, familias, niños, bebés). Las arma dashboard-ideas.js. -->
-    <section id="ideas" class="panel ideas" aria-labelledby="ideas-title">
-      <div class="ideas-cabeza">
-        <h2 id="ideas-title">Ideas para tu boda</h2>
-        <button id="ideas-refresh" class="btn-ghost btn-small" type="button" hidden>↻ Otras ideas</button>
-      </div>
-      <ul id="ideas-list" class="ideas-list"></ul>
-    </section>
     </div>
       </aside>
 
