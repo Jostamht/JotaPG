@@ -126,11 +126,20 @@ function dibujarPendientes() {
 // Un QR para imprimir, como una tarjeta casi cuadrada que se parece a lo que se imprime:
 // el del libro, a la tapa negra de la invitación «Carta» (nombres en Playfair con la «y» en cursiva, adorno de ajedrez dorado);
 // el de «Busca tu mesa», a su tarjeta impresa, con el estilo elegido en Mesas (Blanco, Marfil o Noche).
-// El botón lleva a su bloque (ahí se imprime o se descarga).
+// Encima de cada tarjeta va para qué es (figcaption). El botón lleva a su bloque (ahí se imprime o se descarga).
 function tarjetaQrInicio({ enlace, nombre, antes, donde, detalle, boton: textoBoton, bloque, clase }) {
+  // Arriba, fuera del diseño: para qué es (dónde va y qué hacen los invitados).
+  const figura = document.createElement("figure");
+  figura.className = "inicio-qr-item";
+  const para = document.createElement("figcaption");
+  para.className = "inicio-qr-para";
+  const donde_ = document.createElement("strong");
+  donde_.textContent = donde;
+  const que = document.createElement("span");
+  que.textContent = detalle;
+  para.append(donde_, que);
   const art = document.createElement("article");
   art.className = "inicio-qr " + clase;
-  art.title = detalle;
   const n = document.createElement("p");
   n.className = "inicio-qr-nombre";
   n.textContent = antes;
@@ -146,9 +155,6 @@ function tarjetaQrInicio({ enlace, nombre, antes, donde, detalle, boton: textoBo
   img.height = 104;
   img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgLibroQr(enlace, 1));
   marco.append(img);
-  const d = document.createElement("p");
-  d.className = "inicio-qr-donde";
-  d.textContent = donde;
   art.append(n, h);
   if (clase === "libro") {
     const adorno = document.createElement("p");
@@ -157,8 +163,9 @@ function tarjetaQrInicio({ enlace, nombre, antes, donde, detalle, boton: textoBo
     adorno.textContent = "♙\u00a0♗\u00a0♙";
     art.append(adorno);
   }
-  art.append(marco, d, boton(textoBoton, "btn-small inicio-qr-boton", () => irAlBloque(bloque), textoBoton + ": " + nombre));
-  return art;
+  art.append(marco, boton(textoBoton, "btn-small inicio-qr-boton", () => irAlBloque(bloque), textoBoton + ": " + nombre));
+  figura.append(para, art);
+  return figura;
 }
 
 function dibujarQrsInicio() {
@@ -168,8 +175,8 @@ function dibujarQrsInicio() {
       enlace: enlaceDelLibro(),
       nombre: "Libro de recuerdos",
       antes: "Libro de recuerdos",
-      donde: "Para cada mesa",
-      detalle: "Los invitados lo escanean y les dejan un mensaje en su libro.",
+      donde: "Para poner en cada mesa",
+      detalle: "Los invitados lo escanean y les dejan un mensaje.",
       boton: "Ver e imprimir",
       bloque: "book-share",
       clase: "libro",
@@ -181,7 +188,7 @@ function dibujarQrsInicio() {
       nombre: "Busca tu mesa",
       antes: "Busca tu mesa",
       donde: "Para la entrada del salón",
-      detalle: "Cada invitado escribe su nombre y ve su mesa en el plano.",
+      detalle: "Cada invitado escribe su nombre y ve su mesa.",
       boton: "Ver e imprimir",
       bloque: "qr-box",
       clase: "mesa qr-" + qrEstilo(),
