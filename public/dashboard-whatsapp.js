@@ -380,6 +380,8 @@ function prepararWhatsApp() {
   requestAnimationFrame(() => { ajustarAlto(mensaje); ajustarAlto(recordatorio); });
   window.addEventListener("resize", () => { ajustarAlto(mensaje); ajustarAlto(recordatorio); });
   document.getElementById("tab-invitados").addEventListener("click", () => requestAnimationFrame(() => { ajustarAlto(mensaje); ajustarAlto(recordatorio); }));
+  // Plegado no tiene alto: se mide al abrirlo.
+  document.getElementById("wa-plegable").addEventListener("toggle", () => { ajustarAlto(mensaje); ajustarAlto(recordatorio); });
   mensaje.addEventListener("input", () => {
     ajustarAlto(mensaje);
     guardar(claveMensaje(), mensaje.value);

@@ -199,12 +199,18 @@
       </details>
     </section>
 
-    <!-- Columna derecha en computadora (Agregar invitado va a la izquierda): WhatsApp, abierto, con los dos mensajes lado a lado.
-         Cada mensaje: lo que se puede cambiar arriba y cómo se ve en WhatsApp abajo (lo arma dashboard-whatsapp.js). -->
+    <!-- Debajo de Agregar invitado: los mensajes de WhatsApp, plegados (se abren al tocar el título).
+         Adentro, los dos mensajes lado a lado: lo que se puede cambiar arriba y cómo se ve en WhatsApp abajo (lo arma dashboard-whatsapp.js). -->
     <div class="side-col">
-    <!-- Enviar las invitaciones por WhatsApp -->
-    <section class="panel wa-panel" aria-labelledby="wa-title">
-      <h2 id="wa-title">Enviar invitaciones por WhatsApp</h2>
+    <section class="panel wa-panel">
+      <details id="wa-plegable" class="wa-plegable">
+      <summary class="wa-resumen">
+        <span class="wa-resumen-texto">
+          <span id="wa-title" class="wa-resumen-titulo">Mensajes de WhatsApp</span>
+          <span class="wa-resumen-sub">La invitación y el recordatorio que se mandan con el botón verde. Tócalo para verlos o cambiarlos.</span>
+        </span>
+        <span class="wa-resumen-flecha" aria-hidden="true"></span>
+      </summary>
       <p class="muted">Toca el botón verde de cada invitado en la lista: WhatsApp se abre con el mensaje listo.</p>
       <p id="wa-link-note" class="muted">Cada uno recibe su link personal, así no tiene que escribir nada para confirmar.</p>
 
@@ -267,6 +273,7 @@
 
       <p class="wa-pie"><span id="wa-ejemplo" class="muted"></span>
         <button id="wa-reset" class="btn-ghost btn-small" type="button">Volver a los mensajes originales</button></p>
+      </details>
     </section>
 
     </div>

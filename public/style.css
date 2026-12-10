@@ -468,23 +468,42 @@ a.btn-wa.sent:hover { background: var(--verde-hover); }
 }
 
 /* ---------- Panel de la pareja: la lista de invitados usa todo el ancho ----------
-   "Agregar invitado" y "Enviar por WhatsApp" pasan arriba (lado a lado) para que la tabla no tenga scroll. */
+   Arriba, uno debajo del otro: "Agregar invitado" (en computadora los campos van en filas a lo ancho)
+   y los mensajes de WhatsApp plegados en una barra. Luego la lista, sin scroll de costado. */
 @media (min-width: 1100px) {
-  .pc.dashboard .side { display: grid; grid-template-columns: minmax(300px, 1fr) minmax(0, 2fr); gap: 24px; align-items: start; margin-bottom: 32px; }
-  .pc.dashboard .side .panel { margin-bottom: 0; }
-  .pc.dashboard .side .row-form { grid-template-columns: 1fr 1fr; }
-  .pc.dashboard .side .row-form .wide, .pc.dashboard .side .row-form button { grid-column: 1 / -1; }
+  .pc.dashboard .side { display: block; margin-bottom: 24px; }
+  .pc.dashboard .side .panel { margin-bottom: 16px; }
+  .pc.dashboard .side .row-form { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); align-items: end; }
+  .pc.dashboard .side .row-form .wide { grid-column: span 2; }
+  .pc.dashboard .side .row-form button { grid-column: auto; }
 }
 @media (min-width: 1200px) {
   .pc.dashboard .cols { display: block; }
 }
-/* WhatsApp forma una columna; en computadora "Agregar invitado" va a la izquierda y WhatsApp (más ancho, con los dos mensajes) a la derecha.
-   En el celular "Agregar invitado" va primero. */
 .side-col { display: flex; flex-direction: column; gap: 24px; margin-bottom: 32px; }
 .side-col .panel { margin-bottom: 0; }
 @media (min-width: 1100px) {
   .pc.dashboard .side-col { margin-bottom: 0; }
 }
+/* Mensajes de WhatsApp plegados: una barra con el título; al tocarla se abren los dos mensajes. */
+.wa-panel { padding-top: 0; padding-bottom: 0; }
+.wa-plegable summary.wa-resumen {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  margin: 0; padding: 18px 0; list-style: none; font-weight: 400;
+}
+.wa-plegable summary.wa-resumen::-webkit-details-marker { display: none; }
+.wa-plegable[open] summary.wa-resumen { margin-bottom: 4px; border-bottom: 1px solid var(--linea); }
+.wa-plegable[open] > :last-child { padding-bottom: 20px; }
+.wa-resumen-texto { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.wa-resumen-titulo { font-size: 1.1rem; font-weight: 600; color: var(--negro); }
+.wa-resumen-sub { color: var(--gris); font-size: 0.88rem; line-height: 1.4; }
+.wa-resumen-flecha {
+  flex: none; width: 10px; height: 10px; margin-right: 6px;
+  border-right: 2px solid var(--violeta); border-bottom: 2px solid var(--violeta); transform: rotate(45deg); transition: transform 0.2s;
+}
+.wa-plegable[open] .wa-resumen-flecha { transform: rotate(-135deg); }
+.wa-plegable summary.wa-resumen:hover .wa-resumen-titulo { color: var(--violeta); }
+.wa-plegable > .muted:first-of-type { margin-top: 14px; }
 
 /* WhatsApp: país de los celulares arriba, y los dos mensajes lado a lado (lo que se cambia + cómo se ve). */
 .wa-panel > .muted { margin: 0 0 6px; }
