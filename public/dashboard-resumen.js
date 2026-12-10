@@ -305,6 +305,7 @@ async function cargar() {
   document.getElementById("th-familia").hidden = !familiasListas;
   llenarFiltrosDeLista();
   dibujarTabla();
+  pintarVistas(); // la vista previa de los mensajes usa al primer invitado de la lista
   dibujarFamilias();
   dibujarRecuerdos();
   dibujarMesas();

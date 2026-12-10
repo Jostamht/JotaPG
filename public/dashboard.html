@@ -199,27 +199,74 @@
       </details>
     </section>
 
-    <!-- Columna izquierda en computadora: WhatsApp (las ideas para la boda están en Inicio) -->
+    <!-- Columna derecha en computadora (Agregar invitado va a la izquierda): WhatsApp, abierto, con los dos mensajes lado a lado.
+         Cada mensaje: lo que se puede cambiar arriba y cómo se ve en WhatsApp abajo (lo arma dashboard-whatsapp.js). -->
     <div class="side-col">
     <!-- Enviar las invitaciones por WhatsApp -->
-    <section class="panel" aria-labelledby="wa-title">
+    <section class="panel wa-panel" aria-labelledby="wa-title">
       <h2 id="wa-title">Enviar invitaciones por WhatsApp</h2>
       <p class="muted">Toca el botón verde de cada invitado en la lista: WhatsApp se abre con el mensaje listo.</p>
       <p id="wa-link-note" class="muted">Cada uno recibe su link personal, así no tiene que escribir nada para confirmar.</p>
-      <details>
-        <summary>Cambiar el mensaje</summary>
-        <p class="muted">Usa <span class="ph">{nombre}</span>, <span class="ph">{enlace}</span> y <span class="ph">{pareja}</span>: se cambian solos por el nombre del invitado, el link y sus nombres.</p>
-        <label>Mensaje de la invitación
-          <textarea id="wa-message" rows="6"></textarea>
-        </label>
-        <label id="wa-reminder-label">Mensaje del recordatorio
-          <textarea id="wa-reminder-message" rows="5"></textarea>
-        </label>
-        <label>Código de país
-          <input id="wa-country" type="text" inputmode="numeric" maxlength="4" autocomplete="off">
-        </label>
-        <p><button id="wa-reset" class="btn-ghost" type="button">Volver a los mensajes originales</button></p>
-      </details>
+
+      <!-- País de los celulares: bandera y código que se pone delante de cada número que no lo tenga -->
+      <div class="wa-pais">
+        <span class="wa-pais-titulo" id="wa-pais-titulo">País de los celulares</span>
+        <div class="wa-pais-fila">
+          <div class="wa-pais-menu">
+            <button id="wa-pais-boton" class="wa-pais-boton" type="button" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="wa-pais-titulo wa-pais-boton">
+              <span id="wa-pais-bandera" class="bandera" aria-hidden="true"></span>
+              <span id="wa-pais-nombre">Bolivia</span>
+              <span class="wa-pais-flecha" aria-hidden="true">▾</span>
+            </button>
+            <ul id="wa-pais-lista" class="wa-pais-lista" role="listbox" aria-labelledby="wa-pais-titulo" tabindex="-1" hidden></ul>
+          </div>
+          <label class="wa-codigo"><span aria-hidden="true">+</span>
+            <input id="wa-country" type="text" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Código de país">
+          </label>
+        </div>
+        <p class="muted wa-pais-nota">Se pone solo delante de cada celular que no lo tenga.</p>
+      </div>
+
+      <p class="muted wa-ayuda">Cambia el texto de cada mensaje. Las palabras <span class="ph">{nombre}</span>, <span class="ph">{enlace}</span> y <span class="ph">{pareja}</span> se cambian solas por el nombre del invitado, su link y sus nombres.</p>
+
+      <div class="wa-mensajes">
+        <article class="wa-caja" aria-labelledby="wa-titulo-invitacion">
+          <header class="wa-caja-cabeza">
+            <span class="wa-numero" aria-hidden="true">1</span>
+            <div>
+              <h3 id="wa-titulo-invitacion">Invitación</h3>
+              <p class="muted">Se manda primero, a cada invitado.</p>
+            </div>
+          </header>
+          <label class="wa-editar">Lo que puedes cambiar
+            <textarea id="wa-message" rows="7"></textarea>
+          </label>
+          <div class="wa-insertar" data-para="wa-message" aria-label="Agregar al mensaje de la invitación"></div>
+          <p class="wa-aviso" id="wa-aviso-message" role="status"></p>
+          <p class="wa-vista-titulo">Así se ve en WhatsApp</p>
+          <div class="wa-chat"><div class="wa-burbuja" id="wa-vista-message"></div></div>
+        </article>
+
+        <article id="wa-reminder-label" class="wa-caja" aria-labelledby="wa-titulo-recordatorio">
+          <header class="wa-caja-cabeza">
+            <span class="wa-numero recordar" aria-hidden="true">2</span>
+            <div>
+              <h3 id="wa-titulo-recordatorio">Recordatorio</h3>
+              <p class="muted">Para quien ya recibió la invitación y todavía no responde.</p>
+            </div>
+          </header>
+          <label class="wa-editar">Lo que puedes cambiar
+            <textarea id="wa-reminder-message" rows="7"></textarea>
+          </label>
+          <div class="wa-insertar" data-para="wa-reminder-message" aria-label="Agregar al mensaje del recordatorio"></div>
+          <p class="wa-aviso" id="wa-aviso-reminder-message" role="status"></p>
+          <p class="wa-vista-titulo">Así se ve en WhatsApp</p>
+          <div class="wa-chat"><div class="wa-burbuja" id="wa-vista-reminder-message"></div></div>
+        </article>
+      </div>
+
+      <p class="wa-pie"><span id="wa-ejemplo" class="muted"></span>
+        <button id="wa-reset" class="btn-ghost btn-small" type="button">Volver a los mensajes originales</button></p>
     </section>
 
     </div>
