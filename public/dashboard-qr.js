@@ -7,6 +7,7 @@ const QR_ESTILOS = ["blanco", "marfil", "noche"];
 const QR_CLAVE_ESTILO = "jp-qr-estilo";
 let qrEnlace = "";
 let qrFecha = "";
+let qrFechaCorta = ""; // "20 · 03 · 2027", como en la invitación (la usa la tarjeta de Inicio)
 
 function qrEstilo() {
   try {
@@ -78,6 +79,8 @@ function qrTarjeta() {
 }
 
 function dibujarQrMesa(ruta, fechaBoda) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(fechaBoda || "");
+  qrFechaCorta = m ? `${m[3]} · ${m[2]} · ${m[1]}` : "";
   const caja = document.getElementById("qr-box");
   caja.hidden = !(ruta && mesasListas && mesas.length > 0);
   if (caja.hidden) return;
@@ -95,7 +98,6 @@ for (const b of document.querySelectorAll(".qr-estilos .chip")) {
     } catch {}
     for (const otro of document.querySelectorAll(".qr-estilos .chip")) otro.setAttribute("aria-checked", String(otro === b));
     document.getElementById("qr-preview").replaceChildren(qrTarjeta());
-    dibujarQrsInicio(); // la tarjeta de Inicio usa el mismo estilo
   });
 }
 

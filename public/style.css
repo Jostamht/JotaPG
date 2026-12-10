@@ -755,44 +755,67 @@ button.menu-cerrar:hover { background: var(--violeta-claro); color: var(--negro)
 .pendiente .btn-small { flex: none; margin-top: auto; }
 .inicio-listo { margin: 0; padding: 14px 16px; border-radius: 12px; background: var(--verde-fondo); color: var(--verde); font-weight: 600; }
 .inicio-qrs { display: flex; flex-wrap: wrap; gap: 20px; }
-.inicio-qr-item { display: flex; flex-direction: column; gap: 10px; width: 212px; margin: 0; }
+.inicio-qr-item { display: flex; flex-direction: column; gap: 10px; width: 220px; margin: 0; }
 .inicio-qr-para { display: flex; flex-direction: column; gap: 2px; min-height: 4.4em; }
 .inicio-qr-para strong { font-size: 0.92rem; font-weight: 600; line-height: 1.3; }
 .inicio-qr-para span { color: var(--gris); font-size: 0.8rem; line-height: 1.4; }
+/* Las dos tarjetas usan solo los colores de la invitación «Carta» (--libro-*, iguales en claro y oscuro): tinta, papel y un acento dorado.
+   Contraste entre las dos: el libro es oscuro y alineado a la izquierda; la mesa, clara, centrada y con el sello. */
 .inicio-qr {
-  position: relative; flex: 1; min-height: 270px; padding: 22px 16px 18px;
-  display: flex; flex-direction: column; align-items: center; text-align: center;
+  position: relative; flex: 1; min-height: 280px; display: flex; flex-direction: column;
+  font-family: var(--libro-sans);
 }
 .inicio-qr p, .inicio-qr h3 { margin: 0; }
-.inicio-qr-nombre { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; }
-.inicio-qr-pareja { margin-top: 6px !important; max-width: 100%; font: 500 1.55rem/1.05 "Playfair Display", Georgia, serif; letter-spacing: -0.03em; overflow-wrap: anywhere; }
-.inicio-qr-pareja em { font-size: 0.7em; font-weight: 400; }
-.inicio-qr-marco { margin: 14px 0 16px; padding: 6px; background: var(--qr-blanco-papel); line-height: 0; }
-.inicio-qr-img { display: block; width: 104px; height: 104px; }
-.inicio-qr .inicio-qr-boton { margin-top: auto; }
-/* El del libro: la tapa negra de la invitación «Carta», con su filete dorado, el adorno de ajedrez y el botón crema. */
-.inicio-qr.libro { font-family: var(--libro-sans); background: var(--libro-tinta); color: var(--libro-claro); border-radius: 3px; box-shadow: var(--libro-sombra), 0 0 0 1px var(--linea); }
-.inicio-qr.libro::after { content: ""; position: absolute; inset: 8px; border: 1px solid var(--libro-oro); opacity: 0.55; pointer-events: none; }
-.inicio-qr.libro .inicio-qr-nombre { color: var(--libro-oro); }
-.inicio-qr.libro .inicio-qr-pareja { font-family: var(--libro-serif); color: var(--libro-claro); }
-.inicio-qr-adorno { margin-top: 8px !important; font: 400 15px/1 var(--libro-ajedrez); letter-spacing: 0.3em; text-indent: 0.3em; color: var(--libro-oro); font-variant-emoji: text; }
-.inicio-qr.libro .inicio-qr-marco { margin-top: 12px; box-shadow: 0 0 0 4px var(--libro-tinta), 0 0 0 5px var(--libro-oro); }
-.inicio-qr.libro .inicio-qr-boton { position: relative; z-index: 1; border-radius: 0; background: var(--libro-claro); color: var(--libro-tinta); font-family: var(--libro-sans); font-weight: 700; }
-.inicio-qr.libro .inicio-qr-boton:hover { background: #ffffff; }
-/* El de «Busca tu mesa»: su tarjeta impresa, con los colores del estilo elegido en Mesas. */
-.inicio-qr.mesa {
-  --papel: var(--qr-blanco-papel); --tinta: var(--qr-blanco-tinta); --detalle: var(--qr-blanco-detalle);
-  background: var(--papel); color: var(--tinta); border: 1px solid var(--linea); border-radius: 18px; box-shadow: var(--sombra-tarjeta);
+.inicio-qr-nombre { font-size: 0.66rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; }
+.inicio-qr-pareja { font: 500 1.9rem/0.95 var(--libro-serif); letter-spacing: -0.045em; overflow-wrap: anywhere; }
+.inicio-qr-pareja em { font-weight: 400; letter-spacing: 0; }
+.inicio-qr-marco { line-height: 0; }
+.inicio-qr-img { display: block; }
+button.inicio-qr-boton { font: 700 0.8rem var(--libro-sans); letter-spacing: 0.02em; }
+
+/* El libro: tapa negra con lomo a la izquierda y las hojas crema asomando por el borde. */
+.inicio-qr.libro {
+  padding: 22px 18px 18px 32px; color: var(--libro-claro);
+  background: linear-gradient(160deg, var(--libro-tapa-luz), var(--libro-tinta) 55%);
+  border-radius: 3px 8px 8px 3px;
+  box-shadow: 4px 4px 0 -1px var(--libro-papel), 4px 4px 0 0 var(--libro-borde), 0 14px 26px -12px rgba(23, 21, 20, 0.55);
 }
-.inicio-qr.mesa.qr-marfil { --papel: var(--qr-marfil-papel); --tinta: var(--qr-marfil-tinta); --detalle: var(--qr-marfil-detalle); border-color: transparent; }
-.inicio-qr.mesa.qr-noche { --papel: var(--qr-noche-papel); --tinta: var(--qr-noche-tinta); --detalle: var(--qr-noche-detalle); border-color: transparent; }
-.inicio-qr.mesa::after { content: ""; position: absolute; inset: 8px; border: 1px dashed var(--detalle); border-radius: 12px; opacity: 0.5; pointer-events: none; }
-.inicio-qr.mesa .inicio-qr-nombre { color: var(--detalle); }
-.inicio-qr.mesa .inicio-qr-pareja { font-style: italic; font-weight: 400; }
-.inicio-qr.mesa .inicio-qr-pareja em { font-size: 1em; }
-.inicio-qr.mesa .inicio-qr-marco { border-radius: 10px; }
-.inicio-qr.mesa .inicio-qr-boton { position: relative; z-index: 1; border-radius: 999px; background: var(--detalle); color: var(--papel); }
-.inicio-qr.mesa .inicio-qr-boton:hover { filter: brightness(1.1); }
+.inicio-qr.libro::before { /* el lomo */
+  content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 14px; border-radius: 3px 0 0 3px;
+  background: rgba(0, 0, 0, 0.35); border-right: 1px solid rgba(255, 255, 255, 0.07);
+}
+.inicio-qr.libro .inicio-qr-nombre { color: var(--libro-claro); opacity: 0.6; }
+.inicio-qr-raya { display: block; width: 28px; height: 1px; margin: 12px 0 14px; background: var(--libro-oro); }
+.inicio-qr.libro .inicio-qr-pareja { color: var(--libro-claro); }
+.inicio-qr.libro .inicio-qr-pareja em { color: var(--libro-oro); }
+.inicio-qr-pie { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: 18px; }
+.inicio-qr.libro .inicio-qr-marco { flex: none; padding: 7px; background: var(--libro-papel); border-radius: 2px; }
+.inicio-qr.libro .inicio-qr-img { width: 84px; height: 84px; }
+.inicio-qr.libro button.inicio-qr-boton {
+  padding: 4px 0; border-radius: 0; background: none; color: var(--libro-claro);
+  border-bottom: 1px solid var(--libro-oro); white-space: nowrap; line-height: 1.3;
+}
+.inicio-qr.libro button.inicio-qr-boton:hover { background: none; color: var(--libro-oro); }
+
+/* «Busca tu mesa»: el papel crema de la invitación con su sello (las iniciales) sobre el borde de arriba. */
+.inicio-qr-item.mesa .inicio-qr-para { margin-bottom: 16px; }
+.inicio-qr.mesa {
+  align-items: center; text-align: center; padding: 34px 16px 18px; color: var(--libro-tinta);
+  background: var(--libro-papel); border: 1px solid var(--libro-borde); border-radius: 4px; box-shadow: var(--libro-sombra);
+}
+.inicio-qr-sello {
+  position: absolute; top: -22px; left: 50%; display: grid; place-items: center; width: 44px; height: 44px; margin-left: -22px;
+  border-radius: 50%; background: var(--libro-tinta); color: var(--libro-claro); font: 500 0.8rem var(--libro-serif); white-space: nowrap;
+  box-shadow: 0 0 0 3px var(--libro-papel), 0 0 0 4px var(--libro-oro);
+}
+.inicio-qr.mesa .inicio-qr-nombre { color: var(--libro-tinta); }
+.inicio-qr.mesa .inicio-qr-pareja { margin-top: 10px; font-size: 1.5rem; line-height: 1.05; }
+.inicio-qr.mesa .inicio-qr-pareja em { font-size: 0.85em; }
+.inicio-qr-fecha { margin-top: 6px !important; color: var(--libro-suave); font-size: 0.7rem; font-weight: 600; letter-spacing: 0.16em; }
+.inicio-qr.mesa .inicio-qr-marco { margin: 14px 0 16px; padding: 6px; background: #ffffff; border: 1px solid var(--libro-borde); }
+.inicio-qr.mesa .inicio-qr-img { width: 92px; height: 92px; }
+.inicio-qr.mesa button.inicio-qr-boton { margin-top: auto; padding: 9px 14px; border-radius: 0; background: var(--libro-tinta); color: var(--libro-claro); }
+.inicio-qr.mesa button.inicio-qr-boton:hover { background: #3b3733; }
 /* Ideas para la boda (debajo del resumen): en pantallas anchas, una al lado de la otra. */
 @media (min-width: 900px) {
   #panel-inicio .ideas-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px 28px; }
@@ -1131,6 +1154,7 @@ dialog.autoseat-dialog { max-width: 640px; }
 @font-face { font-family: "Chess"; font-style: normal; font-weight: 400; font-display: swap; src: url("/fonts/chess-symbols.woff2") format("woff2"); unicode-range: U+25F7, U+2654-265F; }
 :root {
   --libro-tinta: #171514; --libro-papel: #f2eee9; --libro-papel-hondo: #e5ded5; --libro-nota: #faf8f4; --libro-suave: #625d57;
+  --libro-tapa-luz: #2c2724; /* el brillo de la tapa del libro (tarjeta del QR en Inicio) */
   --libro-claro: #ece8e2; --libro-oro: #b8975a; --libro-oro-hondo: #96763a; --libro-borde: #ddd4c8;
   --libro-serif: "Playfair Display", Georgia, serif; --libro-sans: "DM Sans", Arial, sans-serif;
   --libro-sombra: 0 1px 2px rgba(23, 21, 20, 0.05), 0 8px 22px rgba(23, 21, 20, 0.07);

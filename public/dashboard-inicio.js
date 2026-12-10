@@ -123,14 +123,46 @@ function dibujarPendientes() {
   contador.hidden = pendientesInicio.length === 0;
 }
 
-// Un QR para imprimir, como una tarjeta casi cuadrada que se parece a lo que se imprime:
-// el del libro, a la tapa negra de la invitación «Carta» (nombres en Playfair con la «y» en cursiva, adorno de ajedrez dorado);
-// el de «Busca tu mesa», a su tarjeta impresa, con el estilo elegido en Mesas (Blanco, Marfil o Noche).
+// Los QR para imprimir, en tarjetas casi cuadradas con el lenguaje de la invitación «Carta» (papel crema, tinta negra,
+// Playfair con «&» en cursiva, letras chicas espaciadas y un solo acento dorado), cada una con su forma:
+// - el libro es un libro de verdad: tapa negra con lomo y hojas que asoman, todo alineado a la izquierda, y el QR en un ex libris crema;
+// - «Busca tu mesa» es el papel crema de la invitación con su sello negro (las iniciales) arriba, todo centrado, y la fecha como en la invitación.
 // Encima de cada tarjeta va para qué es (figcaption). El botón lleva a su bloque (ahí se imprime o se descarga).
-function tarjetaQrInicio({ enlace, nombre, antes, donde, detalle, boton: textoBoton, bloque, clase }) {
+
+// "Ana y Bruno" -> Ana & Bruno (el «&» en cursiva, como en la invitación). Con apilar, el segundo nombre baja de línea.
+function ponerNombresInvitacion(el, texto, apilar) {
+  el.textContent = "";
+  const partes = String(texto).split(/\s+(?:y|&)\s+/);
+  if (partes.length !== 2) {
+    el.textContent = texto;
+    return;
+  }
+  const y = document.createElement("em");
+  y.textContent = "&";
+  el.append(partes[0], apilar ? document.createElement("br") : " ", y, " ", partes[1]);
+}
+
+// "Ana y Bruno" -> "A + B", para el sello.
+function inicialesPareja(texto) {
+  const partes = String(texto).split(/\s+(?:y|&)\s+/).filter(Boolean);
+  const letras = (partes.length >= 2 ? partes.slice(0, 2) : String(texto).split(/\s+/).slice(0, 2)).map((p) => p.trim().charAt(0).toUpperCase());
+  return letras.filter(Boolean).join(" + ");
+}
+
+function imagenQrInicio(enlace, nombre, tam) {
+  const img = document.createElement("img");
+  img.className = "inicio-qr-img";
+  img.alt = "Código QR: " + nombre;
+  img.width = tam;
+  img.height = tam;
+  img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgLibroQr(enlace, 1));
+  return img;
+}
+
+function tarjetaQrInicio({ enlace, nombre, donde, detalle, boton: textoBoton, bloque, clase }) {
   // Arriba, fuera del diseño: para qué es (dónde va y qué hacen los invitados).
   const figura = document.createElement("figure");
-  figura.className = "inicio-qr-item";
+  figura.className = "inicio-qr-item " + clase;
   const para = document.createElement("figcaption");
   para.className = "inicio-qr-para";
   const donde_ = document.createElement("strong");
@@ -138,32 +170,41 @@ function tarjetaQrInicio({ enlace, nombre, antes, donde, detalle, boton: textoBo
   const que = document.createElement("span");
   que.textContent = detalle;
   para.append(donde_, que);
+
   const art = document.createElement("article");
   art.className = "inicio-qr " + clase;
-  const n = document.createElement("p");
-  n.className = "inicio-qr-nombre";
-  n.textContent = antes;
-  const h = document.createElement("h3");
-  h.className = "inicio-qr-pareja";
-  ponerNombresLibro(h, nombresPareja);
+  const ante = document.createElement("p");
+  ante.className = "inicio-qr-nombre";
+  ante.textContent = nombre;
+  const nombres = document.createElement("h3");
+  nombres.className = "inicio-qr-pareja";
   const marco = document.createElement("div");
   marco.className = "inicio-qr-marco";
-  const img = document.createElement("img");
-  img.className = "inicio-qr-img";
-  img.alt = "Código QR: " + nombre;
-  img.width = 104;
-  img.height = 104;
-  img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgLibroQr(enlace, 1));
-  marco.append(img);
-  art.append(n, h);
+  const ir = boton(clase === "libro" ? "Imprimir →" : textoBoton, "inicio-qr-boton", () => irAlBloque(bloque), textoBoton + ": " + nombre);
+
   if (clase === "libro") {
-    const adorno = document.createElement("p");
-    adorno.className = "inicio-qr-adorno";
-    adorno.setAttribute("aria-hidden", "true");
-    adorno.textContent = "♙\u00a0♗\u00a0♙";
-    art.append(adorno);
+    ponerNombresInvitacion(nombres, nombresPareja, true);
+    const raya = document.createElement("span");
+    raya.className = "inicio-qr-raya";
+    raya.setAttribute("aria-hidden", "true");
+    marco.append(imagenQrInicio(enlace, nombre, 84));
+    const pie = document.createElement("div");
+    pie.className = "inicio-qr-pie";
+    pie.append(marco, ir);
+    art.append(ante, raya, nombres, pie);
+  } else {
+    ponerNombresInvitacion(nombres, nombresPareja, false);
+    const sello = document.createElement("span");
+    sello.className = "inicio-qr-sello";
+    sello.setAttribute("aria-hidden", "true");
+    sello.textContent = inicialesPareja(nombresPareja);
+    const fecha = document.createElement("p");
+    fecha.className = "inicio-qr-fecha";
+    fecha.textContent = qrFechaCorta;
+    fecha.hidden = !qrFechaCorta;
+    marco.append(imagenQrInicio(enlace, nombre, 92));
+    art.append(sello, ante, nombres, fecha, marco, ir);
   }
-  art.append(marco, boton(textoBoton, "btn-small inicio-qr-boton", () => irAlBloque(bloque), textoBoton + ": " + nombre));
   figura.append(para, art);
   return figura;
 }
@@ -174,10 +215,9 @@ function dibujarQrsInicio() {
     tarjetas.push(tarjetaQrInicio({
       enlace: enlaceDelLibro(),
       nombre: "Libro de recuerdos",
-      antes: "Libro de recuerdos",
       donde: "Para poner en cada mesa",
       detalle: "Los invitados lo escanean y les dejan un mensaje.",
-      boton: "Ver e imprimir",
+      boton: "Ver e imprimir →",
       bloque: "book-share",
       clase: "libro",
     }));
@@ -186,12 +226,11 @@ function dibujarQrsInicio() {
     tarjetas.push(tarjetaQrInicio({
       enlace: qrEnlace,
       nombre: "Busca tu mesa",
-      antes: "Busca tu mesa",
       donde: "Para la entrada del salón",
       detalle: "Cada invitado escribe su nombre y ve su mesa.",
-      boton: "Ver e imprimir",
+      boton: "Ver e imprimir →",
       bloque: "qr-box",
-      clase: "mesa qr-" + qrEstilo(),
+      clase: "mesa",
     }));
   }
   const caja = document.getElementById("inicio-qr");
